@@ -14,9 +14,9 @@ import type { EffectFrame, EffectOverlay, EffectWord } from './word-effect';
 export const FORGE_COLOR = '#ff8a3d';
 
 // The hammer: one blow every `period` seconds while the word is in the
-// fire, from `start` to `end` of its pass up the screen (it rises through
-// the lower half and is finished by the middle).
-export const FORGE_RHYTHM = { period: 0.7, start: 0.2, end: 0.46 } as const;
+// fire, from `start` to `end` of its pass up the screen: the whole time it
+// is on screen.
+export const FORGE_RHYTHM = { period: 0.7, start: 0, end: 1 } as const;
 
 export const FORGE_SHARED_GLSL = /* glsl */ `
   #define FORGE_LINE_EM 1.211

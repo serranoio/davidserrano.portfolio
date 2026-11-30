@@ -46,12 +46,8 @@ const END_LIFT = { wide: 1.97, narrow: 2.15 };
 const COMMENT_LINE = /^[ \t]*\/\/.*$/gm;
 
 // A markdown link, `[words](https://…)`, draws as just its words, in the link
-// colour and underlined, and opens its URL when clicked.
+// colour, and opens its URL when clicked.
 const LINK = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g;
-// Underline thickness, and its height above the descender line (a selection
-// rect's bottom), as fractions of font size: just under the baseline.
-const UNDERLINE_THICKNESS = 0.05;
-const UNDERLINE_RISE = 0.14;
 
 interface TextLink {
   start: number;
@@ -100,8 +96,6 @@ export class RoseText {
   readonly group: THREE.Group;
   readonly meshes: Text[] = [];
   private readonly links: TextLink[][] = [];
-  private readonly underlines: THREE.Mesh[][] = [];
-  private readonly underlineMaterial: THREE.MeshBasicMaterial;
   // Per paragraph: its effect words, or null when it has none.
   private readonly effects: (EffectWords | null)[] = [];
   private wordPass = WORD_PASS.wide;
@@ -143,13 +137,6 @@ export class RoseText {
     this.layout = RoseText.layout(body, slotSpans);
     const { paragraphs } = this.layout;
     this.group = new THREE.Group();
-    this.underlineMaterial = new THREE.MeshBasicMaterial({
-      color: linkColor,
-      transparent: true,
-      opacity: TEXT_OPACITY,
-      toneMapped: false,
-      depthWrite: false,
-    });
 
     paragraphs.forEach((paragraph, index) => {
       const { text: words, links, effects } = parseMarkup(paragraph);
@@ -164,7 +151,6 @@ export class RoseText {
           ])
         : null;
       this.links.push(links);
-      this.underlines.push([]);
       text.fontSize = TEXT_FONT_SIZE;
       text.lineHeight = TEXT_LINE_HEIGHT;
       text.maxWidth = TEXT_MAX_WIDTH;
@@ -224,7 +210,6 @@ export class RoseText {
       material.opacity = TEXT_OPACITY * opacity;
       mesh.visible = opacity > 0.001;
     }
-    this.underlineMaterial.opacity = TEXT_OPACITY * opacity;
     this.lastOpacity = opacity;
 
     // Each paragraph's height above the focal line drives its effect words.
@@ -235,34 +220,9 @@ export class RoseText {
     });
   }
 
-  // Lays the paragraph out again, then redraws its link underlines to match.
+  // Lays the paragraph out again, then moves its effect words to match.
   private syncMesh(index: number) {
-    const mesh = this.meshes[index];
-    mesh.sync(() => {
-      for (const line of this.underlines[index]) {
-        mesh.remove(line);
-        line.geometry.dispose();
-      }
-      this.underlines[index] = [];
-      this.effects[index]?.relayout();
-      const info = mesh.textRenderInfo;
-      if (!info) return;
-      for (const link of this.links[index]) {
-        for (const rect of getSelectionRects(info, link.start, link.end)) {
-          const thickness = mesh.fontSize * UNDERLINE_THICKNESS;
-          const line = new THREE.Mesh(
-            new THREE.PlaneGeometry(rect.right - rect.left, thickness),
-            this.underlineMaterial
-          );
-          line.position.set((rect.left + rect.right) / 2, rect.bottom + mesh.fontSize * UNDERLINE_RISE, 0);
-          line.frustumCulled = false;
-          // Never in the way of a click: the link is hit-tested on the text itself.
-          line.raycast = () => {};
-          mesh.add(line);
-          this.underlines[index].push(line);
-        }
-      }
-    });
+    this.meshes[index].sync(() => this.effects[index]?.relayout());
   }
 
   // The URL of the link under the ray, or null. Only while the words are showing.
@@ -425,9 +385,7 @@ export class RoseText {
       mesh.dispose();
       (mesh.material as THREE.Material).dispose();
     }
-    for (const line of this.underlines.flat()) line.geometry.dispose();
     for (const words of this.effects) words?.dispose();
-    this.underlineMaterial.dispose();
     this.meshes.length = 0;
     if (this.group.parent) this.group.parent.remove(this.group);
   }

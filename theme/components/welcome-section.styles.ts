@@ -66,8 +66,8 @@ export default css`
     box-sizing: border-box;
   }
 
-  /* Sits directly under the hero: the cue down to the rose's poems, then
-     the sign-off. */
+  /* Sits directly under the hero: the sign-off, then the cue down to the
+     rose's poems. */
   .outro {
     position: relative;
     display: flex;
@@ -243,7 +243,7 @@ export default css`
 
     .photo-col {
       width: 72%;
-      justify-self: end;
+      justify-self: center;
     }
   }
 `;

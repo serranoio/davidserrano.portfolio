@@ -64,13 +64,13 @@ export class WelcomeSectionElement extends LitElement {
         </figure>
       </div>
       <footer class="outro">
+        <p class="signoff">I'm David and I welcome you to my headspace.</p>
         <a class="poetry-cue" href="#rose" data-testid="welcome-poetry-cue">
           <span>Read my coding poetry</span>
           <svg class="poetry-arrow" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 4v15M5.5 12.5 12 19l6.5-6.5" />
           </svg>
         </a>
-        <p class="signoff">I'm David and I welcome you to my headspace.</p>
       </footer>
     `;
   }
