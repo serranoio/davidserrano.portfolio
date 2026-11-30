@@ -25,6 +25,7 @@ import {
   LIGHT,
   OFFER,
   PETAL_PAIR_DISTANCE,
+  RENDER,
   SELECT,
 } from './rose-look';
 import { ACTIVE_PETAL_INDICES, SECTIONS, SECTION_TITLES, poemIndexOfSection } from './petal-sections';
@@ -201,6 +202,10 @@ export class GoldenRoseElement extends LitElement {
 
   private sceneViewport: HTMLElement | null = null;
   private viewportObserver: ResizeObserver | null = null;
+  // The scene is only drawn while some of it is on screen; above or below
+  // it the page's other canvases get the GPU to themselves.
+  private visibilityObserver: IntersectionObserver | null = null;
+  private onScreen = true;
   private previousScrollProgress: number | null = null;
 
   // Each petal's geometry is baked in world-space coords with pivot at origin
@@ -447,6 +452,11 @@ export class GoldenRoseElement extends LitElement {
     if (this.sceneViewport) {
       this.viewportObserver = new ResizeObserver(this.handleResize);
       this.viewportObserver.observe(this.sceneViewport);
+      this.visibilityObserver = new IntersectionObserver(
+        ([entry]) => (this.onScreen = entry.isIntersecting),
+        { rootMargin: RENDER.visibilityMargin }
+      );
+      this.visibilityObserver.observe(this);
     }
   }
 
@@ -490,7 +500,10 @@ export class GoldenRoseElement extends LitElement {
       alpha: false,
     });
     this.handleResize();
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    this.renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio, coarse ? RENDER.coarseMaxPixelRatio : RENDER.maxPixelRatio)
+    );
     // Neutral keeps a saturated red a red as it brightens; ACES skews it
     // orange and flattens the folds.
     this.renderer.toneMapping = THREE.NeutralToneMapping;
@@ -1182,7 +1195,9 @@ export class GoldenRoseElement extends LitElement {
 
     this.applySpentPetals();
     // Reveal the rose first — any Troika failure cannot keep the shimmer up.
-    this.loading = false;
+    // Shaders and textures are readied behind the shimmer so the first frame
+    // that shows the rose does not stall on compiling and uploading them.
+    void this.prepareRose().finally(() => (this.loading = false));
 
     try {
       this.roseText = new RoseText(
@@ -1198,6 +1213,22 @@ export class GoldenRoseElement extends LitElement {
       // eslint-disable-next-line no-console
       console.error('[golden-rose] failed to create truth text mesh:', err);
     }
+  }
+
+  private async prepareRose() {
+    if (!this.renderer) return;
+    try {
+      await this.renderer.compileAsync(this.roseGroup, this.camera, this.scene);
+    } catch {
+      // The first render compiles instead.
+    }
+    this.roseGroup.traverse((child) => {
+      if (!(child instanceof THREE.Mesh)) return;
+      const material = child.material as unknown as Record<string, unknown>;
+      for (const value of Object.values(material)) {
+        if (value instanceof THREE.Texture) this.renderer?.initTexture(value);
+      }
+    });
   }
 
   private handleResize = () => {
@@ -1220,6 +1251,11 @@ export class GoldenRoseElement extends LitElement {
 
   private animationLoop = () => {
     this.animationFrameId = requestAnimationFrame(this.animationLoop);
+    if (!this.onScreen) {
+      // Restart time-based motion from a fresh frame when it returns.
+      this.prevFrameTime = 0;
+      return;
+    }
 
     // Track FPS
     const now = performance.now();
@@ -1376,6 +1412,8 @@ export class GoldenRoseElement extends LitElement {
     }
     this.viewportObserver?.disconnect();
     this.viewportObserver = null;
+    this.visibilityObserver?.disconnect();
+    this.visibilityObserver = null;
     this.sceneViewport = null;
 
     // Remove canvas event listeners

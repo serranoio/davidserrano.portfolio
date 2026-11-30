@@ -1,6 +1,7 @@
 import { css, unsafeCSS } from 'lit';
 import { BREATH_CYCLE_SECONDS } from './breath';
 import { skyEdge } from './sky.styles';
+import { FLOATING_BUTTON_SIZE } from './floating-button.styles';
 
 const breathCycle = unsafeCSS(`${BREATH_CYCLE_SECONDS}s`);
 
@@ -74,23 +75,23 @@ export default css`
     opacity: 1;
   }
 
-  /* The one line of words under the rose. No box, no glow: starlight-coloured
+  /* The one quiet line of words, set to the side above the poem list's
+     button rather than under the rose. No box, no glow: starlight-coloured
      type that leaves for good once a petal has been chosen. */
   .petal-hint {
     position: absolute;
-    left: 50%;
-    top: calc(50% + 13svh);
-    transform: translateX(-50%);
+    left: calc(1rem + env(safe-area-inset-left));
+    bottom: calc(1rem + ${FLOATING_BUTTON_SIZE} + 0.75rem + env(safe-area-inset-bottom));
     margin: 0;
     z-index: 3;
     pointer-events: none;
     white-space: nowrap;
     font-family: var(--font-title, 'Cormorant Garamond', Georgia, serif);
     font-weight: 300;
-    font-size: 1.3rem;
-    letter-spacing: 0.14em;
+    font-size: 0.95rem;
+    letter-spacing: 0.12em;
     color: var(--rose-ink);
-    opacity: 0.85;
+    opacity: 0.5;
     transition: opacity 1.4s ease, visibility 0s;
   }
 

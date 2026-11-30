@@ -188,6 +188,18 @@ export const BREATH_MOTION = {
   lagJitterSeconds: 0.18,
 } as const;
 
+// --- Rendering cost ---------------------------------------------------------
+export const RENDER = {
+  // Device pixels per CSS pixel the canvas is drawn at. Phones have dense
+  // screens and small GPUs; past 1.5 the extra sharpness is not visible on a
+  // soft-lit petal but the fill cost is.
+  maxPixelRatio: 2,
+  coarseMaxPixelRatio: 1.5,
+  // How far outside the screen the scene keeps drawing, so it is already
+  // moving when it scrolls into view.
+  visibilityMargin: '200px 0px',
+} as const;
+
 // --- Camera -----------------------------------------------------------------
 export const CAMERA = {
   // A longer lens than before: the bloom fills more of the frame without the
