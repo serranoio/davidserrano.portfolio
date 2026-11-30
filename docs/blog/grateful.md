@@ -3,7 +3,7 @@ published: true
 slug: gratitude-in-ecstacy
 title: Gratidude In Ecstacy
 date: 11/27/26
-tags: [spiritual, self-love, yoga, intentin]
+tags: [spiritual, self-love, yoga, intentin, gratitude]
 
 ---
 

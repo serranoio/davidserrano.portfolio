@@ -64,6 +64,8 @@ It always has to be cultivated. Attend your garden.
 When your friend group is talking about pleasures all the time, the next concert, the next party, meaningless bs, are they really giving themselves the chance to shine?
 
 
-## My friend Group
+## In the real world
 
-This environment does exist as startup culture: ideas flourish, people bring out the best in each other, they push each other and they cheer themselves on.
+This environment does exist in startup culture: ideas flourish, people bring out the best in each other, they push each other and they cheer themselves on.
+
+However, you don't need a startup to cultivate this environment. It all starts by you raising your own standards.

@@ -3,7 +3,7 @@ published: true
 slug: the-forge
 title: The Forge
 date: 05/31/25
-tags: [spiritual, self-mastery]
+tags: [spiritual, self-mastery, poetry]
 ---
 
 The stress sometimes makes it feel like you're being chipped away from the inside out.
