@@ -4,7 +4,7 @@ import { arcanaDemo } from '../arcana-demo';
 import Backstory from '../content/house-of-arcana-backstory.md';
 import { ArcanaDemoVideo } from './arcana-card';
 import { ArcanaLayers } from './arcana-layers';
-import { ArcanaQuantTimeline } from './arcana-quant-timeline';
+import { ArcanaQuantLoop } from './arcana-quant-loop';
 import { PortfolioPage } from './portfolio-pages';
 import { useTabList } from './use-tab-list';
 import './arcana-spiral';
@@ -13,7 +13,7 @@ import './house-of-arcana-page.css';
 type SectionId = 'quant' | 'engineering' | 'backstory';
 
 const SECTIONS: readonly { id: SectionId; label: string; body: () => ReactNode }[] = [
-  { id: 'quant', label: 'Quant', body: () => <ArcanaQuantTimeline /> },
+  { id: 'quant', label: 'Quant', body: () => <ArcanaQuantLoop /> },
   { id: 'engineering', label: 'Engineering', body: () => <ArcanaLayers /> },
   {
     id: 'backstory',
