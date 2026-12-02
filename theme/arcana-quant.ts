@@ -113,7 +113,7 @@ export const arcanaQuantStages: readonly ArcanaQuantStage[] = [
     name: 'Paper',
     text: 'Trade the live market forward with simulated fills.',
     media: [video('paper', 'Arcana\'s deployment page for an Order-flow persistence paper session: its result, its session evidence and its trades on the forward market')],
-    caption: 'Lost $1.98 (−0.20%) on 6 entry orders: 3 won, 2 lost. Replay matched its timed backtest; with zero lag it would have lost $1.77. Back to Backtest.',
+    caption: 'Lost $4.73 (−0.47%): 12 entry orders, 3 filled, all 3 lost. Replay matched its timed backtest, and with zero lag the same decisions would have made $4.83: the gap is latency. Back to Backtest.',
     command: 'hy trading paper run',
   },
   {
