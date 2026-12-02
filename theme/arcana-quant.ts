@@ -82,7 +82,7 @@ export const arcanaQuantStages: readonly ArcanaQuantStage[] = [
     text: 'Replay market evidence, score every forecast against what the market did, and tune candidates.',
     media: [
       video('forecast', 'Arcana stepping the Order-flow persistence forecast through its origins on DEMO-MARKET'),
-      image('tune.jpg', "Arcana's research-loop graph: the Order-flow persistence forecast lineage with 3 candidates, the two tuned children's activated MAE of 0.03193 to 0.03789 outlined above the baseline, marked Candidate winner at 0.02724."),
+      image('tune.jpg', "Arcana's research-loop graph: the Order-flow persistence forecast lineage outlined, 3 candidates and 7 runs; just below it the two tuned children's activated MAE of 0.03193 to 0.03789, above the baseline marked Candidate winner at 0.02724."),
     ],
     caption: 'Two tuned children, responding 0.08 and 0.12 instead of 0.05, score worse than the baseline: activated MAE 0.03193–0.03789 against $0.02724 per YES contract.',
     command: 'hy experiment run',
