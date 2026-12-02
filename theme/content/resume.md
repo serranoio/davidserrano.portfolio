@@ -20,50 +20,33 @@
 
 Software Engineer · San Francisco Bay Area · [hello@example.com](mailto:hello@example.com) · [davidserrano.dev](https://davidserrano.dev) · [github.com/serranoio](https://github.com/serranoio)
 
-> Engineer who builds systems end to end, from the data model to the last pixel. Placeholder summary: two or three lines on what you build, how you build it, and the kind of problems you want next.
-
 ## Experience
 
-### Senior Software Engineer · Placeholder Company
+### Software Engineer - Cisco-Splunk
 
-*2023 – Present*
+*2024 – Present*
 
-- Led a placeholder initiative that cut a placeholder metric by 40%.
-- Designed and shipped a placeholder service used by placeholder thousands of customers.
-- Mentored placeholder engineers; set the team's code review and testing standards.
-
-### Software Engineer · Another Placeholder Inc.
-
-*2020 – 2023*
-
-- Built a placeholder feature end to end, from schema to UI.
-- Replaced a placeholder legacy pipeline; placeholder hours saved per week.
+* 
+* 
 
 ## Projects
 
-### The House of Arcana · Automated trading on Kalshi
+### The House of Arcana · Automated trading Platform on Kalshi
 
-*2025 – Present*
+*March 2026 – Present*
 
-- A research platform where every trading idea enters as a falsifiable claim and leaves as evidence: a scored forecast and a backtested trade with real fees and fills.
-- Tunes each hypothesis on a training period and judges it on a validation period it never saw, then promotes survivors through paper and live trading.
-- Rewritten from scratch around a maintained glossary, so a one-person team could hold a 20-person system in their head. [davidserrano.dev/house-of-arcana](https://davidserrano.dev/house-of-arcana)
-
-### Bookera · Collaborative manuscript editor
-
-*2024*
-
-- Real-time co-editing on conflict-free replicated data types (CRDTs) with [yjs](https://github.com/yjs/yjs).
+- Performance speed: 
+- 100% agent first.
+- A research platform where every trading idea enters as a falsifiable claim and leaves as evidence: a scored forecast and a backtested trade with real fees and fills, tuned on a training period and judged on a validation period it never saw.
+[davidserrano.dev/house-of-arcana](https://davidserrano.dev/house-of-arcana)
 
 ## Skills
 
 - **Languages:** TypeScript, Python, SQL, placeholder
 - **Frontend:** React, Lit, Three.js, WebGL, CSS
-- **Backend & data:** Bun, Node, SQLite, placeholder
-- **Practice:** system design, testing, AI-assisted engineering
+- **Backend & data:** Bun, SQLite, 
 
 ## Education
 
-### B.S. Computer Science · Placeholder University
-
+### B.S. Computer Science · University Of Illinois At Chicago
 *2016 – 2020*
