@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { arcanaDemo } from '../arcana-demo';
-// The author writes the backstory here, in Markdown; the MDX pipeline compiles it to a component.
+// The author writes the backstory and the Quant notes in Markdown; the MDX pipeline compiles each to a component.
 import Backstory from '../content/house-of-arcana-backstory.md';
+import QuantNotes from '../content/house-of-arcana-quant.md';
 import { ArcanaDemoVideo } from './arcana-card';
 import { ArcanaLayers } from './arcana-layers';
 import { ArcanaQuantLoop } from './arcana-quant-loop';
@@ -13,7 +14,16 @@ import './house-of-arcana-page.css';
 type SectionId = 'quant' | 'engineering' | 'backstory';
 
 const SECTIONS: readonly { id: SectionId; label: string; body: () => ReactNode }[] = [
-  { id: 'quant', label: 'Quant', body: () => <ArcanaQuantLoop /> },
+  {
+    id: 'quant',
+    label: 'Quant',
+    body: () => (
+      <>
+        <ArcanaQuantLoop />
+        <div className="arcana-quant-notes arcana-prose"><QuantNotes /></div>
+      </>
+    ),
+  },
   { id: 'engineering', label: 'Engineering', body: () => <ArcanaLayers /> },
   {
     id: 'backstory',
@@ -21,7 +31,7 @@ const SECTIONS: readonly { id: SectionId; label: string; body: () => ReactNode }
     body: () => (
       <div className="arcana-backstory">
         <span className="arcana-kicker arcana-backstory__status">In preparation</span>
-        <div className="arcana-backstory__body"><Backstory /></div>
+        <div className="arcana-prose"><Backstory /></div>
       </div>
     ),
   },
