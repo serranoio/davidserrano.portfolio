@@ -73,7 +73,7 @@ export const arcanaQuantStages: readonly ArcanaQuantStage[] = [
     name: 'Claim',
     text: 'State a falsifiable hypothesis: the thesis, the behavior it predicts, and why.',
     media: [
-      image('claim.jpg', "Arcana's Research dashboard: the Order-flow persistence card, its thesis and predicted behavior outlined, beside the Liquidity absorption card."),
+      image('claim.jpg', "Arcana's Research dashboard: the Order-flow persistence card marked \"The claim\", its thesis and predicted behavior, beside the Liquidity absorption card."),
     ],
   },
   {
@@ -82,7 +82,7 @@ export const arcanaQuantStages: readonly ArcanaQuantStage[] = [
     text: 'Replay market evidence, score every forecast against what the market did, and tune candidates.',
     media: [
       video('forecast', 'Arcana stepping the Order-flow persistence forecast through its origins on DEMO-MARKET'),
-      image('tune.jpg', "Arcana's research-loop graph: the Order-flow persistence forecast lineage outlined, 3 candidates and 7 runs; just below it the two tuned children's activated MAE of 0.03193 to 0.03789, above the baseline marked Candidate winner at 0.02724."),
+      image('tune.jpg', "Arcana's research-loop graph: the Order-flow persistence forecast lineage marked \"Tuned lineage\", 3 candidates and 7 runs; just below it the two tuned children's activated MAE of 0.03193 to 0.03789, above the baseline marked Candidate winner at 0.02724."),
     ],
     caption: 'Two tuned children, responding 0.08 and 0.12 instead of 0.05, score worse than the baseline: activated MAE 0.03193–0.03789 against $0.02724 per YES contract.',
     command: 'hy experiment run',
@@ -92,7 +92,7 @@ export const arcanaQuantStages: readonly ArcanaQuantStage[] = [
     name: 'Validate forecast',
     text: 'Freeze the winning forecast and score it once on a held-out period.',
     media: [
-      image('forecast-validate.jpg', "Arcana's Verdict panel: the Order-flow persistence forecast's Training activated MAE of $0.02745 per YES contract beside its out-of-sample validation MAE of $0.02701, above the 60/40 split timeline."),
+      image('forecast-validate.jpg', "Arcana's Verdict panel, its forecast verdict marked: the Order-flow persistence forecast's Training activated MAE of $0.02745 per YES contract beside its out-of-sample validation MAE of $0.02701, above the 60/40 split timeline."),
     ],
     caption: 'Training $0.02745, held out $0.02701 activated MAE per YES contract on a 60/40 split: the error did not grow on data it never saw.',
     command: 'hy experiment split run',
@@ -103,7 +103,7 @@ export const arcanaQuantStages: readonly ArcanaQuantStage[] = [
     text: 'Trade on the forecasts with fees, fills and capital limits simulated; rank sibling candidates, then validate the winner on the held-out period.',
     media: [
       video('trade', 'Arcana replaying the Order-flow persistence trading backtest on DEMO-MARKET, trade by trade'),
-      image('validate.jpg', "Arcana's research-loop graph: the trading candidate's Training and out-of-sample backtests outlined, validated at +0.18% then +1.82% net return, the held-out backtest +$18.19."),
+      image('validate.jpg', "Arcana's research-loop graph: the trading candidate's Training and out-of-sample backtests marked \"Held-out split\", validated at +0.18% then +1.82% net return, the held-out backtest +$18.19."),
     ],
     caption: 'Whole span +2.00% ($19.99) over 41 trades. On the 60/40 split: Training +0.18%, held out +1.82%. Synthetic demo markets.',
     command: 'hy trading backtest split run',
@@ -113,7 +113,7 @@ export const arcanaQuantStages: readonly ArcanaQuantStage[] = [
     name: 'Paper',
     text: 'Trade the live market forward with simulated fills.',
     media: [video('paper', 'Arcana\'s deployment page for an Order-flow persistence paper session: its result, its session evidence and its trades on the forward market')],
-    caption: 'Lost $4.73 (−0.47%): 12 entry orders, 3 filled, all 3 lost. Replay matched its timed backtest, and with zero lag the same decisions would have made $4.83: the gap is latency. Back to Backtest.',
+    caption: 'Lost $4.52 (−0.45%): 6 approved entries, 5 trades, 3 lost and 2 won. Replay matched its timed backtest, and with zero lag the same decisions would have made $0.77: the gap is latency. Back to Backtest.',
     command: 'hy trading paper run',
   },
   {
