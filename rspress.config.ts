@@ -2,9 +2,12 @@ import * as path from 'node:path';
 import { defineConfig } from '@rspress/core';
 import { BLOG_POSTS, TAG_GROUPS, TAG_LABELS, UNPUBLISHED_ROUTES, postsByTag, type BlogPost } from './theme/blog-posts';
 import { buildDocHistory } from './theme/doc-history';
+import { warnIfResumePdfStale } from './theme/resume-pdf';
 
 // Writes docs/blog/history/** (one page per version) before routes are scanned.
 const DOC_HISTORY = buildDocHistory();
+// resume.pdf is printed locally and committed; say so when it lags the Markdown.
+warnIfResumePdfStale();
 
 // The welcome note belongs to no part of the phoenix; it opens the sidebar and stays off the writing list.
 const INTRO_SLUG = 'intro';

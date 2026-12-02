@@ -195,6 +195,21 @@ html.dark {
 }
 
 /* ========================================
+   The résumé
+
+   A sheet of paper in either theme, so the page shows what the PDF
+   prints: the light ground and ink, and the rose for its accents.
+   ======================================== */
+:root {
+  --resume-paper: #fdfbf7;
+  --resume-ink: #1f1b17;
+  --resume-ink-muted: #5c544b;
+  --resume-accent: var(--color-crimson-primary);
+  --resume-rule: color-mix(in srgb, var(--color-crimson-primary) 30%, transparent);
+  --resume-glow: color-mix(in srgb, var(--color-ember-primary) 55%, transparent);
+}
+
+/* ========================================
    Global Styles
    ======================================== */
 body {

@@ -13,17 +13,15 @@
  */
 import { mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { parseArgs } from 'node:util';
 import { socialImageSize } from '../theme/social-preview';
+import { siteOrigin, waitFor, waitForFonts } from './site-webview';
 
 const { width: WIDTH, height: HEIGHT } = socialImageSize;
 /** Long enough for the spiral to bloom (1.6 s, arcana-spiral.helpers.ts) and leave comets in flight. */
 const SPIRAL_SETTLE_MS = 3_200;
-const TIMEOUT_MS = 30_000;
 const OUTPUT = join(import.meta.dir, '../docs/public/og/house-of-arcana.png');
 
-const { values } = parseArgs({ options: { url: { type: 'string' } } });
-const origin = (values.url ?? process.env.OG_SITE_URL ?? 'http://localhost:4180').replace(/\/$/, '');
+const origin = siteOrigin('OG_SITE_URL');
 
 /**
  * Isolates the card on a full-frame Arcana stage and lays it out landscape: lockup and headline on the left,
@@ -57,16 +55,6 @@ const CAPTURE_CSS = `
   .arcana-card__spiral { width: 52%; top: -30%; right: -10%; }
 `;
 
-/** Resolves once a page-side expression is truthy. */
-async function waitFor(view: Bun.WebView, expression: string, what: string) {
-  const deadline = Date.now() + TIMEOUT_MS;
-  while (Date.now() < deadline) {
-    if (await view.evaluate<boolean>(`Promise.resolve(${expression}).then(Boolean)`)) return;
-    await Bun.sleep(100);
-  }
-  throw new Error(`Timed out after ${TIMEOUT_MS} ms waiting for ${what} at ${origin}/engineering`);
-}
-
 const view = new Bun.WebView({ width: WIDTH, height: HEIGHT });
 try {
   await view.navigate(`${origin}/engineering`);
@@ -81,7 +69,7 @@ try {
     video.load();
     return true;
   })()`);
-  await waitFor(view, `document.fonts.ready.then(() => document.fonts.status === 'loaded')`, 'fonts');
+  await waitForFonts(view);
   await waitFor(
     view,
     `(() => { const i = new Image(); i.src = document.querySelector('.arcana-card video').poster; return i.decode().then(() => true, () => false); })()`,

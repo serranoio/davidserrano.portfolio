@@ -6,6 +6,7 @@ import { PHOENIX_WRITTEN_AT, type PhoenixPoint } from './phoenix-drawing';
 import { PhoenixCoal } from './phoenix-ember';
 import { PhoenixFigure } from './phoenix-figure';
 import { PhoenixSparks, prefersStillness, type PhoenixSparksHandle } from './phoenix-sparks';
+import { ResumeSection } from './resume-section';
 import './portfolio-pages.css';
 
 declare const __WRITING_CATALOG__: {
@@ -152,6 +153,7 @@ export function EngineeringPage() {
         <PhoenixSparks ref={sparks} />
       </div>
       <ArcanaCard />
+      <ResumeSection />
     </PortfolioPage>
   );
 }
