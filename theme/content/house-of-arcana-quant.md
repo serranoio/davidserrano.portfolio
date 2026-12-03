@@ -6,6 +6,17 @@
   from the site root. This comment is not shown on the page.
 -->
 
-## Notes on the loop
+## The Loop is 100% ran by agents!
 
-Write here.
+`hypothesis-research` skill automates finding hypothesis\
+`agent-live-operator` skill deploys them and handles deployment lifecycle\
+`agent-ingestion-operator` skill handles Kalshi websocket ingestion
+
+I am not there yet, but the goal is to make this 100% autonomous. Still, I don't run the product. I have the agents go thru every workflow. With real money at stake, I have to trust every part of the system before I make this 100% autonomous.
+The UI is just for humans like you and I to be aligned. The agents use the CLI. Seriously tho, I started using the UI as a verification method against every scenario when forecasts were made. It is much easier than reading tests.
+
+There is an eval loop written for `hypothesis-research`:
+* It proposes new architecture: like forecasting methods, forecast scoring
+* It finds and discovers new hypothesis, and loops over the same strategy in order to optimize speed
+
+Eventually when the eval loop goes thru enough iterations, i'll gain enough confidence to start handing off verification to an agent.

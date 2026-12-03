@@ -20,31 +20,39 @@
 
 Software Engineer · San Francisco Bay Area · [hello@example.com](mailto:hello@example.com) · [davidserrano.dev](https://davidserrano.dev) · [github.com/serranoio](https://github.com/serranoio)
 
+## Projects
+
+### The House of Arcana · Automated Trading Platform on Kalshi
+
+*March 2026 – Present*
+
+- Performance speed: 
+- The product is 100% ran by agents using the `agent-ingest-operator` skill to monitor ingestion and the `agent-live-operator` skill to monitor strategies that are deployed live. `hypothesis-research` skill is invoked so that agents can formulate hypothesis and backtest them. I don't do anything!
+- A research platform where every trading idea enters as a falsifiable claim and leaves as evidence: a scored forecast and a backtested trade with real fees and fills, tuned on a training period and judged on a validation period it never saw.
+- I have a hypothesis deployed and tuned against 8 different markets. PnL= 
+
+- [davidserrano.dev/house-of-arcana](https://davidserrano.dev/house-of-arcana)
+- Bun Turbo monorepo, Lit Element frontend, knip, oxlint linting rules, agent guardrails, Clickhouse, Postgres, SQLite
+
 ## Experience
 
 ### Software Engineer - Cisco-Splunk
 
 *2024 – Present*
 
-* 
-* 
+* Planned out and built UI functional test infrastructure without any manager's approval: Cypress with openapi spec validation. This was crucial to delivering features while also not introducing regressions.
+* Developed Auto UI Updates, a mechanism that allows microfrontends on Splunk to receive versioned UI Updates. Uses LaunchDarkly under the hood.
+* Speed up development of Auto UI Updates from 45 minutes to 2 minutes, gaining 9x speed in development by decoupling e2e tests from our CI by placing them in a test harness that runs locally and has behavior parity with CI.
 
-## Projects
+## Tech Stack
 
-### The House of Arcana · Automated trading Platform on Kalshi
+With AI, I can promise you that I can build using whatever tech stack that is as low as C and as high as python in any environment. However, it'll take me a little longer to familiarize myself than my preferred tech stack: Bun Turbo Monorepo + Typescript, Lit element for UI. Also, agent speed depends on correctness. Something like React would be a slopfest. My pre AI tech stack:
 
-*March 2026 – Present*
+- **Languages:** TypeScript, Python, Go, Rust
+- **Frontend:** React, Lit Element
+- **Backend & data:** SQLite, Docker, Clickhouse
 
-- Performance speed: 
-- 100% agent first.
-- A research platform where every trading idea enters as a falsifiable claim and leaves as evidence: a scored forecast and a backtested trade with real fees and fills, tuned on a training period and judged on a validation period it never saw.
-[davidserrano.dev/house-of-arcana](https://davidserrano.dev/house-of-arcana)
-
-## Skills
-
-- **Languages:** TypeScript, Python, SQL, placeholder
-- **Frontend:** React, Lit, Three.js, WebGL, CSS
-- **Backend & data:** Bun, SQLite, 
+## Skils
 
 ## Education
 
