@@ -15,13 +15,13 @@ export const arcanaDemo = {
   market: 'DEMO-MARKET',
   /** Says what the recording shows, under the video on /house-of-arcana. */
   caption:
-    "A demo backtest on synthetic market data. It walks from the dashboard into one hypothesis's trading view on DEMO-MARKET and replays the backtest, so you can watch every trade as it happens.",
+    "A demo backtest on synthetic market data. It walks from the dashboard to the winning candidate on the research loop, then replays its backtest on DEMO-MARKET, so you can watch every trade as it happens.",
   video: {
     mp4: '/arcana-demo/backtest.mp4',
     poster: '/arcana-demo/poster.jpg',
   },
   hypotheses: [
-    { thesis: 'Order-flow persistence', netReturn: 0.02 },
+    { thesis: 'Order-flow persistence', netReturn: 0.0092 },
     { thesis: 'Liquidity absorption', netReturn: 0.0125 },
     { thesis: 'Correlated momentum', netReturn: 0.005 },
     { thesis: 'Demand saturation', netReturn: 0.0004 },
