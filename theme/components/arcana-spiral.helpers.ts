@@ -48,6 +48,10 @@ export const ARCANA_SPIRAL = {
   trailTo: 0.4,
   sourceAlpha: 0.9,
   strength: 0.85,
+  /** Comets in a small (phone-width) box, where the full 233 crowd into one another: a smaller Fibonacci count. */
+  compactSeeds: 89,
+  /** Box width in CSS px below which the rose uses `compactSeeds`. */
+  compactBelowPx: 480,
   /** Arcana's homepage overfills its full-screen canvas (1.125); a corner mark keeps the whole cup in its box. */
   scale: 1,
 } as const;
@@ -169,14 +173,14 @@ type Seed = Vector & {
 };
 
 /** Each comet opens at the centre, travels out and up the cup as its market runs, resolves at the rim, then reopens. */
-function seeds(elapsedMs: number, rotation: number): Seed[] {
+function seeds(elapsedMs: number, rotation: number, count: number): Seed[] {
   const moving = Number.isFinite(elapsedMs);
-  return Array.from({ length: S.seeds }, (_, index) => {
-    const origin = (index + 0.5) / S.seeds;
+  return Array.from({ length: count }, (_, index) => {
+    const origin = (index + 0.5) / count;
     const travelled = moving ? origin + elapsedMs / S.lifeMs : origin;
     const cycle = Math.floor(travelled);
     const progress = travelled - cycle;
-    const life = cycle * S.seeds + (S.seeds - 1 - index);
+    const life = cycle * count + (count - 1 - index);
     const point = (at: number): Vector => {
       // Square-root radius keeps an even density; the twist curls each path into a spiral arm.
       const radius = Math.sqrt(Math.max(0, at));
@@ -374,7 +378,8 @@ export function paintArcanaSpiral(
     const near = Math.max(0, 1 - Math.hypot(world.x - light.x, world.y - light.y, world.z - light.z) / S.lightReach);
     return near * near;
   };
-  const stamps = seeds(elapsedMs, moving ? (elapsedMs / S.rotationMs) * Math.PI * 2 : 0)
+  const count = width < S.compactBelowPx ? S.compactSeeds : S.seeds;
+  const stamps = seeds(elapsedMs, moving ? (elapsedMs / S.rotationMs) * Math.PI * 2 : 0, count)
     .map((seed) => {
       const world = orient(seed, o);
       const point = project(world, view);
