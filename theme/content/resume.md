@@ -52,7 +52,9 @@ With AI, I can promise you that I can build using whatever tech stack that is as
 - **Frontend:** React, Lit Element
 - **Backend & data:** SQLite, Docker, Clickhouse
 
-## Skils
+## Skills
+
+*The Ballad of Programata*: A Collection of poems about Coding. Coding is not just mechanical, it has life to it. I’ll give your project life.
 
 ## Education
 
