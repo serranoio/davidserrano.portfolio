@@ -35,7 +35,7 @@ export default defineConfig({
       },
     ],
     sidebar: {
-      // The welcome note, then the phoenix's three parts, each holding its tags.
+      // The welcome note, then the phoenix's spirit and its three parts, each holding its tags.
       '/blog/': [
         ...BLOG_POSTS.filter((post) => post.slug === INTRO_SLUG).map(postLink),
         ...TAG_GROUPS.map((group) => ({
