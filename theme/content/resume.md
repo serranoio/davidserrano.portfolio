@@ -54,7 +54,7 @@ With AI, I can promise you that I can build using whatever tech stack that is as
 
 ## Skills
 
-*The Ballad of Programata*: A Collection of poems about Coding. Coding is not just mechanical, it has life to it. I’ll give your project life.
+*The Ballad of Programata*: a collection of poems about code. Coding isn’t merely mechanical; it has a life of its own, and I bring that life to every project I touch.
 
 ## Education
 
