@@ -31,7 +31,7 @@ import {
 import { ACTIVE_PETAL_INDICES, SECTIONS, SECTION_TITLES, poemIndexOfSection } from './petal-sections';
 import truthStatement from '../../docs/sections/truth-statement.txt?raw';
 
-const ROSE_MODEL_URL = '/models/rose_separated.glb';
+const ROSE_MODEL_URL = '/models/rose_separated.v2.glb';
 // The light's elevation wanders on a period unrelated to its azimuth so the
 // path never visibly repeats.
 const LIGHT_ELEVATION_PERIOD_RATIO = 0.62;
