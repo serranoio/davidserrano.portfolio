@@ -14,6 +14,9 @@ export const LINK_MARK = {
   raise: 0.62,
   // How far the arrow leaves along its own direction while its link is under
   // the pointer, and how quickly it gets there.
+  // On a phone the words are small and no pointer hovers to confirm a link,
+  // so the mark is drawn larger there.
+  narrowScale: 1.3,
   hoverDrift: 0.07,
   hoverSeconds: 0.16,
 };
@@ -81,12 +84,22 @@ export class LinkMark {
 
   // Sets the mark in its place: `rect` is the box of its place-holding
   // character in the paragraph's local space, or undefined when it has none.
-  place(rect: { left: number; right: number; top: number; bottom: number } | undefined, fontSize: number) {
+  place(
+    rect: { left: number; right: number; top: number; bottom: number } | undefined,
+    fontSize: number,
+    scale = 1
+  ) {
     this.mesh.visible = !!rect;
     if (!rect) return;
     this.fontSize = fontSize;
-    this.rest.set((rect.left + rect.right) / 2, rect.bottom + (rect.top - rect.bottom) * LINK_MARK.raise);
-    this.mesh.scale.setScalar(fontSize * LINK_MARK.size);
+    // A larger mark grows up and to the right from the same lower-left
+    // corner, away from the word it follows.
+    const grown = (fontSize * LINK_MARK.size * (scale - 1)) / 2;
+    this.rest.set(
+      (rect.left + rect.right) / 2 + grown,
+      rect.bottom + (rect.top - rect.bottom) * LINK_MARK.raise + grown
+    );
+    this.mesh.scale.setScalar(fontSize * LINK_MARK.size * scale);
     this.settle();
   }
 

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Text, getSelectionRects } from 'troika-three-text';
 import { EFFECT_MARKER, EffectWords, WORD_PASS, type EffectSpan } from './word-effect';
 import type { WordEffectName } from './word-effects';
-import { LINK_MARK_PLACE, LinkMark } from './link-mark';
+import { LINK_MARK, LINK_MARK_PLACE, LinkMark } from './link-mark';
 import { breath } from './breath';
 // Troika parses fonts itself and cannot read woff2, so the scene text loads
 // the same face the page uses (Cormorant Garamond, light) as a .woff.
@@ -108,6 +108,7 @@ export class RoseText {
   // The link under the pointer, by its URL.
   private hoveredLink: string | null = null;
   private lastUpdateMs = 0;
+  private markScale = 1;
   // Per paragraph: its effect words, or null when it has none.
   private readonly effects: (EffectWords | null)[] = [];
   private wordPass = WORD_PASS.wide;
@@ -258,7 +259,7 @@ export class RoseText {
       const info = mesh.textRenderInfo;
       this.marks[index].forEach((mark, at) => {
         const place = this.links[index][at].mark;
-        mark.place(info ? getSelectionRects(info, place, place + 1)[0] : undefined, mesh.fontSize);
+        mark.place(info ? getSelectionRects(info, place, place + 1)[0] : undefined, mesh.fontSize, this.markScale);
       });
     });
   }
@@ -298,6 +299,7 @@ export class RoseText {
     this.heightOffset = enabled ? MOBILE_HEIGHT_OFFSET : TEXT_OFFSET.y;
     this.radialDistance = enabled ? MOBILE_RADIAL_DISTANCE : Math.abs(TEXT_OFFSET.z);
     this.paragraphSpacing = enabled ? MOBILE_PARAGRAPH_SPACING : PARAGRAPH_SPACING;
+    this.markScale = enabled ? LINK_MARK.narrowScale : 1;
     this.wordPass = enabled ? WORD_PASS.narrow : WORD_PASS.wide;
     this.maxScrollOffset = RoseText.scrollLength(this.layout, enabled);
     this.scrollOffset = Math.max(0, Math.min(this.maxScrollOffset, this.scrollOffset));

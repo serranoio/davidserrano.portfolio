@@ -547,6 +547,8 @@ export class GoldenRoseElement extends LitElement {
     // Handle mouse move for hover detection
     canvas.addEventListener('mousemove', this.handleMouseMove);
     canvas.addEventListener('mouseleave', this.handleMouseLeave);
+    canvas.addEventListener('pointerdown', this.handleTouchDown);
+    canvas.addEventListener('pointercancel', this.handleTouchCancel);
 
     // Handle click/tap for petal selection
     canvas.addEventListener('click', this.handleCanvasClick);
@@ -595,11 +597,16 @@ export class GoldenRoseElement extends LitElement {
     this.previousScrollProgress = progress;
   }
 
-  private handleMouseMove = (event: MouseEvent) => {
-    const canvas = event.target as HTMLCanvasElement;
-    const rect = canvas.getBoundingClientRect();
+  // Points `mouse` at the event's place on the canvas; returns the canvas's box.
+  private aimPointer(event: MouseEvent): DOMRect {
+    const rect = (event.target as HTMLCanvasElement).getBoundingClientRect();
     this.mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     this.mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    return rect;
+  }
+
+  private handleMouseMove = (event: MouseEvent) => {
+    const rect = this.aimPointer(event);
     // Reach is for pointers that can hover; a touch's synthesized mousemove
     // must not leave petals reaching toward where a finger was.
     this.pointerPx = this.coarsePointer
@@ -610,6 +617,17 @@ export class GoldenRoseElement extends LitElement {
         );
     this.updateHover();
   };
+
+  // A finger cannot hover, so a link answers the touch itself: it lights as
+  // the finger lands, and lets go when the touch turns into a scroll.
+  private handleTouchDown = (event: PointerEvent) => {
+    if (event.pointerType === 'mouse' || !this.camera) return;
+    this.aimPointer(event);
+    this.raycaster.setFromCamera(this.mouse, this.camera);
+    this.roseText?.setHoveredLink(this.roseText.linkAt(this.raycaster));
+  };
+
+  private handleTouchCancel = () => this.roseText?.setHoveredLink(null);
 
   private handleMouseLeave = () => {
     this.pointerPx = null;
@@ -987,10 +1005,7 @@ export class GoldenRoseElement extends LitElement {
 
   private handleCanvasClick = (event: MouseEvent) => {
     // Update mouse position
-    const canvas = event.target as HTMLCanvasElement;
-    const rect = canvas.getBoundingClientRect();
-    this.mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    this.mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    this.aimPointer(event);
 
     // Raycast to find clicked petal
     this.raycaster.setFromCamera(this.mouse, this.camera);
@@ -1004,6 +1019,8 @@ export class GoldenRoseElement extends LitElement {
 
     const href = this.roseText?.linkAt(this.raycaster);
     if (href) window.open(href, '_blank', 'noopener,noreferrer');
+    // No pointer stays over the link after a tap; let it rest again.
+    if (this.coarseQuery?.matches) this.roseText?.setHoveredLink(null);
   };
 
   private handleTruthNav(direction: 1 | -1) {
@@ -1422,6 +1439,8 @@ export class GoldenRoseElement extends LitElement {
     if (canvas) {
       canvas.removeEventListener('mousemove', this.handleMouseMove);
       canvas.removeEventListener('mouseleave', this.handleMouseLeave);
+      canvas.removeEventListener('pointerdown', this.handleTouchDown);
+      canvas.removeEventListener('pointercancel', this.handleTouchCancel);
       canvas.removeEventListener('click', this.handleCanvasClick);
     }
     this.coarseQuery?.removeEventListener('change', this.handleCoarseChange);
