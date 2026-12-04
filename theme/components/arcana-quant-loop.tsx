@@ -8,6 +8,7 @@ import {
 } from '../arcana-quant';
 import { ArcanaDemoVideo } from './arcana-card';
 import { arcanaOrdinal } from './arcana-ordinal';
+import { arcanaSigil } from './arcana-sigil';
 import { LoopMap, RETURNS, returnText, stageIndex, stageOf } from './arcana-quant-map';
 import { LoopNav } from './arcana-quant-nav';
 import { useCardStack } from './arcana-quant-stack';
@@ -56,6 +57,18 @@ function ReturnChips({ stage, via, onReturn }: { stage: ArcanaQuantStage; via: V
   );
 }
 
+/** The stage's still rose mark, the same one Arcana would draw for it. */
+function StageSigil({ id }: { id: ArcanaQuantStageId }) {
+  const sigil = arcanaSigil(id);
+  return (
+    <svg className="arcana-loop__sigil" viewBox={sigil.viewBox} aria-hidden="true" focusable="false">
+      {sigil.seeds.map((seed, n) => (
+        <circle key={n} className={seed.lit ? 'is-lit' : undefined} cx={seed.x} cy={seed.y} r={seed.r} />
+      ))}
+    </svg>
+  );
+}
+
 function StageCard({ stage, index, via, resting, onReturn }: {
   stage: ArcanaQuantStage;
   index: number;
@@ -65,7 +78,7 @@ function StageCard({ stage, index, via, resting, onReturn }: {
 }) {
   const arrivedBy = via && RETURNS[via.index]!.to === stage.id ? RETURNS[via.index]! : undefined;
   return (
-    <Card label={stage.name} index={index + 1}>
+    <Card label={stage.name} index={index + 1} returned={Boolean(arrivedBy)}>
       <span className="arcana-loop__numeral" aria-hidden="true">{arcanaOrdinal(index)}</span>
       <div className="arcana-loop__text">
         {arrivedBy && (
@@ -74,7 +87,10 @@ function StageCard({ stage, index, via, resting, onReturn }: {
             <span>{stageOf(arrivedBy.from).name} → {stage.name}: {arrivedBy.label}</span>
           </p>
         )}
-        <span className="arcana-kicker">{arcanaOrdinal(index)} / {arcanaOrdinal(arcanaQuantStages.length - 1)}</span>
+        <p className="arcana-loop__head">
+          <StageSigil id={stage.id} />
+          <span className="arcana-kicker">{arcanaOrdinal(index)} / {arcanaOrdinal(arcanaQuantStages.length - 1)}</span>
+        </p>
         <h3 className="arcana-loop__name">{stage.name}</h3>
         <p>{stage.text}</p>
         {stage.command && <code className="arcana-loop__command">{stage.command}</code>}
@@ -85,10 +101,10 @@ function StageCard({ stage, index, via, resting, onReturn }: {
   );
 }
 
-function Card({ label, index, children }: { label: string; index: number; children: ReactNode }) {
+function Card({ label, index, returned = false, children }: { label: string; index: number; returned?: boolean; children: ReactNode }) {
   return (
     <li className="arcana-loop__card" data-card={index} tabIndex={-1} aria-label={label}>
-      <div className="arcana-loop__face">{children}</div>
+      <div className="arcana-loop__face" data-returned={returned || undefined}>{children}</div>
     </li>
   );
 }

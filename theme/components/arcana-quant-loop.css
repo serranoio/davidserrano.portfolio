@@ -261,6 +261,25 @@
   transform: translateY(calc(var(--arcana-cover) * var(--arcana-peek) * -1)) scale(calc(1 - var(--arcana-cover) * 0.08));
   will-change: transform;
 }
+/* Arcana's card dress: a second hairline inset inside the edge, and a top edge that turns red on the stage a return
+   led the reader to, as Arcana's card edge carries its verdict. */
+.arcana-loop__face::before {
+  content: '';
+  position: absolute;
+  inset: 0.3125rem;
+  z-index: 0;
+  border: 1px solid var(--arcana-border);
+  border-radius: 0.3125rem;
+  box-shadow: inset 0 1px 0 var(--arcana-border-strong);
+  pointer-events: none;
+}
+.arcana-loop__face[data-returned] { box-shadow: inset 0 0.125rem 0 var(--arcana-red), 0 -1.3125rem 2.625rem -1.3125rem rgba(0, 0, 0, 0.55); }
+/* The stage's sigil leads its count, in the accent; its lit arms bright, the rest dim. */
+.portfolio-page .arcana-loop .arcana-loop__head { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.3125rem; }
+.arcana-loop__card .arcana-loop__text .arcana-loop__head .arcana-kicker { margin: 0; }
+.arcana-loop__sigil { flex: none; width: 2rem; height: 2rem; color: var(--arcana-accent); fill: currentColor; }
+.arcana-loop__sigil circle { opacity: 0.22; }
+.arcana-loop__sigil circle.is-lit { opacity: 0.85; }
 /* The receding card dims under a veil of the page's canvas. */
 .arcana-loop__face::after {
   content: '';
