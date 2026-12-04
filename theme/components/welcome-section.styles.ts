@@ -26,13 +26,9 @@ const portraitMask = css`linear-gradient(
 
 export default css`
   :host {
-    /* One screen under the site's nav bar, so the cue down to the poems is
-       in view on arrival instead of below the fold. */
-    display: flex;
-    flex-direction: column;
+    display: block;
     position: relative;
     width: 100%;
-    min-height: calc(100svh - var(--rp-nav-height, 4rem));
     /* Same night as the rose below: it deepens toward the foot of the
        section and returns to the shared edge colour where the two meet. */
     background: linear-gradient(
@@ -46,6 +42,35 @@ export default css`
     font-family: var(--font-body, 'DM Sans', sans-serif);
     /* The halo spills past the photo; never into a sideways scroll. */
     overflow-x: clip;
+  }
+
+  /* One screen under the site's nav bar, so the cue down to the poems is
+     in view on arrival instead of below the fold. */
+  .first-screen {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - var(--rp-nav-height, 4rem));
+  }
+
+  /* The next screen down, on the way to the rose: a word about the music,
+     and an arrow swept toward the bottom-right corner where the music button
+     floats. While it shows, that button bounces (music-invite.ts). */
+  .music-invite {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.5rem 1rem;
+    margin: 0;
+    padding: clamp(5rem, 16vh, 9rem) 1.5rem;
+    text-align: center;
+    color: color-mix(in srgb, var(--color-text) 85%, transparent);
+    font-family: var(--font-title, 'Cormorant Garamond', Georgia, serif);
+    font-size: clamp(1.3rem, 1.8vw, 1.6rem);
+    font-style: italic;
+    line-height: 1.4;
   }
 
   .stars-canvas {
@@ -107,6 +132,18 @@ export default css`
     border-radius: 0.25rem;
   }
 
+  .music-arrow {
+    flex: none;
+    width: 4rem;
+    height: 3rem;
+    margin-top: 0.9em;
+    fill: none;
+    stroke: var(--color-gold-light);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
   .poetry-arrow {
     width: 1.75rem;
     height: 1.75rem;
@@ -121,6 +158,20 @@ export default css`
     .poetry-arrow {
       animation: poetry-arrow-bob 2s ease-in-out infinite;
     }
+
+    .music-arrow {
+      animation: music-arrow-reach 2s ease-in-out infinite;
+    }
+  }
+
+  @keyframes music-arrow-reach {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+    50% {
+      transform: translate(0.3rem, 0.3rem);
+    }
   }
 
   @keyframes poetry-arrow-bob {
@@ -133,10 +184,18 @@ export default css`
     }
   }
 
+  /* The last word before the rose, set well below the music line: a long
+     quiet stretch of night first, so it arrives as the thing to come. */
   .signoff {
+    position: relative;
     margin: 0;
-    font-size: 1rem;
-    color: color-mix(in srgb, var(--color-text) 85%, transparent);
+    padding: clamp(10rem, 38vh, 20rem) 1.5rem clamp(6rem, 20vh, 11rem);
+    text-align: center;
+    color: var(--color-text);
+    font-family: var(--font-title, 'Cormorant Garamond', Georgia, serif);
+    font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+    font-weight: 300;
+    line-height: 1.3;
   }
 
   .subline {

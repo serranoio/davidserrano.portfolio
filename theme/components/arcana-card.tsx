@@ -116,6 +116,7 @@ export function ArcanaDemoVideo({
 export function ArcanaCard() {
   return (
     <section id="house-of-arcana" className="arcana-card-section" aria-label="The House of Arcana">
+      <h2 className="arcana-card-section__label">Case Study</h2>
       <a className="arcana-card" href={arcanaDemo.route}>
         <arcana-spiral className="arcana-card__spiral" aria-hidden="true" />
         <h2 className="arcana-card__title">

@@ -1,6 +1,7 @@
 import { LitElement, html } from 'lit';
 import floatingButtonStyles from './floating-button.styles';
 import styles from './music-player.styles';
+import { MUSIC_INVITE_EVENT, type MusicInviteDetail } from './music-invite';
 
 const VIDEO_ID = 'thoR1IWLiqc';
 const INITIAL_VOLUME = 50;
@@ -80,11 +81,14 @@ export class MusicPlayerElement extends LitElement {
     playbackState: { type: String, state: true },
     message: { type: String, state: true },
     bouncing: { type: Boolean, state: true },
+    invited: { type: Boolean, state: true },
   };
 
   private _playbackState: PlaybackState = 'paused';
   private _message = '';
   private _bouncing = false;
+  // The page's invitation to turn the music on is on screen (music-invite.ts).
+  private _invited = false;
   private player: YouTubePlayer | null = null;
   private ready = false;
   private initializing = false;
@@ -113,8 +117,20 @@ export class MusicPlayerElement extends LitElement {
     this.requestUpdate('bouncing', old);
   }
 
+  get invited() { return this._invited; }
+  set invited(value: boolean) {
+    const old = this._invited;
+    this._invited = value;
+    this.requestUpdate('invited', old);
+  }
+
+  private handleInvite = (event: CustomEvent<MusicInviteDetail>) => {
+    this.invited = event.detail.showing;
+  };
+
   connectedCallback() {
     super.connectedCallback();
+    window.addEventListener(MUSIC_INVITE_EVENT, this.handleInvite);
     let acknowledged = false;
     try { acknowledged = localStorage.getItem(ACK_STORAGE_KEY) === 'true'; } catch { /* Storage may be disabled. */ }
     if (!acknowledged) {
@@ -126,6 +142,7 @@ export class MusicPlayerElement extends LitElement {
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    window.removeEventListener(MUSIC_INVITE_EVENT, this.handleInvite);
     if (this.bounceTimer !== null) clearTimeout(this.bounceTimer);
     this.bounceTimer = null;
     this.resetPlayer();
@@ -266,11 +283,14 @@ export class MusicPlayerElement extends LitElement {
       playing: 'Pause background music',
       error: 'Retry background music',
     };
+    // It bounces for a first-time visitor's opening seconds, and whenever the
+    // page is asking for music that is not yet on.
+    const bouncing = this.bouncing || (this.invited && this.playbackState === 'paused');
     return html`
       <div class="player-mount" aria-hidden="true" inert></div>
       <p class="player-message" role="status" ?hidden=${!this.message || !this.hasInteracted}>${this.message}</p>
       <button
-        class="floating-button player-button ${this.bouncing ? 'bouncing' : ''}"
+        class="floating-button player-button ${bouncing ? 'bouncing' : ''}"
         @click=${this.handleClick}
         aria-label=${labels[this.playbackState]}
         aria-busy=${this.playbackState === 'loading'}
