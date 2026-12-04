@@ -6,7 +6,9 @@ import './components/golden-rose';
 import './components/writing-section';
 import './components/music-player';
 import { createElement, useEffect } from 'react';
+import { useHead } from '@rspress/core/runtime';
 import { sectionOfPoemHash } from './components/petal-sections';
+import { ROSE_MODEL_URL } from './components/rose-model';
 import { Layout as OriginalLayout, type LayoutProps } from '@rspress/core/theme-original';
 import { useSocialPreviewHead } from './social-preview-head';
 import { VersionHistoryBanner, VersionHistoryPanel } from './components/version-history';
@@ -45,6 +47,9 @@ export function Layout(props: LayoutProps) {
 // without leaking into siblings. The explicit wrapper guarantees rspress's
 // home container can't squash the rose's native scroll distance.
 export function HomeLayout() {
+  // The rose's model starts downloading with the page, not after its script
+  // has run. `crossorigin` makes it the same request the loader's fetch makes.
+  useHead({ link: [{ rel: 'preload', as: 'fetch', href: ROSE_MODEL_URL, crossorigin: 'anonymous' }] });
   useEffect(() => {
     // A poem's own link (`#<slug>`) lands on the rose too; the rose then opens it.
     if (window.location.hash !== '#rose' && !sectionOfPoemHash(window.location.hash)) return;

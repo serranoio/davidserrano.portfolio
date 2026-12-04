@@ -45,8 +45,8 @@ interface Article {
   /** The poem's file name, and its place in the URL: `#<slug>` opens it. */
   slug: string;
   title: string;
-  /** Labels shown on the poem, from its frontmatter `tags`. */
-  tags: readonly string[];
+  /** Tags shown on the poem, from its frontmatter `tags`. */
+  tags: readonly PoemTag[];
   published: boolean;
   Component: ComponentType;
 }
@@ -61,8 +61,16 @@ export function _titleOf(source: string): string {
   return title;
 }
 
+/** A frontmatter tag: `id` as written in the poem's file, `label` as shown. */
+export interface PoemTag {
+  id: string;
+  label: string;
+}
+
+// `first` is drawn with a star (see .poem-tag--first in golden-rose.styles.ts).
 const TAG_LABELS: Record<string, string> = {
   'pre-ai': 'Pre-AI',
+  first: 'First ever poem',
 };
 
 // Each poem's frontmatter says whether it is published (shown) or a draft
@@ -77,31 +85,33 @@ function article(slug: string, Component: ComponentType, source: string): Articl
     slug,
     // A draft arrives as bare frontmatter (the loader drops its words).
     title: published ? _titleOf(source) : '',
-    tags: parseList(frontmatter, 'tags').map((tag) => TAG_LABELS[tag] ?? tag),
+    tags: parseList(frontmatter, 'tags').map((id) => ({ id, label: TAG_LABELS[id] ?? id })),
     published,
     Component,
   };
 }
 
-// Ballad of Programata: the linked notes, in index order. The dance note is
-// split into one article per poem, kept together after its opening poem.
-// Drafts are dropped here, so nothing downstream ever sees them.
+// Ballad of Programata, in the order the poem list shows them: an editor's
+// ranking, favourites first (drafts sit after the ranked poems; they are
+// dropped below, so nothing downstream ever sees them). Petals are dealt the poems in this
+// order too.
 const ARTICLES: readonly Article[] = [
-  article('code-is-architecture', Architecture, ArchitectureSource),
-  article('history-in-cities', History, HistorySource),
-  article('the-forest', Forest, ForestSource),
-  article('guitar-hero', GuitarHero, GuitarHeroSource),
-  article('like-an-eagle', Eagle, EagleSource),
-  article('cooking-a-dish', Cooking, CookingSource),
-  article('the-system-dance', SystemDance, SystemDanceSource),
-  article('the-data-dance', DataDance, DataDanceSource),
-  article('the-team-dance', TeamDance, TeamDanceSource),
-  article('the-partner-dance', PartnerDance, PartnerDanceSource),
-  article('the-flow-state-in-coding', FlowState, FlowStateSource),
-  article('forging-code', Forging, ForgingSource),
-  article('coders-are-creative', Creative, CreativeSource),
-  article('programmers-are-pioneers', Pioneers, PioneersSource),
   article('code-as-poetry', CodeAsPoetry, CodeAsPoetrySource),
+  article('the-forest', Forest, ForestSource),
+  article('coders-are-creative', Creative, CreativeSource),
+  article('guitar-hero', GuitarHero, GuitarHeroSource),
+  article('cooking-a-dish', Cooking, CookingSource),
+  article('the-data-dance', DataDance, DataDanceSource),
+  article('the-partner-dance', PartnerDance, PartnerDanceSource),
+  article('like-an-eagle', Eagle, EagleSource),
+  article('the-system-dance', SystemDance, SystemDanceSource),
+  article('programmers-are-pioneers', Pioneers, PioneersSource),
+  article('history-in-cities', History, HistorySource),
+  article('the-team-dance', TeamDance, TeamDanceSource),
+  article('the-flow-state-in-coding', FlowState, FlowStateSource),
+  article('code-is-architecture', Architecture, ArchitectureSource),
+  // Closes the list, by the author's choice.
+  article('forging-code', Forging, ForgingSource),
 ].filter((a) => a.published);
 if (ARTICLES.length === 0) throw new Error('[petal-sections] every poem is a draft; publish at least one');
 const PETAL_COUNT = 46;
@@ -157,7 +167,7 @@ export const SECTION_TITLES: Record<string, string> = Object.fromEntries(
   PETAL_SECTIONS.map((s) => [s.id, s.title])
 );
 
-export const SECTION_TAGS: Record<string, readonly string[]> = Object.fromEntries(
+export const SECTION_TAGS: Record<string, readonly PoemTag[]> = Object.fromEntries(
   PETAL_SECTIONS.map((s) => [s.id, s.tags])
 );
 

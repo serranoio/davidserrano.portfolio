@@ -9,7 +9,7 @@ export function PoemPanel({ section }: { section: string | null }) {
     <>
       {tags.length > 0 && (
         <ul className="poem-tags" aria-label="Tags">
-          {tags.map((tag) => <li key={tag} className="poem-tag">{tag}</li>)}
+          {tags.map((tag) => <li key={tag.id} className={`poem-tag poem-tag--${tag.id}`}>{tag.label}</li>)}
         </ul>
       )}
       <Component />

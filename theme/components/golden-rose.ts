@@ -4,6 +4,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { ROSE_MODEL_URL } from './rose-model';
 import styles from './golden-rose.styles';
 import { PoemPanel } from './poem-panel';
 import './poem-list';
@@ -38,7 +40,8 @@ import {
 } from './petal-sections';
 import truthStatement from '../../docs/sections/truth-statement.txt?raw';
 
-const ROSE_MODEL_URL = '/models/rose_separated.v2.glb';
+// How far a press may travel and still count as a click, not a drag.
+const CLICK_SLOP_PX = 6;
 // The light's elevation wanders on a period unrelated to its azimuth so the
 // path never visibly repeats.
 const LIGHT_ELEVATION_PERIOD_RATIO = 0.62;
@@ -84,6 +87,25 @@ interface RoseTestAPI {
   getStarIntensity: () => number;
 }
 
+// A copy of `geometry` whose attributes are plain floats. The model ships
+// them quantized (normalized integers, restored by each mesh's transform);
+// baking a transform into those would clip at the integer range.
+export function _plainFloatGeometry(geometry: THREE.BufferGeometry): THREE.BufferGeometry {
+  const plain = geometry.clone();
+  for (const [name, attribute] of Object.entries(plain.attributes)) {
+    // An interleaved attribute is always copied out: it shares its array.
+    const alreadyPlain =
+      attribute instanceof THREE.BufferAttribute && attribute.array instanceof Float32Array && !attribute.normalized;
+    if (alreadyPlain) continue;
+    const values = new Float32Array(attribute.count * attribute.itemSize);
+    for (let i = 0; i < attribute.count; i++) {
+      for (let c = 0; c < attribute.itemSize; c++) values[i * attribute.itemSize + c] = attribute.getComponent(i, c);
+    }
+    plain.setAttribute(name, new THREE.BufferAttribute(values, attribute.itemSize));
+  }
+  return plain;
+}
+
 export class GoldenRoseElement extends LitElement {
   static styles = [styles];
 
@@ -119,6 +141,7 @@ export class GoldenRoseElement extends LitElement {
 
   // Raycasting for hover/click detection
   private raycaster = new THREE.Raycaster();
+  private pressAt = new THREE.Vector2();
   private mouse = new THREE.Vector2();
   private hoveredPetalIndex: number | null = null;
 
@@ -557,7 +580,7 @@ export class GoldenRoseElement extends LitElement {
     // Handle mouse move for hover detection
     canvas.addEventListener('mousemove', this.handleMouseMove);
     canvas.addEventListener('mouseleave', this.handleMouseLeave);
-    canvas.addEventListener('pointerdown', this.handleTouchDown);
+    canvas.addEventListener('pointerdown', this.handlePointerDown);
     canvas.addEventListener('pointercancel', this.handleTouchCancel);
 
     // Handle click/tap for petal selection
@@ -628,9 +651,11 @@ export class GoldenRoseElement extends LitElement {
     this.updateHover();
   };
 
+  // Where the press began, so a click can be told from the end of a drag.
   // A finger cannot hover, so a link answers the touch itself: it lights as
   // the finger lands, and lets go when the touch turns into a scroll.
-  private handleTouchDown = (event: PointerEvent) => {
+  private handlePointerDown = (event: PointerEvent) => {
+    this.pressAt.set(event.clientX, event.clientY);
     if (event.pointerType === 'mouse' || !this.camera) return;
     this.aimPointer(event);
     this.raycaster.setFromCamera(this.mouse, this.camera);
@@ -1035,6 +1060,14 @@ export class GoldenRoseElement extends LitElement {
   };
 
   private handleCanvasClick = (event: MouseEvent) => {
+    // With a poem open, a click anywhere off it closes it. Turning the rose
+    // also ends in a click; that one is a drag, not a wish to leave.
+    if (this.roseState === 'open') {
+      const moved = Math.hypot(event.clientX - this.pressAt.x, event.clientY - this.pressAt.y);
+      if (moved <= CLICK_SLOP_PX) this.closeSection();
+      return;
+    }
+
     // Update mouse position
     this.aimPointer(event);
 
@@ -1085,6 +1118,7 @@ export class GoldenRoseElement extends LitElement {
     this.scene.add(this.roseGroup);
 
     const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
     loader.load(
       ROSE_MODEL_URL,
       (gltf) => this.onRoseLoaded(gltf.scene),
@@ -1134,7 +1168,7 @@ export class GoldenRoseElement extends LitElement {
 
     for (const m of allMeshes) {
       m.updateMatrixWorld(true);
-      const flatGeom = m.geometry.clone();
+      const flatGeom = _plainFloatGeometry(m.geometry);
       flatGeom.applyMatrix4(m.matrixWorld);
       m.geometry = flatGeom;
       m.position.set(0, 0, 0);
@@ -1474,7 +1508,7 @@ export class GoldenRoseElement extends LitElement {
     if (canvas) {
       canvas.removeEventListener('mousemove', this.handleMouseMove);
       canvas.removeEventListener('mouseleave', this.handleMouseLeave);
-      canvas.removeEventListener('pointerdown', this.handleTouchDown);
+      canvas.removeEventListener('pointerdown', this.handlePointerDown);
       canvas.removeEventListener('pointercancel', this.handleTouchCancel);
       canvas.removeEventListener('click', this.handleCanvasClick);
     }

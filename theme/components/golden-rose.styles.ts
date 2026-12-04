@@ -264,6 +264,17 @@ export default css`
     color: var(--color-primary);
   }
 
+  /* The first poem ever written wears a gold star. */
+  .content-body .poem-tag--first {
+    border-color: var(--rose-gold);
+    color: var(--rose-gold);
+  }
+
+  .content-body .poem-tag--first::before {
+    content: '★';
+    margin-right: 0.4em;
+  }
+
   .content-body h2 {
     margin-top: 1.75rem;
     margin-bottom: 0.75rem;
