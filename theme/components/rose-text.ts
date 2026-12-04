@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { Text, getSelectionRects } from 'troika-three-text';
 import { EFFECT_MARKER, EffectWords, WORD_PASS, type EffectSpan } from './word-effect';
 import type { WordEffectName } from './word-effects';
+import { LINK_MARK_PLACE, LinkMark } from './link-mark';
+import { breath } from './breath';
 // Troika parses fonts itself and cannot read woff2, so the scene text loads
 // the same face the page uses (Cormorant Garamond, light) as a .woff.
 import textFontUrl from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-300-normal.woff';
@@ -46,12 +48,15 @@ const END_LIFT = { wide: 1.97, narrow: 2.15 };
 const COMMENT_LINE = /^[ \t]*\/\/.*$/gm;
 
 // A markdown link, `[words](https://…)`, draws as just its words, in the link
-// colour, and opens its URL when clicked.
+// colour, followed by a small arrow mark (link-mark.ts), and opens its URL
+// when clicked.
 const LINK = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g;
 
 interface TextLink {
   start: number;
   end: number;
+  // The character after the words that holds the arrow mark's place.
+  mark: number;
   href: string;
 }
 
@@ -68,12 +73,14 @@ export function parseMarkup(paragraph: string): { text: string; links: TextLink[
   for (const match of paragraph.matchAll(MARKUP)) {
     text += paragraph.slice(last, match.index);
     const words = match[1] ?? match[4];
+    const end = text.length + words.length;
     if (match[1] !== undefined) {
-      links.push({ start: text.length, end: text.length + words.length, href: match[2] });
+      links.push({ start: text.length, end, mark: end, href: match[2] });
+      text += words + LINK_MARK_PLACE;
     } else {
-      effects.push({ start: text.length, end: text.length + words.length, effect: match[3] as WordEffectName });
+      effects.push({ start: text.length, end, effect: match[3] as WordEffectName });
+      text += words;
     }
-    text += words;
     last = match.index + match[0].length;
   }
   return { text: text + paragraph.slice(last), links, effects };
@@ -96,6 +103,11 @@ export class RoseText {
   readonly group: THREE.Group;
   readonly meshes: Text[] = [];
   private readonly links: TextLink[][] = [];
+  // Per paragraph: the arrow mark after each of its links, in the same order.
+  private readonly marks: LinkMark[][] = [];
+  // The link under the pointer, by its URL.
+  private hoveredLink: string | null = null;
+  private lastUpdateMs = 0;
   // Per paragraph: its effect words, or null when it has none.
   private readonly effects: (EffectWords | null)[] = [];
   private wordPass = WORD_PASS.wide;
@@ -151,6 +163,13 @@ export class RoseText {
           ])
         : null;
       this.links.push(links);
+      this.marks.push(
+        links.map(() => {
+          const mark = new LinkMark(linkColor);
+          text.add(mark.mesh);
+          return mark;
+        })
+      );
       text.fontSize = TEXT_FONT_SIZE;
       text.lineHeight = TEXT_LINE_HEIGHT;
       text.maxWidth = TEXT_MAX_WIDTH;
@@ -212,6 +231,16 @@ export class RoseText {
     }
     this.lastOpacity = opacity;
 
+    const nowMs = performance.now();
+    const deltaSeconds = this.lastUpdateMs ? (nowMs - this.lastUpdateMs) / 1000 : 0;
+    this.lastUpdateMs = nowMs;
+    this.marks.forEach((marks, index) => {
+      marks.forEach((mark, at) => {
+        const hovered = this.hoveredLink !== null && this.links[index][at].href === this.hoveredLink;
+        mark.update(hovered, deltaSeconds, TEXT_OPACITY * opacity, opacity, breath.still);
+      });
+    });
+
     // Each paragraph's height above the focal line drives its effect words.
     this.effects.forEach((words, index) => {
       if (!words) return;
@@ -220,9 +249,23 @@ export class RoseText {
     });
   }
 
-  // Lays the paragraph out again, then moves its effect words to match.
+  // Lays the paragraph out again, then moves its effect words and link marks
+  // to match.
   private syncMesh(index: number) {
-    this.meshes[index].sync(() => this.effects[index]?.relayout());
+    const mesh = this.meshes[index];
+    mesh.sync(() => {
+      this.effects[index]?.relayout();
+      const info = mesh.textRenderInfo;
+      this.marks[index].forEach((mark, at) => {
+        const place = this.links[index][at].mark;
+        mark.place(info ? getSelectionRects(info, place, place + 1)[0] : undefined, mesh.fontSize);
+      });
+    });
+  }
+
+  // Which link the pointer is over (its URL, as linkAt returns it), or null.
+  setHoveredLink(href: string | null) {
+    this.hoveredLink = href;
   }
 
   // The URL of the link under the ray, or null. Only while the words are showing.
@@ -238,7 +281,7 @@ export class RoseText {
       if (!hit) continue;
       mesh.worldToLocal(local.copy(hit.point));
       for (const link of links) {
-        const inside = getSelectionRects(info, link.start, link.end).some(
+        const inside = getSelectionRects(info, link.start, link.mark + 1).some(
           (rect) => local.x >= rect.left && local.x <= rect.right && local.y >= rect.bottom && local.y <= rect.top
         );
         if (inside) return link.href;
@@ -386,6 +429,7 @@ export class RoseText {
       (mesh.material as THREE.Material).dispose();
     }
     for (const words of this.effects) words?.dispose();
+    for (const mark of this.marks.flat()) mark.dispose();
     this.meshes.length = 0;
     if (this.group.parent) this.group.parent.remove(this.group);
   }

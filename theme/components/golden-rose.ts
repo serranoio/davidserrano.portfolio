@@ -642,9 +642,10 @@ export class GoldenRoseElement extends LitElement {
     }
 
     // Petals come first; off them, a link in the preface takes the pointer.
+    const link = this.hoveredPetalIndex === null ? (this.roseText?.linkAt(this.raycaster) ?? null) : null;
+    this.roseText?.setHoveredLink(link);
     if (this.hoveredPetalIndex === null && this.renderer) {
-      const overLink = !!this.roseText?.linkAt(this.raycaster);
-      this.renderer.domElement.style.cursor = overLink ? 'pointer' : 'default';
+      this.renderer.domElement.style.cursor = link ? 'pointer' : 'default';
     }
   }
 
