@@ -42,6 +42,8 @@ export interface PetalSection extends Article {
 }
 
 interface Article {
+  /** The poem's file name, and its place in the URL: `#<slug>` opens it. */
+  slug: string;
   title: string;
   /** Labels shown on the poem, from its frontmatter `tags`. */
   tags: readonly string[];
@@ -68,10 +70,11 @@ const TAG_LABELS: Record<string, string> = {
 // Comments in a poem file (`%% … %%`, `<!-- … -->`) never reach the page; the
 // strip-poem-comments loader removes them, and a draft's words, before the
 // source is read here.
-function article(Component: ComponentType, source: string): Article {
+function article(slug: string, Component: ComponentType, source: string): Article {
   const frontmatter = frontmatterOf(source);
   const published = isPublished(source);
   return {
+    slug,
     // A draft arrives as bare frontmatter (the loader drops its words).
     title: published ? _titleOf(source) : '',
     tags: parseList(frontmatter, 'tags').map((tag) => TAG_LABELS[tag] ?? tag),
@@ -84,27 +87,27 @@ function article(Component: ComponentType, source: string): Article {
 // split into one article per poem, kept together after its opening poem.
 // Drafts are dropped here, so nothing downstream ever sees them.
 const ARTICLES: readonly Article[] = [
-  article(Architecture, ArchitectureSource),
-  article(History, HistorySource),
-  article(Forest, ForestSource),
-  article(GuitarHero, GuitarHeroSource),
-  article(Eagle, EagleSource),
-  article(Cooking, CookingSource),
-  article(SystemDance, SystemDanceSource),
-  article(DataDance, DataDanceSource),
-  article(TeamDance, TeamDanceSource),
-  article(PartnerDance, PartnerDanceSource),
-  article(FlowState, FlowStateSource),
-  article(Forging, ForgingSource),
-  article(Creative, CreativeSource),
-  article(Pioneers, PioneersSource),
-  article(CodeAsPoetry, CodeAsPoetrySource),
+  article('code-is-architecture', Architecture, ArchitectureSource),
+  article('history-in-cities', History, HistorySource),
+  article('the-forest', Forest, ForestSource),
+  article('guitar-hero', GuitarHero, GuitarHeroSource),
+  article('like-an-eagle', Eagle, EagleSource),
+  article('cooking-a-dish', Cooking, CookingSource),
+  article('the-system-dance', SystemDance, SystemDanceSource),
+  article('the-data-dance', DataDance, DataDanceSource),
+  article('the-team-dance', TeamDance, TeamDanceSource),
+  article('the-partner-dance', PartnerDance, PartnerDanceSource),
+  article('the-flow-state-in-coding', FlowState, FlowStateSource),
+  article('forging-code', Forging, ForgingSource),
+  article('coders-are-creative', Creative, CreativeSource),
+  article('programmers-are-pioneers', Pioneers, PioneersSource),
+  article('code-as-poetry', CodeAsPoetry, CodeAsPoetrySource),
 ].filter((a) => a.published);
 if (ARTICLES.length === 0) throw new Error('[petal-sections] every poem is a draft; publish at least one');
 const PETAL_COUNT = 46;
 const PETAL_SECTION_OVERRIDES: readonly PetalSection[] = [
-  { petalIndex: 41, id: 'code-is-architecture', ...article(Architecture, ArchitectureSource) },
-  { petalIndex: 43, id: 'history-in-cities', ...article(History, HistorySource) },
+  { petalIndex: 41, id: 'code-is-architecture', ...article('code-is-architecture', Architecture, ArchitectureSource) },
+  { petalIndex: 43, id: 'history-in-cities', ...article('history-in-cities', History, HistorySource) },
 ].filter((a) => a.published);
 
 export const PETAL_SECTIONS: readonly PetalSection[] = [
@@ -163,12 +166,13 @@ export const SECTION_TAGS: Record<string, readonly string[]> = Object.fromEntrie
 // carries it, so opening a poem from the list opens a real petal.
 export interface Poem {
   title: string;
+  slug: string;
   sectionId: string;
 }
 
-export const POEMS: readonly Poem[] = ARTICLES.flatMap(({ title, Component }) => {
+export const POEMS: readonly Poem[] = ARTICLES.flatMap(({ title, slug, Component }) => {
   const petal = PETAL_SECTIONS.find((s) => s.Component === Component);
-  return petal ? [{ title, sectionId: petal.id }] : [];
+  return petal ? [{ title, slug, sectionId: petal.id }] : [];
 });
 
 // Which poem a petal's section holds, as an index into POEMS; -1 for none.
@@ -176,4 +180,17 @@ export function poemIndexOfSection(sectionId: string | null): number {
   const Component = sectionId ? POEM_COMPONENTS[sectionId] : undefined;
   if (!Component) return -1;
   return POEMS.findIndex((poem) => POEM_COMPONENTS[poem.sectionId] === Component);
+}
+
+// Every poem has a link: `#<slug>` on the home page opens it. The slug of
+// the poem a petal's section holds, or null for none.
+export function poemSlugOfSection(sectionId: string | null): string | null {
+  return POEMS[poemIndexOfSection(sectionId)]?.slug ?? null;
+}
+
+// The section to open for a URL hash (with or without its `#`), or null when
+// the hash names no poem.
+export function sectionOfPoemHash(hash: string): string | null {
+  const slug = hash.replace(/^#/, '');
+  return POEMS.find((poem) => poem.slug === slug)?.sectionId ?? null;
 }

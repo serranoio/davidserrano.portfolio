@@ -6,6 +6,7 @@ import './components/golden-rose';
 import './components/writing-section';
 import './components/music-player';
 import { createElement, useEffect } from 'react';
+import { sectionOfPoemHash } from './components/petal-sections';
 import { Layout as OriginalLayout, type LayoutProps } from '@rspress/core/theme-original';
 import { useSocialPreviewHead } from './social-preview-head';
 import { VersionHistoryBanner, VersionHistoryPanel } from './components/version-history';
@@ -45,7 +46,8 @@ export function Layout(props: LayoutProps) {
 // home container can't squash the rose's native scroll distance.
 export function HomeLayout() {
   useEffect(() => {
-    if (window.location.hash !== '#rose') return;
+    // A poem's own link (`#<slug>`) lands on the rose too; the rose then opens it.
+    if (window.location.hash !== '#rose' && !sectionOfPoemHash(window.location.hash)) return;
     let cancelled = false;
     let frame = 0;
     // Cross-page hash navigation runs before Lit and fonts establish the hero's

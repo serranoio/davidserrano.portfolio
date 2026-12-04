@@ -123,6 +123,7 @@ export default css`
     font-size: 1.2rem;
     line-height: 1.3;
     text-align: left;
+    text-decoration: none;
     cursor: pointer;
     transition: color 0.12s ease, border-color 0.12s ease;
   }

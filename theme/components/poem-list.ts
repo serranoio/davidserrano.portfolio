@@ -78,7 +78,7 @@ export class PoemListElement extends LitElement {
   }
 
   private get poemButtons() {
-    return [...this.renderRoot.querySelectorAll<HTMLButtonElement>('.poem')];
+    return [...this.renderRoot.querySelectorAll<HTMLAnchorElement>('.poem')];
   }
 
   disconnectedCallback() {
@@ -129,7 +129,7 @@ export class PoemListElement extends LitElement {
   // Arrow keys walk the list; Home/End jump to its ends.
   private handleListKeydown = (event: KeyboardEvent) => {
     const buttons = this.poemButtons;
-    const current = buttons.indexOf(this.shadowRoot?.activeElement as HTMLButtonElement);
+    const current = buttons.indexOf(this.shadowRoot?.activeElement as HTMLAnchorElement);
     const moves: Record<string, number> = {
       ArrowDown: current + 1,
       ArrowUp: current - 1,
@@ -141,6 +141,14 @@ export class PoemListElement extends LitElement {
     const next = (moves[event.key] + buttons.length) % buttons.length;
     buttons[next]?.focus();
   };
+
+  // Each poem is a real link to its own `#<slug>`, so it can be copied or
+  // opened in a new tab; a plain click opens it here instead.
+  private handlePoemClick(event: MouseEvent, index: number) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    this.select(index);
+  }
 
   private select(index: number) {
     const poem = POEMS[index];
@@ -204,18 +212,18 @@ export class PoemListElement extends LitElement {
           ${POEMS.map(
             (poem, index) => html`
               <li>
-                <button
+                <a
                   class="poem ${index === hovered ? 'hovered' : ''} ${this.readPoems.has(poem.title) ? 'read' : ''}"
-                  type="button"
+                  href="#${poem.slug}"
                   data-testid="poem-list-item"
                   aria-current=${index === active ? 'true' : nothing}
-                  @click=${() => this.select(index)}
+                  @click=${(event: MouseEvent) => this.handlePoemClick(event, index)}
                 >
                   <span class="poem-title">${poem.title}</span>
                   ${this.readPoems.has(poem.title)
                     ? html`<span class="read-mark" aria-label="read">✓</span>`
                     : nothing}
-                </button>
+                </a>
               </li>
             `
           )}

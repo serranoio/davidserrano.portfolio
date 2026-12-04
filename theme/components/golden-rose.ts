@@ -28,7 +28,14 @@ import {
   RENDER,
   SELECT,
 } from './rose-look';
-import { ACTIVE_PETAL_INDICES, SECTIONS, SECTION_TITLES, poemIndexOfSection } from './petal-sections';
+import {
+  ACTIVE_PETAL_INDICES,
+  SECTIONS,
+  SECTION_TITLES,
+  poemIndexOfSection,
+  poemSlugOfSection,
+  sectionOfPoemHash,
+} from './petal-sections';
 import truthStatement from '../../docs/sections/truth-statement.txt?raw';
 
 const ROSE_MODEL_URL = '/models/rose_separated.v2.glb';
@@ -305,12 +312,14 @@ export class GoldenRoseElement extends LitElement {
       this.hintSeen = false;
     }
     this.readPoems = loadReadPoems();
+    window.addEventListener('hashchange', this.followPoemHash);
     // Expose test API
     (window as any).__ROSE_TEST_API__ = this.createTestAPI();
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    window.removeEventListener('hashchange', this.followPoemHash);
     this.cleanup();
     this._reactRoot?.unmount();
     this._reactRoot = null;
@@ -467,6 +476,7 @@ export class GoldenRoseElement extends LitElement {
       this._reactRoot.render(createElement(PoemPanel, { section: this.activeSection }));
       // A swapped-in poem starts from its first line.
       this.renderRoot.querySelector('#content-mount')?.scrollTo({ top: 0 });
+      this.writePoemHash();
     }
     const settled = this.roseState === 'open' || this.roseState === 'idle';
     if (changed.has('roseState') && settled && this.pendingSection) {
@@ -999,6 +1009,27 @@ export class GoldenRoseElement extends LitElement {
     this.announceSection(sectionId);
   }
 
+  // The open poem's link is kept in the address bar, so the page can be
+  // shared on that poem; closing it takes the link away again. A hash that
+  // names no poem (`#rose`) is left alone.
+  private writePoemHash() {
+    const slug = poemSlugOfSection(this.activeSection);
+    const current = window.location.hash.slice(1);
+    if (slug === current) return;
+    if (!slug && !sectionOfPoemHash(current)) return;
+    const { pathname, search } = window.location;
+    history.replaceState(history.state, '', slug ? `#${slug}` : pathname + search);
+  }
+
+  // Opens the poem the address names: on arrival, when the hash is edited,
+  // or when Back and Forward move between poems. Leaving a poem's hash for
+  // none closes the poem.
+  private followPoemHash = () => {
+    const section = sectionOfPoemHash(window.location.hash);
+    if (section) this.openSection(section);
+    else if (this.activeSection) this.closeSection();
+  };
+
   private handlePoemSelect = (event: CustomEvent<{ sectionId: string }>) => {
     this.openSection(event.detail.sectionId);
   };
@@ -1215,7 +1246,11 @@ export class GoldenRoseElement extends LitElement {
     // Reveal the rose first — any Troika failure cannot keep the shimmer up.
     // Shaders and textures are readied behind the shimmer so the first frame
     // that shows the rose does not stall on compiling and uploading them.
-    void this.prepareRose().finally(() => (this.loading = false));
+    void this.prepareRose().finally(() => {
+      this.loading = false;
+      // A visitor arriving on a poem's link finds it open.
+      if (sectionOfPoemHash(window.location.hash)) this.followPoemHash();
+    });
 
     try {
       this.roseText = new RoseText(
