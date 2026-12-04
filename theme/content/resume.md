@@ -52,9 +52,16 @@ With AI, I can promise you that I can build using whatever tech stack that is as
 - **Frontend:** React, Lit Element
 - **Backend & data:** SQLite, Docker, Clickhouse
 
+AI Stack
+- T3Code, Macbook Pro & Mac studio
+- Claude Code as of now, but Antigravity soon
+- [/strategy-kernel](https://github.com/serranoio/strategy-kernel) skill: I use this to launch literally everything. It is based off the book [Good Strategy Bad Strategy](https://www.amazon.com/dp/0307886239?lv=shuf&channelId=520&plpRedirect=mhFallback)
+
+
 ## Skills
 
-*The Ballad of Programata*: a collection of poems about code. Coding isn’t merely mechanical; it has a life of its own, and I bring that life to every project I touch.
+* I am a fountain of creativity - read my coding poetry: *The Ballad of Programata*. Coding isn’t merely mechanical; it has a life of its own, and I bring that life to every project I touch.
+* Zero-to-one - Even before AI, I would start projects from ground 0 just for fun. I wrote about this skill here: [Assembling The Slopcannon: How To Build From 0-1 in the age of AI](/blog/how-to-build-fast-in-the-age-of-ai)
 
 ## Education
 
