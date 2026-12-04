@@ -2,9 +2,9 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type R
 import type { BlogPost, BlogTag, TagGroupId } from '../blog-posts';
 import { engineeringProfile, type PhoenixPath, type PhoenixPathId } from '../engineering-profile';
 import { ArcanaCard } from './arcana-card';
-import { PHOENIX_WRITTEN_AT, type PhoenixPoint } from './phoenix-drawing';
+import { PHOENIX_WRITTEN_AT } from './phoenix-drawing';
 import { PhoenixCoal } from './phoenix-ember';
-import { PhoenixFigure } from './phoenix-figure';
+import { PhoenixFigure, type PhoenixFigureHandle } from './phoenix-figure';
 import { PhoenixSparks, prefersStillness, type PhoenixSparksHandle } from './phoenix-sparks';
 import { ResumeSection } from './resume-section';
 import './portfolio-pages.css';
@@ -105,27 +105,40 @@ function _bringIntoView(section: HTMLElement) {
 export function EngineeringPage() {
   const profile = engineeringProfile;
   const sections = useRef<Partial<Record<PhoenixPathId, HTMLElement | null>>>({});
+  const figure = useRef<PhoenixFigureHandle>(null);
   const sparks = useRef<PhoenixSparksHandle>(null);
   const [kindling, setKindling] = useState<PhoenixPathId | null>(null);
 
   const [caught, setCaught] = useState<PhoenixPathId | null>(null);
   const hovered = useRef<PhoenixPathId | null>(null);
 
-  /** Send a part's fire to its words. One flight at a time per part. */
-  const sendFire = (id: PhoenixPathId, sources: PhoenixPoint[], onLanded?: () => void) => {
+  /**
+   * Send a part's fire to its words: out along its thread, then across what
+   * is left of the way. One flight at a time per part.
+   */
+  const sendFire = (id: PhoenixPathId, onLanded?: () => void) => {
     const landing = sections.current[id]?.querySelector(`.${KINDLE_POINT}`);
     if (!landing || kindling === id) return;
     setKindling(id);
-    sparks.current?.send(sources, landing, () => {
+    const land = () => {
+      figure.current?.release(id);
       setKindling((flying) => (flying === id ? null : flying));
       onLanded?.();
+    };
+    if (!figure.current) {
+      land();
+      return;
+    }
+    figure.current.pulse(id, (ends, ran) => {
+      if (sparks.current) sparks.current.send(ends, landing, land, ran ? 'glide' : 'beat');
+      else land();
     });
   };
 
   /** Resting a pointer on a part sends its fire; the words stay caught while it rests there. */
-  const hover = (id: PhoenixPathId, sources: PhoenixPoint[]) => {
+  const hover = (id: PhoenixPathId) => {
     hovered.current = id;
-    sendFire(id, sources, () => { if (hovered.current === id) setCaught(id); });
+    sendFire(id, () => { if (hovered.current === id) setCaught(id); });
   };
   const leave = (id: PhoenixPathId) => {
     if (hovered.current === id) hovered.current = null;
@@ -133,18 +146,18 @@ export function EngineeringPage() {
   };
 
   /** Pressing a part hands the visitor to its words. A finger sends the fire now; a mouse already has. */
-  const press = (id: PhoenixPathId, sources: PhoenixPoint[], hovering: boolean) => {
+  const press = (id: PhoenixPathId, hovering: boolean) => {
     const section = sections.current[id];
     if (!section) return;
     section.focus({ preventScroll: true });
     _bringIntoView(section);
-    if (!hovering) sendFire(id, sources);
+    if (!hovering) sendFire(id);
   };
 
   return (
     <PortfolioPage>
       <div className="phoenix" style={{ '--phoenix-written': `${PHOENIX_WRITTEN_AT.toFixed(2)}s` } as CSSProperties}>
-        <div className="phoenix__figure"><PhoenixFigure onHover={hover} onLeave={leave} onPress={press} /></div>
+        <div className="phoenix__figure"><PhoenixFigure ref={figure} onHover={hover} onLeave={leave} onPress={press} /></div>
         {profile.paths.map((path) => (
           <PhoenixPathSection key={path.id} path={path} kindling={kindling === path.id} caught={caught === path.id}
             ref={(section) => { sections.current[path.id] = section; }} />

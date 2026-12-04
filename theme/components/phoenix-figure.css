@@ -18,7 +18,12 @@
 .phoenix-figure__faint { opacity: 0.6; }
 .phoenix-figure__burn, .phoenix-figure__lodged { fill: var(--phoenix-ember); }
 .phoenix-figure__lodged { filter: drop-shadow(0 0 calc(var(--phoenix-lit, 0) * 2px) var(--phoenix-ember)); }
-.phoenix-figure__fire { stroke-dashoffset: calc(1 - var(--phoenix-lit, 0)); }
+/* While its fire runs, a thread burns only as far as the fire has reached; after, it follows the touch and cools back slowly. */
+.phoenix-figure__fire { stroke-dashoffset: calc(1 - var(--phoenix-burnt, var(--phoenix-lit, 0))); }
+.phoenix-figure__thread:not([data-pulsing]) .phoenix-figure__fire { transition: stroke-dashoffset 0.4s ease; }
+/* The running fire is seen only on its way. */
+.phoenix-figure__bead { display: none; pointer-events: none; }
+.phoenix-figure__thread[data-pulsing] .phoenix-figure__bead { display: inline; }
 .phoenix-figure__eye { animation: phoenix-appear 0.3s ease 1s backwards; }
 /* The ink is a hairline, so each part is touched through a generous unseen shape. */
 .phoenix-figure__touch { fill: transparent; pointer-events: all; cursor: pointer; -webkit-tap-highlight-color: transparent; }

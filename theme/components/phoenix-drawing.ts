@@ -193,26 +193,19 @@ export const PHOENIX_THREADS: Record<PhoenixPathId, PhoenixThread> = {
   heart: { reach: _time(2.0, 2.3, ARROW_FLIGHT), lodged: _time(2.3, 2.6, ARROW), flown: true },
 };
 
-/** How a part of the bird is touched: the area that answers, and where its fire leaves from. */
+/** How a part of the bird is touched: the area that answers. Its fire leaves along its thread. */
 export interface PhoenixTouch {
   id: PhoenixPathId;
   /** Closed shapes far wider than the ink, so a hairline is never the target. */
   shapes: readonly string[];
-  sources: readonly PhoenixPoint[];
 }
 
 const RIGHT_WING_REACH = 'M154 166 L198 104 L230 28 L268 38 L298 78 L292 148 L266 184 L232 204 L198 214 Z';
-const RIGHT_WING_SOURCE: PhoenixPoint = { x: 232, y: 112 };
 const HEAD_AND_NECK_REACH = 'M102 -4 L198 -4 L202 62 L176 102 L170 142 L130 142 L124 102 L98 62 Z';
-const CROWN: PhoenixPoint = { x: PHOENIX_CENTRE_X, y: 42 };
 
 /** In painting order: where they overlap, the later part is the one touched. */
 export const PHOENIX_TOUCH: readonly PhoenixTouch[] = [
-  {
-    id: 'hands',
-    shapes: [RIGHT_WING_REACH, mirrorPath(RIGHT_WING_REACH, PHOENIX_CENTRE_X)],
-    sources: [RIGHT_WING_SOURCE, { ...RIGHT_WING_SOURCE, x: 2 * PHOENIX_CENTRE_X - RIGHT_WING_SOURCE.x }],
-  },
-  { id: 'mind', shapes: [HEAD_AND_NECK_REACH], sources: [CROWN] },
-  { id: 'heart', shapes: [`${ovalPath([PHOENIX_CENTRE_X, 197], 36, 54, 0, 0, 360)} Z`], sources: [PHOENIX_HEART] },
+  { id: 'hands', shapes: [RIGHT_WING_REACH, mirrorPath(RIGHT_WING_REACH, PHOENIX_CENTRE_X)] },
+  { id: 'mind', shapes: [HEAD_AND_NECK_REACH] },
+  { id: 'heart', shapes: [`${ovalPath([PHOENIX_CENTRE_X, 197], 36, 54, 0, 0, 360)} Z`] },
 ];
