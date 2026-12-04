@@ -10,9 +10,8 @@
     - bullets                   → what you did; **bold** for emphasis
     - **Label:** a, b, c        → a skills row
 
-  After editing, refresh the PDF (needs a running site and Chrome):
-    bun run dev            # in one terminal
-    bun run resume:pdf     # in another; writes docs/public/resume.pdf
+  While `bun run dev` runs, saving this file reprints docs/public/resume.pdf (needs Chrome); commit it with the edit.
+  Without the dev server: `bun run resume:pdf --url <a served site>`.
   This comment is not shown on the page.
 -->
 
