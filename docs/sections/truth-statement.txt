@@ -22,9 +22,9 @@ The axe is vacuum. The axe cuts, vacuum lints. Every part of the axe was consequ
 
 The codebase was free from enterprise bs. It was free from [Conway's Law](https://en.wikipedia.org/wiki/Conway%27s_law). It had the nurturing required to reach its fullest {{potential:potential}}.
 
-To reach its fullest {{potential:potential}}, the codebase didn't force the solution. it didn't lie to get to the solution. Instead, the solution already existed as a potentiality and the codebase only manifested the solution into it's physical form. The solution emerged naturally.
+To reach its fullest {{potential:potential}}, the codebase didn't force the solution. it didn't lie to get to the solution. Instead, the solution already existed as a potentiality and the codebase only manifested the solution into it's physical form. The optimal solution was converged.
 
-The beautiful rose did the same thing: it converged to the Truth: It uses the {{golden:golden ratio}} to form its spiral. It's a very simple recursive formula that can be coded in like 5 lines.
+The beautiful rose did the same thing: it converged to the optimal solution: It uses the {{golden:golden ratio}} to form its spiral. It's a very simple recursive formula that can be coded in like 5 lines.
   It uses this formula because it is optimal: it allows for optimal sun exposure by minimizing pettal overlap.
 
      It didn't manufacture the optimal solution.

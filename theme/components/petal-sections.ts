@@ -12,8 +12,8 @@ import Eagle from '../../docs/sections/like-an-eagle.mdx';
 import EagleSource from '../../docs/sections/like-an-eagle.mdx?raw';
 import Cooking from '../../docs/sections/cooking-a-dish.mdx';
 import CookingSource from '../../docs/sections/cooking-a-dish.mdx?raw';
-import Dance from '../../docs/sections/code-is-dance.mdx';
-import DanceSource from '../../docs/sections/code-is-dance.mdx?raw';
+// import Dance from '../../docs/sections/code-is-dance.mdx';
+// import DanceSource from '../../docs/sections/code-is-dance.mdx?raw';
 import SystemDance from '../../docs/sections/the-system-dance.mdx';
 import SystemDanceSource from '../../docs/sections/the-system-dance.mdx?raw';
 import DataDance from '../../docs/sections/the-data-dance.mdx';
@@ -26,6 +26,12 @@ import FlowState from '../../docs/sections/the-flow-state-in-coding.mdx';
 import FlowStateSource from '../../docs/sections/the-flow-state-in-coding.mdx?raw';
 import Forging from '../../docs/sections/forging-code.mdx';
 import ForgingSource from '../../docs/sections/forging-code.mdx?raw';
+import Creative from '../../docs/sections/coders-are-creative.mdx';
+import CreativeSource from '../../docs/sections/coders-are-creative.mdx?raw';
+import Pioneers from '../../docs/sections/programmers-are-pioneers.mdx';
+import PioneersSource from '../../docs/sections/programmers-are-pioneers.mdx?raw';
+import CodeAsPoetry from '../../docs/sections/code-as-poetry.mdx';
+import CodeAsPoetrySource from '../../docs/sections/code-as-poetry.mdx?raw';
 
 // Each petal keeps its own section id so it can host a different article later.
 // Import an MDX article and add a PETAL_SECTION_OVERRIDES entry to assign it
@@ -84,13 +90,15 @@ const ARTICLES: readonly Article[] = [
   article(GuitarHero, GuitarHeroSource),
   article(Eagle, EagleSource),
   article(Cooking, CookingSource),
-  article(Dance, DanceSource),
   article(SystemDance, SystemDanceSource),
   article(DataDance, DataDanceSource),
   article(TeamDance, TeamDanceSource),
   article(PartnerDance, PartnerDanceSource),
   article(FlowState, FlowStateSource),
   article(Forging, ForgingSource),
+  article(Creative, CreativeSource),
+  article(Pioneers, PioneersSource),
+  article(CodeAsPoetry, CodeAsPoetrySource),
 ].filter((a) => a.published);
 if (ARTICLES.length === 0) throw new Error('[petal-sections] every poem is a draft; publish at least one');
 const PETAL_COUNT = 46;

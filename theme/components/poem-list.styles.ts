@@ -98,6 +98,9 @@ export default css`
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior-y: contain;
+    /* A thin gold line on the panel's own background, not the system bar. */
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--rose-gold) 45%, transparent) transparent;
     margin: 0 -0.5rem;
     padding: 0;
     list-style: none;

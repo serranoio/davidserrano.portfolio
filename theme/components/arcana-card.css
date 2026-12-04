@@ -1,6 +1,6 @@
 /*
  * The House of Arcana as an exchange market card, in Arcana's own dress: night surface, Quantico lockup, the
- * homepage spiral, then an exchange card's anatomy — a headline number, the replay and a solid call to action. Tokens: theme/index.css (--arcana-*); fonts: arcana-fonts.css.
+ * homepage spiral, then the replay and a solid call to action. Tokens: theme/index.css (--arcana-*); fonts: arcana-fonts.css.
  */
 .arcana-card-section {
   margin-top: clamp(3rem, 7vw, 5rem);
@@ -52,36 +52,6 @@ html:has(.arcana-card-section) { scroll-behavior: smooth; }
   opacity: 0.85;
 }
 
-.arcana-card__header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.arcana-card__ticker {
-  padding: 0.25rem 0.5rem;
-  border: 1px solid var(--arcana-border-strong);
-  border-radius: 0.25rem;
-  background: var(--arcana-canvas-raised);
-  font-family: var(--arcana-font-mono);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-}
-.arcana-card__live {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: var(--arcana-font-brand);
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--arcana-green);
-}
-.arcana-card__live > span {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--arcana-green);
-  box-shadow: 0 0 0 0 var(--arcana-green);
-  animation: arcana-card-pulse 1.8s ease-out infinite;
-}
-
 /* The lockup, as on Arcana's homepage. */
 .portfolio-page .arcana-card__title {
   display: grid;
@@ -113,18 +83,13 @@ html:has(.arcana-card-section) { scroll-behavior: smooth; }
   color: var(--arcana-text-subtle);
 }
 
-/* The headline number: the featured hypothesis's net return, big. */
-.portfolio-page .arcana-card__headline { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.25rem 0.8125rem; margin: 0; }
-.arcana-card__headline-value {
-  font-family: var(--arcana-font-brand);
-  font-size: clamp(2.5rem, 8vw, 3.75rem);
-  font-weight: 700;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
+.portfolio-page .arcana-card__description {
+  max-width: 34rem;
+  margin: -0.75rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--arcana-text-muted);
 }
-.arcana-card__headline-label { font-size: 0.875rem; color: var(--arcana-text-muted); }
-[data-direction='yes'].arcana-card__headline-value { color: var(--arcana-green); text-shadow: 0 0 32px color-mix(in srgb, var(--arcana-green) 45%, transparent); }
-[data-direction='no'].arcana-card__headline-value { color: var(--arcana-red); }
 
 .arcana-card__video {
   display: block;
@@ -154,17 +119,12 @@ html:has(.arcana-card-section) { scroll-behavior: smooth; }
 .arcana-card__open > span { display: inline-block; transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .arcana-card:is(:hover, :focus-visible) .arcana-card__open > span { transform: translateX(0.3rem); }
 
-@keyframes arcana-card-pulse {
-  70% { box-shadow: 0 0 0 0.5rem transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
-}
 @media (max-width: 480px) {
   .arcana-card__spiral { width: 95%; top: -10%; right: -30%; opacity: 0.6; }
 }
 @media (prefers-reduced-motion: reduce) {
   html:has(.arcana-card-section) { scroll-behavior: auto; }
   .portfolio-page a.arcana-card, .arcana-card__open > span { transition: none; }
-  .arcana-card__live > span { animation: none; }
 }
 
 /* The demo recording and its play button, shared by this card and /house-of-arcana. The button shows whenever the

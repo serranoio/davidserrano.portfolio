@@ -62,11 +62,7 @@ export function HouseOfArcanaPage() {
           <p className="arcana-page__tagline">
             Automated trading platform on <span className="arcana-page__venue">Kalshi</span>
           </p>
-          <p className="arcana-page__introduction">
-            A research platform where every trading idea enters as a falsifiable claim and leaves as evidence: a scored
-            forecast and a backtested trade with real fees and fills, tuned on a training period and judged on a
-            validation period it never saw.
-          </p>
+          <p className="arcana-page__introduction">{arcanaDemo.introduction}</p>
         </header>
         <figure className="arcana-page__demo">
           <ArcanaDemoVideo className="arcana-page__video" />

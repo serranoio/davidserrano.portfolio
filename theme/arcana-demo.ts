@@ -13,6 +13,9 @@ export interface ArcanaDemoHypothesis {
 export const arcanaDemo = {
   route: '/house-of-arcana',
   market: 'DEMO-MARKET',
+  /** The introduction under the tagline, on /house-of-arcana and its homepage card. */
+  introduction:
+    'A research platform where every trading idea enters as a falsifiable claim and leaves as evidence: a scored forecast and a backtested trade with real fees and fills, tuned on a training period and judged on a validation period it never saw.',
   /** Says what the recording shows, under the video on /house-of-arcana. */
   caption:
     "A demo backtest on synthetic market data. It walks from the dashboard to the winning candidate on the research loop, then replays its backtest on DEMO-MARKET, so you can watch every trade as it happens.",
