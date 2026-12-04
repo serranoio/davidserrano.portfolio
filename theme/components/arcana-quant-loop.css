@@ -1,19 +1,17 @@
-/* Quant: the research loop. Wide screens draw it as a map (stages on an open ellipse, forward edges in green, returns
-   dashed in red inside it) above the selection's detail; narrow screens read it as a rail of stage cards.
+/* Quant: the research loop as a stack of cards. Card 0 is the whole loop (the map on wide screens, a stage list on
+   narrow ones); each stage card pins, and the next slides up over it while it recedes behind. A bar pinned above the
+   stack shows the loop in miniature and a dot per card. arcana-quant-stack.ts writes, per card, --arcana-card-top
+   (where it pins), --arcana-cover (0 → 1, how far the next card covers it), --arcana-enter (0 → 1, how far it has
+   covered the one before) and --arcana-buried (how far the card in front of it is covered).
    Tokens: theme/index.css; .arcana-kicker: house-of-arcana-page.css. */
 
 .arcana-loop {
-  --arcana-loop-node: 2.5rem;
-  --arcana-loop-rail: 2px;
-  --arcana-loop-indent: calc(var(--arcana-loop-node) + 1.3125rem);
+  --arcana-bar: 3.5rem;
+  --arcana-peek: 1.3125rem;
+  --arcana-stack-top: calc(var(--rp-nav-height, 64px) + var(--arcana-bar) + var(--arcana-peek) + 0.5rem);
+  position: relative;
 }
-
-/* One layout at a time; the other is display: none, so it leaves the page and its accessibility tree. */
-.arcana-loop__wide { display: none; }
-@media (min-width: 960px) {
-  .arcana-loop__wide { display: block; }
-  .arcana-loop__narrow { display: none; }
-}
+.arcana-loop__probe { position: absolute; width: 0; height: var(--arcana-stack-top); visibility: hidden; pointer-events: none; }
 
 /* Shared: a stage's words, command, return chips and screens. */
 .portfolio-page .arcana-loop__name {
@@ -85,10 +83,10 @@
   color: var(--arcana-text-subtle);
 }
 
-.arcana-loop :is(button, li):focus-visible { outline: 2px solid var(--arcana-accent); outline-offset: 3px; }
+.arcana-loop button:focus-visible { outline: 2px solid var(--arcana-accent); outline-offset: 3px; }
 
-/* The map: the SVG draws the edges; buttons for stages, returns and the overview sit on it by percentage. */
-.arcana-loop__map { position: relative; width: 100%; aspect-ratio: 1000 / 620; margin-bottom: clamp(1.3125rem, 3vw, 2.125rem); }
+/* The map: the SVG draws the edges; buttons for stages and returns sit on it by percentage. */
+.arcana-loop__map { position: relative; width: 100%; aspect-ratio: 1000 / 620; }
 .arcana-loop__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .arcana-loop__forward { fill: none; stroke: color-mix(in srgb, var(--arcana-green) 55%, transparent); stroke-width: 2; transition: stroke 0.25s ease; }
 .arcana-loop__forward[data-lit] { stroke: var(--arcana-green); }
@@ -104,7 +102,7 @@
 .arcana-loop__arrow--return path { fill: var(--arcana-red); }
 
 .arcana-loop__buttons { position: absolute; inset: 0; }
-.arcana-loop__buttons > button {
+.arcana-loop__buttons > :is(button, p) {
   position: absolute;
   left: var(--arcana-loop-x);
   top: var(--arcana-loop-y);
@@ -132,34 +130,7 @@
   text-transform: uppercase;
 }
 .arcana-loop__node:hover { color: var(--arcana-text); border-color: var(--arcana-green); }
-.arcana-loop__node[aria-pressed='true'] {
-  color: var(--arcana-text);
-  border: 2px solid var(--arcana-green);
-  background: var(--arcana-surface);
-  box-shadow: 0 0 0 4px var(--arcana-canvas), 0 0 24px -6px var(--arcana-green);
-}
-/* The stage a selected return leaves. */
-.arcana-loop__node[data-return-end] { color: var(--arcana-text); border: 2px dashed var(--arcana-red); }
 .arcana-loop__index { font-family: var(--arcana-font-mono); font-size: 0.6875rem; letter-spacing: 0.04em; color: var(--arcana-green); }
-
-.arcana-loop__overview-toggle {
-  display: grid;
-  justify-items: center;
-  gap: 0.125rem;
-  min-height: 44px;
-  padding: 0.625rem 1.3125rem;
-  border: 1px solid var(--arcana-border-strong);
-  border-radius: 999px;
-  background: var(--arcana-canvas-raised);
-  color: var(--arcana-text-muted);
-  font-family: var(--arcana-font-brand);
-  font-size: 0.875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.arcana-loop__overview-toggle .arcana-kicker { font-size: 0.6875rem; }
-.arcana-loop__overview-toggle:hover { color: var(--arcana-text); border-color: var(--arcana-text-subtle); }
-.arcana-loop__overview-toggle[aria-pressed='true'] { color: var(--arcana-text); border-color: var(--arcana-green); }
 
 /* A return's label sits inside its curve, centred on its point; the self-loop's runs outward from its point. */
 .arcana-loop__return-label {
@@ -180,18 +151,145 @@
 .arcana-loop .arcana-loop__return-label[data-anchor='end'] { transform: translate(-100%, -50%); max-width: min(12rem, var(--arcana-loop-x)); text-align: right; }
 .arcana-loop .arcana-loop__return-label[data-anchor='start'] { transform: translate(0, -50%); max-width: min(12rem, calc(100% - var(--arcana-loop-x))); }
 .arcana-loop__return-label:hover { color: var(--arcana-text); border-color: color-mix(in srgb, var(--arcana-red) 60%, transparent); }
-.arcana-loop__return-label[aria-pressed='true'] { color: var(--arcana-text); border-color: var(--arcana-red); }
 
-/* The detail: the selection's words beside its screens. */
-.arcana-loop__panel { animation: arcana-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
-.arcana-loop__detail,
-.arcana-loop__overview {
+.arcana-loop__centre {
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
+  margin: 0;
+  font-family: var(--arcana-font-brand);
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--arcana-text-subtle);
+  cursor: default;
+}
+.arcana-loop__centre .arcana-kicker { font-size: 0.6875rem; }
+
+/* The pinned bar: zero height in the flow, so it takes no room above the map; it appears once the map is covered. */
+.arcana-loop__pin { position: sticky; top: var(--rp-nav-height, 64px); z-index: 20; height: 0; }
+.arcana-loop__nav {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1.0625rem;
+  height: var(--arcana-bar);
+  padding-inline: 0.5rem;
+  border-bottom: 1px solid var(--arcana-border);
+  background: color-mix(in srgb, var(--arcana-canvas) 90%, transparent);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-0.5rem);
+  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+}
+.arcana-loop__pin[data-shown] .arcana-loop__nav { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.arcana-loop__mini { position: relative; flex: none; width: 4.5rem; aspect-ratio: 1000 / 620; }
+.arcana-loop__mini path { marker-end: none; vector-effect: non-scaling-stroke; stroke-width: 1; }
+.arcana-loop__mini .arcana-loop__forward[data-lit],
+.arcana-loop__mini .arcana-loop__return[data-lit] { stroke-width: 1.75; }
+.arcana-loop__mini-node {
+  position: absolute;
+  left: var(--arcana-loop-x);
+  top: var(--arcana-loop-y);
+  width: 0.3125rem;
+  height: 0.3125rem;
+  border-radius: 50%;
+  background: var(--arcana-text-subtle);
+  transform: translate(-50%, -50%);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+.arcana-loop__mini-node[data-lit] { background: var(--arcana-green); box-shadow: 0 0 0 2px var(--arcana-canvas), 0 0 8px var(--arcana-green); }
+.portfolio-page .arcana-loop__now { display: grid; flex: 1; min-width: 0; margin: 0; line-height: 1.2; }
+.arcana-loop__now .arcana-kicker { font-size: 0.6875rem; }
+.arcana-loop__now-name {
+  font-family: var(--arcana-font-brand);
+  font-size: 0.9375rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--arcana-text);
+}
+.arcana-loop__dots { display: flex; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+.arcana-loop__dot {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--arcana-border);
+  border-radius: 50%;
+  background: var(--arcana-canvas);
+  color: var(--arcana-text-subtle);
+  font-family: var(--arcana-font-mono);
+  font-size: 0.6875rem;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+.arcana-loop__dot:hover { color: var(--arcana-text); border-color: var(--arcana-green); }
+.arcana-loop__dot[aria-current] { color: var(--arcana-canvas); border-color: var(--arcana-green); background: var(--arcana-green); }
+
+/* The stack: every card pins; a later card paints over an earlier one. */
+.arcana-loop__stack { margin: 0; padding: 0; list-style: none; }
+.arcana-loop__card {
+  --arcana-cover: 0;
+  --arcana-enter: 1;
+  --arcana-buried: 0;
+  position: sticky;
+  top: var(--arcana-card-top, var(--arcana-stack-top));
+  margin-top: clamp(2.625rem, 8vh, 4.25rem);
+}
+.arcana-loop__card:first-child { margin-top: 0; }
+.arcana-loop__card:focus-visible { outline: none; }
+.arcana-loop__card:focus-visible .arcana-loop__face { outline: 2px solid var(--arcana-accent); outline-offset: 3px; }
+.arcana-loop__face {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr);
   column-gap: 2.625rem;
+  row-gap: 1.3125rem;
   align-items: start;
+  padding: clamp(1.3125rem, 3vw, 2.625rem);
+  border: 1px solid var(--arcana-border);
+  border-radius: 0.5rem;
+  background: var(--arcana-canvas-raised);
+  box-shadow: 0 -1.3125rem 2.625rem -1.3125rem rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  /* Only the card directly behind shows; one deeper fades as the next card arrives. */
+  opacity: calc(1 - var(--arcana-buried));
+  transform-origin: 50% 0;
+  transform: translateY(calc(var(--arcana-cover) * var(--arcana-peek) * -1)) scale(calc(1 - var(--arcana-cover) * 0.08));
+  will-change: transform;
 }
-.arcana-loop__detail .arcana-kicker { display: block; margin-bottom: 0.3125rem; }
+/* The receding card dims under a veil of the page's canvas. */
+.arcana-loop__face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--arcana-canvas);
+  opacity: calc(var(--arcana-cover) * 0.4);
+  pointer-events: none;
+}
+.arcana-loop__face > * { position: relative; z-index: 1; }
+/* The stage number sits deepest: it starts above its place and settles, so it rises more slowly than its card. */
+.arcana-loop__numeral {
+  position: absolute;
+  z-index: 0;
+  top: 0.5rem;
+  right: clamp(1rem, 3vw, 2.625rem);
+  font-family: var(--arcana-font-brand);
+  font-size: clamp(5rem, 14vw, 10rem);
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+  color: color-mix(in srgb, var(--arcana-green) 9%, transparent);
+  transform: translateY(calc((1 - var(--arcana-enter)) * -6rem));
+  pointer-events: none;
+}
+/* The words lead: they start below their place and rise, faster than their card. */
+.arcana-loop__text { transform: translateY(calc((1 - var(--arcana-enter)) * 2.625rem)); opacity: calc(0.35 + var(--arcana-enter) * 0.65); }
+.arcana-loop__card .arcana-loop__text .arcana-kicker { display: block; margin-bottom: 0.3125rem; }
 .portfolio-page .arcana-loop .arcana-loop__via {
   display: grid;
   gap: 0.1875rem;
@@ -204,53 +302,52 @@
 }
 .arcana-loop__via .arcana-kicker { margin: 0; color: var(--arcana-red); }
 
-/* The narrow list: the old timeline's rail, one numbered node per stage card. */
-.arcana-loop__narrow > .arcana-loop__figure { margin-bottom: clamp(2.125rem, 6vw, 3.5rem); }
-.arcana-loop__list { margin: 0; padding: 0; list-style: none; }
-.arcana-loop__card {
-  position: relative;
-  display: grid;
-  gap: 1.0625rem;
-  padding-left: var(--arcana-loop-indent);
-  padding-bottom: clamp(2.625rem, 6vw, 3.5rem);
-  scroll-margin-top: calc(var(--rp-nav-height, 64px) + 1rem);
+/* Card 0: the whole loop, then Arcana's own screen of it. */
+.arcana-loop__whole { display: grid; gap: clamp(1.3125rem, 3vw, 2.125rem); grid-column: 1 / -1; }
+.arcana-loop__whole > .arcana-loop__figure { max-width: 36rem; justify-self: center; }
+.arcana-loop__index-list { display: none; margin: 0; padding: 0; list-style: none; }
+.arcana-loop__index-link {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8125rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--arcana-border);
+  background: transparent;
+  color: var(--arcana-text-muted);
+  font-family: var(--arcana-font-brand);
+  font-size: 0.9375rem;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
 }
-.arcana-loop__card::before {
-  content: '';
-  position: absolute;
-  left: calc((var(--arcana-loop-node) - var(--arcana-loop-rail)) / 2);
-  top: 0;
-  bottom: 0;
-  width: var(--arcana-loop-rail);
-  background: var(--arcana-green);
-}
-.arcana-loop__card:last-child::before { bottom: auto; height: var(--arcana-loop-node); }
-.arcana-loop__card:focus-visible { outline-offset: 6px; }
-.arcana-loop__rail-node {
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: grid;
-  place-items: center;
-  width: var(--arcana-loop-node);
-  height: var(--arcana-loop-node);
-  border: var(--arcana-loop-rail) solid var(--arcana-green);
-  border-radius: 50%;
-  background: var(--arcana-canvas);
-  color: var(--arcana-green);
-  font-family: var(--arcana-font-mono);
-  font-size: 0.8125rem;
-  line-height: 1;
-  box-shadow: 0 0 0 4px var(--arcana-canvas);
-}
-.arcana-loop__card .arcana-loop__name { padding-top: 0.5rem; }
+.arcana-loop__index-link:hover { color: var(--arcana-text); }
 
+@media (max-width: 959px) {
+  .arcana-loop__face { grid-template-columns: minmax(0, 1fr); }
+  .arcana-loop__map { display: none; }
+  .arcana-loop__index-list { display: block; }
+  .arcana-loop__whole > .arcana-loop__figure { max-width: none; }
+}
 @media (max-width: 640px) {
-  .arcana-loop { --arcana-loop-node: 2.125rem; --arcana-loop-indent: calc(var(--arcana-loop-node) + 0.8125rem); }
-  .arcana-loop__rail-node { font-size: 0.75rem; }
+  .arcana-loop { --arcana-bar: 3rem; --arcana-peek: 0.8125rem; }
+  .arcana-loop__mini, .portfolio-page .arcana-loop__now { display: none; }
+  .arcana-loop__nav { justify-content: center; padding-inline: 0; }
+  .arcana-loop__dots { gap: 0.125rem; }
+  .arcana-loop__dot { width: 2.125rem; height: 2.125rem; }
+  .arcana-loop__face { transform: translateY(calc(var(--arcana-cover) * var(--arcana-peek) * -1)) scale(calc(1 - var(--arcana-cover) * 0.05)); }
+  .arcana-loop__numeral { transform: translateY(calc((1 - var(--arcana-enter)) * -3rem)); }
+  .arcana-loop__text { transform: translateY(calc((1 - var(--arcana-enter)) * 1.3125rem)); }
 }
 
+/* Stillness: the cards still stack, but nothing scales, dims, drifts or fades. */
 @media (prefers-reduced-motion: reduce) {
-  .arcana-loop__forward, .arcana-loop__return, .arcana-loop__buttons > button, .arcana-loop__chip { transition: none; }
-  .arcana-loop__panel { animation: none; }
+  .arcana-loop__forward, .arcana-loop__return, .arcana-loop__buttons > :is(button, p), .arcana-loop__chip,
+  .arcana-loop__dot, .arcana-loop__nav, .arcana-loop__mini-node { transition: none; }
+  .arcana-loop__face, .arcana-loop__numeral, .arcana-loop__text { transform: none; opacity: 1; }
+  .arcana-loop__face::after { display: none; }
+  .arcana-loop__face { opacity: calc(1 - round(up, var(--arcana-buried), 1)); }
 }

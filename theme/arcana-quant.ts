@@ -1,6 +1,6 @@
 /**
  * The Quant loop on /house-of-arcana: the research loop's stages, each shown with Arcana's own screen, and the
- * returns that send an idea back to an earlier stage. One source for the wide loop map and the narrow list.
+ * returns that send an idea back to an earlier stage. One source for the loop map and its stack of stage cards.
  * Every screen is one example from one run, the `showcase` run Arcana's `bun run verify demo` keeps: the hypothesis
  * "Order-flow persistence" is observed and forecast on DEMO-MARKET, validated with DEMO-MARKET-2 held out, and its
  * validated candidate then trades paper and live on DEMO-MARKET-FORWARD, a fake Kalshi exchange's market that
@@ -140,4 +140,3 @@ export const arcanaQuantOverview = {
   caption: "Arcana's own record of this loop.",
 } as const satisfies { media: ArcanaQuantMedia; caption: string };
 
-export const DEFAULT_ARCANA_QUANT_STAGE: ArcanaQuantStageId = 'observe';

@@ -20,6 +20,7 @@ export function ArcanaDemoVideo({
   poster = arcanaDemo.video.poster,
   label = `Arcana replaying a trading backtest on ${arcanaDemo.market}`,
   playLabel = 'Play the demo replay',
+  resting = false,
 }: {
   className?: string;
   src?: string;
@@ -28,6 +29,8 @@ export function ArcanaDemoVideo({
   label?: string;
   /** Names the play button. */
   playLabel?: string;
+  /** Covered by something in front of it while still on screen: it pauses as if offscreen. */
+  resting?: boolean;
 }) {
   const video = useRef<HTMLVideoElement>(null);
   // Whether the recording should be running: autoplay was allowed, or the visitor pressed play.
@@ -35,6 +38,8 @@ export function ArcanaDemoVideo({
   const [playing, setPlaying] = useState(false);
   // Until the autoplay attempt settles, the poster rests without a button, so an autoplaying video never flashes one.
   const [settling, setSettling] = useState(true);
+  const rests = useRef(resting);
+  const onScreen = useRef(false);
 
   const start = (element: HTMLVideoElement) => {
     // iOS only plays inline without a gesture when these are set as properties, not merely as React props.
@@ -73,7 +78,8 @@ export function ArcanaDemoVideo({
     // On screen, the recording runs if it is meant to (autoplay starts here); offscreen, it rests to save battery.
     const watcher = new IntersectionObserver(([entry]) => {
       if (!entry) return;
-      if (!entry.isIntersecting) {
+      onScreen.current = entry.isIntersecting;
+      if (!entry.isIntersecting || rests.current) {
         if (!element.paused) element.pause();
       } else if (wanted.current && element.paused) start(element);
     });
@@ -85,6 +91,15 @@ export function ArcanaDemoVideo({
       element.removeEventListener('pause', onPause);
     };
   }, []);
+
+  useEffect(() => {
+    rests.current = resting;
+    const element = video.current;
+    if (!element) return;
+    if (resting) {
+      if (!element.paused) element.pause();
+    } else if (onScreen.current && wanted.current && element.paused) start(element);
+  }, [resting]);
 
   const onPlay = (event: MouseEvent<HTMLButtonElement>) => {
     // On the Engineering card the video sits inside the card's link: this control plays, it does not navigate.
