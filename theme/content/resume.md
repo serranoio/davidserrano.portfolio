@@ -61,6 +61,7 @@ AI Stack
 
 * I am a fountain of creativity - read my coding poetry: *The Ballad of Programata*. Coding isn’t merely mechanical; it has a life of its own, and I bring that life to every project I touch.
 * Zero-to-one - Even before AI, I would start projects from ground 0 just for fun. I wrote about this skill here: [Assembling The Slopcannon: How To Build From 0-1 in the age of AI](/blog/how-to-build-fast-in-the-age-of-ai)
+* Neuroplastic brain - I dance, meditate and workout, all of which keep my brain fresh. The present moment in fact exists in impermanence.
 
 ## Education
 
