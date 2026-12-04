@@ -64,7 +64,7 @@ export const arcanaQuantStages: readonly ArcanaQuantStage[] = [
     media: [
       image('observe.jpg', "Arcana's market-analysis report: the orderFlowValue metric read on DEMO-MARKET, the one settled Training market, every 5 seconds, beside its protocol, Training cut and price source."),
     ],
-    caption: 'One Training market, DEMO-MARKET, 89 ready readings. DEMO-MARKET-2, held out for validation, is never read here.',
+    caption: 'One Training market, DEMO-MARKET, 58 ready readings. DEMO-MARKET-2, held out for validation, is never read here.',
     command: 'hy analysis metric',
   },
   {
@@ -81,9 +81,9 @@ export const arcanaQuantStages: readonly ArcanaQuantStage[] = [
     text: 'Replay market evidence, score every forecast against what the market did, and tune candidates.',
     media: [
       video('forecast', 'Arcana stepping the Order-flow persistence forecast through its origins on DEMO-MARKET'),
-      image('tune.jpg', "Arcana's research-loop graph: the Order-flow persistence forecast lineage marked \"Tuned lineage\", 3 candidates and 7 runs; just below it the two tuned children's activated MAE of 0.03065 to 0.03473, above the baseline marked Candidate winner at 0.02760."),
+      image('tune.jpg', "Arcana's research-loop graph: the Order-flow persistence forecast lineage marked \"Tuned lineage\", 3 candidates and 7 runs; just below it the two tuned children's activated MAE of 0.05873 to 0.06896, above the baseline marked Candidate winner at 0.05516."),
     ],
-    caption: 'Two tuned children, responding 0.08 and 0.12 instead of 0.05, score worse than the baseline: activated MAE 0.03065–0.03473 against $0.02760 per YES contract.',
+    caption: 'The baseline responds 0.15 to flow, enough for a predicted move to cover fees. Two tuned children, responding 0.20 and 0.30, score worse: activated MAE 0.05873–0.06896 against $0.05516 per YES contract.',
     command: 'hy experiment run',
   },
   {
@@ -91,9 +91,9 @@ export const arcanaQuantStages: readonly ArcanaQuantStage[] = [
     name: 'Validate forecast',
     text: 'Freeze the winning forecast and score it once on a held-out period.',
     media: [
-      image('forecast-validate.jpg', "Arcana's Verdict panel, its forecast verdict marked: the Order-flow persistence forecast's Training activated MAE of $0.02760 per YES contract on DEMO-MARKET beside its out-of-sample validation MAE of $0.02760 on DEMO-MARKET-2, above the split timeline."),
+      image('forecast-validate.jpg', "Arcana's Verdict panel, its forecast verdict marked: the Order-flow persistence forecast's Training activated MAE of $0.05516 per YES contract on DEMO-MARKET beside its out-of-sample validation MAE of $0.05516 on DEMO-MARKET-2, above the split timeline."),
     ],
-    caption: 'Training on DEMO-MARKET $0.02760, held out on DEMO-MARKET-2 $0.02760 activated MAE per YES contract: the error did not grow on the market it never saw. DEMO-MARKET-2 mirrors DEMO-MARKET, so the two errors match.',
+    caption: 'Training on DEMO-MARKET $0.05516, held out on DEMO-MARKET-2 $0.05516 activated MAE per YES contract: the error did not grow on the market it never saw. DEMO-MARKET-2 mirrors DEMO-MARKET, so the two errors match.',
     command: 'hy experiment split run',
   },
   {
@@ -102,9 +102,9 @@ export const arcanaQuantStages: readonly ArcanaQuantStage[] = [
     text: 'Trade on the forecasts with fees, fills and capital limits simulated; rank sibling candidates, then validate the winner on the held-out period.',
     media: [
       video('trade', 'Arcana replaying the Order-flow persistence trading backtest on DEMO-MARKET, trade by trade'),
-      image('validate.jpg', "Arcana's research-loop graph: the trading candidate's Training and out-of-sample backtests marked \"Held-out split\", validated at +0.13% then +0.04% net return, the held-out backtest +$0.44."),
+      image('validate.jpg', "Arcana's research-loop graph: the trading candidate's Training and out-of-sample backtests marked \"Held-out split\", validated at +0.84% then +0.93% net return, the held-out backtest +$9.25."),
     ],
-    caption: 'Whole span +0.92% ($9.23) over 24 trades on both markets. Split: Training on DEMO-MARKET +0.13%, held out on DEMO-MARKET-2 +0.04%. Synthetic demo markets with no fees.',
+    caption: 'After Kalshi\'s taker fees: whole span +1.82% ($18.22) over 19 trades on both markets, 13 won. Split: Training on DEMO-MARKET +0.84%, held out on DEMO-MARKET-2 +0.93%. Synthetic demo markets.',
     command: 'hy trading backtest split run',
   },
   {
@@ -112,15 +112,15 @@ export const arcanaQuantStages: readonly ArcanaQuantStage[] = [
     name: 'Paper',
     text: 'Trade the live market forward with simulated fills.',
     media: [video('paper', 'Arcana\'s deployment page for the validated Order-flow persistence candidate\'s paper session on DEMO-MARKET-FORWARD: its result, its session evidence and its trades')],
-    caption: 'The validated candidate on DEMO-MARKET-FORWARD, a live market following DEMO-MARKET\'s pattern. Lost $1.46 (−0.15%): 3 entry orders, 2 filled and both lost, 1 never filled. Replay matched its timed backtest, and with zero lag the same decisions would have made $0.96: the gap is latency. Back to Backtest.',
+    caption: 'The validated candidate on DEMO-MARKET-FORWARD, a live market following DEMO-MARKET\'s pattern, paying the same fees. Made $5.71 (+0.57%): 3 entry orders, 2 filled and both won, 1 never filled. Replay matched its timed backtest, and with zero lag the same decisions would have made the same.',
     command: 'hy trading paper run',
   },
   {
     id: 'live',
     name: 'Live',
     text: "Send real orders to Kalshi's demo exchange (fake money), then replay the session and reconcile it with the account.",
-    media: [video('live', "Arcana's deployment page for the same candidate's live session on DEMO-MARKET-FORWARD, on a fake Kalshi demo exchange: its result, its replay and wallet checks, and its one unfilled order")],
-    caption: 'The same candidate, then live on the same market: 7 decisions, 1 entry order, not filled (immediate-or-cancel, all 59 contracts cancelled), so $0.00. Replay reproduced every record and the wallet matched the exchange account. A fake exchange stands in for Kalshi demo here.',
+    media: [video('live', "Arcana's deployment page for the same candidate's live session on DEMO-MARKET-FORWARD, on a fake Kalshi demo exchange: its result, its replay and wallet checks, and its one losing trade")],
+    caption: 'The same candidate, then live on the same market: 7 decisions, 1 entry order, filled at the top of a rise and sold up to a cent lower, so −$1.22 (−0.12%) after fees. Replay reproduced every record and the wallet matched the exchange account. A fake exchange stands in for Kalshi demo here.',
     command: 'hy trading live run',
   },
 ];
