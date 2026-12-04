@@ -22,14 +22,14 @@ const TEXT_FONT_SIZE = 0.098;
 const TEXT_LINE_HEIGHT = 1.42;
 const TEXT_LETTER_SPACING = 0.012;
 const TEXT_MAX_WIDTH = 2.5;
-const MOBILE_TEXT_FONT_SIZE = 0.067;
+const MOBILE_TEXT_FONT_SIZE = 0.08;
 const MOBILE_TEXT_LINE_HEIGHT = 1.24;
 const MOBILE_TEXT_MAX_WIDTH = 1.45;
 
 // World-units between paragraph centers: enough air that only one paragraph
 // holds the eye at a time.
 const PARAGRAPH_SPACING = 1.4;
-const MOBILE_PARAGRAPH_SPACING = 1.0;
+const MOBILE_PARAGRAPH_SPACING = 1.18;
 const MOBILE_HEIGHT_OFFSET = -0.3;
 const MOBILE_RADIAL_DISTANCE = 1.35;
 
