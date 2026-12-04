@@ -190,11 +190,25 @@ export const BREATH_MOTION = {
 
 // --- Rendering cost ---------------------------------------------------------
 export const RENDER = {
-  // Device pixels per CSS pixel the canvas is drawn at. Phones have dense
-  // screens and small GPUs; past 1.5 the extra sharpness is not visible on a
-  // soft-lit petal but the fill cost is.
+  // Device pixels per CSS pixel the canvas is drawn at, on every device. The
+  // words are drawn on this canvas too: at 1.5 on a 3x phone their hairlines
+  // fall under one drawn pixel and the type reads soft, so phones get 2 as
+  // well. Past 2 the fill cost grows faster than the sharpness.
   maxPixelRatio: 2,
-  coarseMaxPixelRatio: 1.5,
+  // Touch devices that cannot keep up at that ratio drop to this lighter one
+  // (render-relief.ts): the soft-lit petals lose little, the frame rate holds.
+  relief: {
+    pixelRatio: 1.5,
+    // A frame slower than this counts as slow. Above 33 ms on purpose: a
+    // phone in low-power mode draws at 30 fps and is not struggling.
+    slowFrameMs: 45,
+    // Half the frames in a window this long must be slow before it drops.
+    windowFrames: 90,
+    // Frames ignored at the start, while shaders compile and textures upload.
+    warmupFrames: 60,
+    // A gap this long is a pause (hidden tab), not a slow frame.
+    pauseMs: 1000,
+  },
   // How far outside the screen the scene keeps drawing, so it is already
   // moving when it scrolls into view.
   visibilityMargin: '200px 0px',

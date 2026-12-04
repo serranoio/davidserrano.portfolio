@@ -131,14 +131,18 @@ export default css`
     }
   }
 
+  /* Centred by its margins, not by a transform: the poem sits over the
+     WebGL canvas, so it is its own compositing layer, and a translate by a
+     fraction of a pixel makes a phone resample that layer and soften the
+     type. */
   #content-root {
     box-sizing: border-box;
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    inset: 0;
     width: 88%;
     max-width: 34rem;
+    height: fit-content;
+    margin: auto;
     color: var(--rose-ink);
     font-family: var(--font-body, 'DM Sans', system-ui, sans-serif);
     font-size: 1.02rem;

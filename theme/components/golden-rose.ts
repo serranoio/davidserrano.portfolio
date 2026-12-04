@@ -6,6 +6,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { ROSE_MODEL_URL } from './rose-model';
+import { RenderRelief } from './render-relief';
 import styles from './golden-rose.styles';
 import { PoemPanel } from './poem-panel';
 import './poem-list';
@@ -215,6 +216,8 @@ export class GoldenRoseElement extends LitElement {
   // scene; null otherwise.
   private pointerPx: THREE.Vector2 | null = null;
   private prevFrameTime = 0;
+  // Lowers the pixel ratio once if this device cannot keep up (touch only).
+  private renderRelief: RenderRelief | null = null;
 
   // Selection follows `activeSection`, however it was set (a click, or a
   // poem opened from elsewhere). `selectedGroup` is the petal group showing
@@ -533,10 +536,6 @@ export class GoldenRoseElement extends LitElement {
       alpha: false,
     });
     this.handleResize();
-    const coarse = window.matchMedia('(pointer: coarse)').matches;
-    this.renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio, coarse ? RENDER.coarseMaxPixelRatio : RENDER.maxPixelRatio)
-    );
     // Neutral keeps a saturated red a red as it brightens; ACES skews it
     // orange and flattens the folds.
     this.renderer.toneMapping = THREE.NeutralToneMapping;
@@ -566,14 +565,15 @@ export class GoldenRoseElement extends LitElement {
     this.skyDome = new SkyDome();
     this.scene.add(this.skyDome.mesh);
     this.meteorField = new MeteorField();
-    this.meteorField.setPixelRatio(this.renderer.getPixelRatio());
     this.scene.add(this.meteorField.group);
 
     // Adapt text and navigation to the pointer while preserving native scroll.
     this.coarseQuery = window.matchMedia('(pointer: coarse)');
     this.starForge = new StarForge(this.coarseQuery.matches ? 'narrow' : 'wide');
-    this.starForge.setPixelRatio(this.renderer.getPixelRatio());
     this.scene.add(this.starForge.group);
+    this.applyPixelRatio(RENDER.maxPixelRatio);
+    // Only phones and tablets are watched: a small GPU on a dense screen.
+    this.renderRelief = this.coarseQuery.matches ? new RenderRelief() : null;
     this.applyTouchConfig();
     this.coarseQuery.addEventListener('change', this.handleCoarseChange);
 
@@ -585,6 +585,15 @@ export class GoldenRoseElement extends LitElement {
 
     // Handle click/tap for petal selection
     canvas.addEventListener('click', this.handleCanvasClick);
+  }
+
+  // Draws the canvas at up to `cap` device pixels per CSS pixel, and tells
+  // the point clouds, whose sizes are in drawn pixels.
+  private applyPixelRatio(cap: number) {
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, cap));
+    const pixelRatio = this.renderer.getPixelRatio();
+    this.meteorField?.setPixelRatio(pixelRatio);
+    this.starForge?.setPixelRatio(pixelRatio);
   }
 
   // The section's scroll length: every paragraph in turn, then the last one
@@ -1356,6 +1365,9 @@ export class GoldenRoseElement extends LitElement {
     // Clamped delta for time-based animation (meteors). Skip the spike on the
     // very first frame; cap to 0.05s so a tab-switch doesn't teleport meteors.
     const dt = this.prevFrameTime > 0 ? Math.min(0.05, (now - this.prevFrameTime) / 1000) : 0.016;
+    if (this.renderRelief?.frame(this.prevFrameTime > 0 ? now - this.prevFrameTime : 0)) {
+      this.applyPixelRatio(RENDER.relief.pixelRatio);
+    }
     this.prevFrameTime = now;
 
     this.updateScrollProgress();

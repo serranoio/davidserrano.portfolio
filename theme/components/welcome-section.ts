@@ -86,13 +86,12 @@ export class WelcomeSectionElement extends LitElement {
       </footer>
       </div>
       <p class="music-invite" data-testid="welcome-music-invite">
-        <span>Oh, and pls turn on the music!</span>
+        <span>Pls turn on the music!</span>
         <svg class="music-arrow" viewBox="0 0 64 48" aria-hidden="true">
           <path d="M4 6c20-2 38 8 52 32" />
           <path d="M43 36.5 56 38l1.5-13" />
         </svg>
       </p>
-      <p class="signoff" data-testid="welcome-signoff">I'm David, and I invite you to the experience</p>
     `;
   }
 }

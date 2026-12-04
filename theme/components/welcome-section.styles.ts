@@ -66,11 +66,28 @@ export default css`
     margin: 0;
     padding: clamp(5rem, 16vh, 9rem) 1.5rem;
     text-align: center;
-    color: color-mix(in srgb, var(--color-text) 85%, transparent);
     font-family: var(--font-title, 'Cormorant Garamond', Georgia, serif);
     font-size: clamp(1.3rem, 1.8vw, 1.6rem);
     font-style: italic;
     line-height: 1.4;
+  }
+
+  /* The words on the way down to the rose are dim, and glisten: a narrow
+     band of light crosses the letters now and then, then they rest. The
+     gradient is wider than the words, so at rest only its dim part shows. */
+  .music-invite > span {
+    --glisten-rest: color-mix(in srgb, var(--color-text) 52%, transparent);
+    --glisten-light: color-mix(in srgb, var(--color-text) 96%, transparent);
+    background: linear-gradient(
+        100deg,
+        var(--glisten-rest) 44%,
+        var(--glisten-light) 50%,
+        var(--glisten-rest) 56%
+      )
+      100% 0 / 300% 100% no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
   .stars-canvas {
@@ -162,6 +179,21 @@ export default css`
     .music-arrow {
       animation: music-arrow-reach 2s ease-in-out infinite;
     }
+
+    .music-invite > span {
+      animation: glisten 7s ease-in-out infinite;
+    }
+  }
+
+  @keyframes glisten {
+    from {
+      background-position: 100% 0;
+    }
+    /* The band crosses in the first third of the cycle, then the words rest. */
+    35%,
+    to {
+      background-position: 0 0;
+    }
   }
 
   @keyframes music-arrow-reach {
@@ -182,20 +214,6 @@ export default css`
     50% {
       transform: translateY(0.4rem);
     }
-  }
-
-  /* The last word before the rose, set well below the music line: a long
-     quiet stretch of night first, so it arrives as the thing to come. */
-  .signoff {
-    position: relative;
-    margin: 0;
-    padding: clamp(10rem, 38vh, 20rem) 1.5rem clamp(6rem, 20vh, 11rem);
-    text-align: center;
-    color: var(--color-text);
-    font-family: var(--font-title, 'Cormorant Garamond', Georgia, serif);
-    font-size: clamp(1.5rem, 2.4vw, 2.1rem);
-    font-weight: 300;
-    line-height: 1.3;
   }
 
   .subline {
