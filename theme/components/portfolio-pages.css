@@ -5,7 +5,8 @@
 }
 
 .portfolio-page__inner {
-  width: min(1024px, 86%);
+  /* 1024px up to ~1860px screens, then grows with the screen so wide monitors are not mostly empty; prose keeps its own max-width. */
+  width: min(max(1024px, 55vw), 1760px, 86%);
   margin-inline: auto;
   padding-top: clamp(3rem, 7vw, 6rem);
   padding-bottom: 2rem;

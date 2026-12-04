@@ -245,7 +245,7 @@
 .arcana-loop__face {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr);
+  grid-template-columns: minmax(12rem, clamp(17rem, 14vw, 26rem)) minmax(0, 1fr);
   column-gap: 2.625rem;
   row-gap: 1.3125rem;
   align-items: start;
@@ -326,6 +326,11 @@
 }
 .arcana-loop__index-link:hover { color: var(--arcana-text); }
 
+/* Wide screens: the page column is wide enough to set Arcana's screen beside the map, keeping card 0 within the screen. */
+@media (min-width: 1900px) {
+  .arcana-loop__whole { grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); align-items: center; }
+  .arcana-loop__whole > .arcana-loop__figure { max-width: none; }
+}
 @media (max-width: 959px) {
   .arcana-loop__face { grid-template-columns: minmax(0, 1fr); }
   .arcana-loop__map { display: none; }
