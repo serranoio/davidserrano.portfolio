@@ -64,7 +64,7 @@ export class WelcomeSectionElement extends LitElement {
         </figure>
       </div>
       <footer class="outro">
-        <p class="signoff">I'm David and I welcome you to my headspace.</p>
+        <!-- <p class="signoff">I'm David and I welcome you to my headspace.</p> -->
         <a class="poetry-cue" href="#rose" data-testid="welcome-poetry-cue">
           <span>Read my coding poetry</span>
           <svg class="poetry-arrow" viewBox="0 0 24 24" aria-hidden="true">

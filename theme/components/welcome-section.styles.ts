@@ -26,10 +26,13 @@ const portraitMask = css`linear-gradient(
 
 export default css`
   :host {
-    display: block;
+    /* One screen under the site's nav bar, so the cue down to the poems is
+       in view on arrival instead of below the fold. */
+    display: flex;
+    flex-direction: column;
     position: relative;
     width: 100%;
-    min-height: 100svh;
+    min-height: calc(100svh - var(--rp-nav-height, 4rem));
     /* Same night as the rose below: it deepens toward the foot of the
        section and returns to the shared edge colour where the two meet. */
     background: linear-gradient(
@@ -59,15 +62,14 @@ export default css`
     grid-template-columns: 1.2fr 0.8fr;
     gap: clamp(3rem, 7vw, 7rem);
     align-items: center;
+    flex: 1;
     width: min(1120px, 88%);
-    min-height: 100svh;
     margin: 0 auto;
-    padding: clamp(3rem, 7vh, 6rem) 0;
+    padding: clamp(2rem, 5vh, 4rem) 0;
     box-sizing: border-box;
   }
 
-  /* Sits directly under the hero: the sign-off, then the cue down to the
-     rose's poems. */
+  /* The foot of the hero's first screen: the cue down to the rose's poems. */
   .outro {
     position: relative;
     display: flex;
@@ -76,7 +78,7 @@ export default css`
     gap: 2.5rem;
     width: min(1120px, 88%);
     margin: 0 auto;
-    padding: 0 0 clamp(3rem, 8vh, 6rem);
+    padding: 0 0 clamp(1.5rem, 4vh, 3rem);
     text-align: center;
   }
 
@@ -238,7 +240,7 @@ export default css`
       grid-template-columns: 1fr;
       gap: 2.5rem;
       width: min(32rem, 86%);
-      padding: 3rem 0;
+      padding: 1.5rem 0;
     }
 
     .photo-col {
