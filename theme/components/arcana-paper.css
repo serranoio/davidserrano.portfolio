@@ -1,7 +1,7 @@
 /*
  * Arcana's card paper, as its deck wears it: a card is lit from its top left, shaded toward its bottom right and
  * grained. The light turns to the pointer (--arcana-light-x/y, written by arcana-paper.ts) and a band crosses the card
- * once when it is dealt, the first time it comes into view. A card layers var(--arcana-paper) over its own ground.
+ * once when it is dealt, the first time it is fully visible in the centre of the screen. A card layers var(--arcana-paper) over its own ground.
  * Tokens: theme/index.css. The positions are registered so they can ease and animate on their own.
  */
 @property --arcana-light-x { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
