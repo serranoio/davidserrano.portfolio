@@ -170,6 +170,12 @@ html.dark {
   --arcana-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   /* The deck's engraved face: card numerals and title plates only. */
   --arcana-font-arcanum: 'Cinzel', serif;
+  /* Arcana's card paper: a light that rests at a card's top left, a shade toward its bottom right, the band that
+     crosses a card once as it is dealt, and the grain. Layered by .arcana-paper (components/arcana-paper.css). */
+  --arcana-card-light: rgba(255, 255, 255, 0.7);
+  --arcana-card-shade: rgba(17, 21, 23, 0.06);
+  --arcana-card-band: rgba(255, 255, 255, 0.6);
+  --arcana-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.1 0 0 0 -0.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23g%29'/%3E%3C/svg%3E");
   /* Corner ornaments for a card's inner frame: two short strokes in each corner. */
   --arcana-corner: 0.8125rem;
   --arcana-corners:
@@ -197,6 +203,10 @@ html.dark {
   --arcana-accent: #c1d7c8;
   --arcana-green: #30d158;
   --arcana-shine: rgba(255, 255, 255, 0.9);
+  --arcana-card-light: rgba(238, 239, 235, 0.05);
+  --arcana-card-shade: rgba(5, 6, 7, 0.45);
+  --arcana-card-band: rgba(238, 239, 235, 0.09);
+  --arcana-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.12 0 0 0 -0.048'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23g%29'/%3E%3C/svg%3E");
 
   /* The spiral: light added to the night, as on Arcana's homepage. */
   --arcana-spiral-comet: #eeefeb;

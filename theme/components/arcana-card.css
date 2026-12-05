@@ -33,6 +33,7 @@ html:has(.arcana-card-section) { scroll-behavior: smooth; }
   border: 1px solid var(--arcana-border-strong);
   border-radius: 0.75rem;
   background:
+    var(--arcana-paper),
     radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--arcana-green) 14%, transparent), transparent 60%),
     var(--arcana-canvas);
   color: var(--arcana-text);
@@ -40,7 +41,8 @@ html:has(.arcana-card-section) { scroll-behavior: smooth; }
   text-decoration: none;
   box-shadow: 0 1px 0 var(--arcana-border) inset, 0 24px 60px -32px color-mix(in srgb, var(--arcana-green) 45%, transparent);
   transform: translateY(calc(var(--arcana-card-lift) * -4px));
-  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.3s ease, box-shadow 0.3s ease,
+    --arcana-light-x 0.21s cubic-bezier(0.2, 0, 0, 1), --arcana-light-y 0.21s cubic-bezier(0.2, 0, 0, 1);
 }
 .portfolio-page a.arcana-card:is(:hover, :focus-visible) {
   --arcana-card-lift: 1;

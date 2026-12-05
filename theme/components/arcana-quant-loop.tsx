@@ -8,6 +8,7 @@ import {
 } from '../arcana-quant';
 import { ArcanaDemoVideo } from './arcana-card';
 import { arcanaNumeral } from './arcana-ordinal';
+import { arcanaPaper } from './arcana-paper';
 import { arcanaSigil } from './arcana-sigil';
 import { LoopMap, RETURNS, returnText, stageIndex, stageOf } from './arcana-quant-map';
 import { LoopNav } from './arcana-quant-nav';
@@ -104,7 +105,7 @@ function StageCard({ stage, index, via, resting, onReturn }: {
 function Card({ label, index, returned = false, children }: { label: string; index: number; returned?: boolean; children: ReactNode }) {
   return (
     <li className="arcana-loop__card" data-card={index} tabIndex={-1} aria-label={label}>
-      <div className="arcana-loop__face" data-returned={returned || undefined}>{children}</div>
+      <div className="arcana-loop__face arcana-paper" data-returned={returned || undefined} {...arcanaPaper}>{children}</div>
     </li>
   );
 }

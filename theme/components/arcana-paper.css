@@ -1,0 +1,33 @@
+/*
+ * Arcana's card paper, as its deck wears it: a card is lit from its top left, shaded toward its bottom right and
+ * grained. The light turns to the pointer (--arcana-light-x/y, written by arcana-paper.ts) and a band crosses the card
+ * once when it is dealt, the first time it comes into view. A card layers var(--arcana-paper) over its own ground.
+ * Tokens: theme/index.css. The positions are registered so they can ease and animate on their own.
+ */
+@property --arcana-light-x { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
+@property --arcana-light-y { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
+@property --arcana-light-dx { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@property --arcana-light-dy { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@property --arcana-band-x { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+
+.arcana-paper {
+  --arcana-paper:
+    linear-gradient(105deg, transparent 46%, var(--arcana-card-band) 50%, transparent 54%) var(--arcana-band-x) 0 / 300% 100% no-repeat,
+    radial-gradient(closest-side, var(--arcana-card-light), transparent)
+      calc(var(--arcana-light-x) + var(--arcana-light-dx)) calc(var(--arcana-light-y) + var(--arcana-light-dy)) / 200% 200% no-repeat,
+    linear-gradient(to bottom right, transparent 45%, var(--arcana-card-shade)),
+    var(--arcana-grain) 0 0 / 10rem repeat;
+  transition: --arcana-light-x 0.21s cubic-bezier(0.2, 0, 0, 1), --arcana-light-y 0.21s cubic-bezier(0.2, 0, 0, 1);
+}
+.arcana-paper[data-arcana-dealt] { animation: arcana-paper-deal 0.6s cubic-bezier(0.2, 0, 0, 1) 1; }
+/* Drift: one card's light may wander, on Arcana's hero light period. */
+.arcana-paper[data-arcana-drift] { animation: arcana-paper-drift 34s ease-in-out infinite; }
+.arcana-paper[data-arcana-drift][data-arcana-dealt] {
+  animation: arcana-paper-drift 34s ease-in-out infinite, arcana-paper-deal 0.6s cubic-bezier(0.2, 0, 0, 1) 1;
+}
+@keyframes arcana-paper-deal { from { --arcana-band-x: 100%; } to { --arcana-band-x: 0%; } }
+@keyframes arcana-paper-drift { 50% { --arcana-light-dx: -13%; --arcana-light-dy: -6.5%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .arcana-paper, .arcana-paper[data-arcana-dealt], .arcana-paper[data-arcana-drift] { animation: none; transition: none; }
+}

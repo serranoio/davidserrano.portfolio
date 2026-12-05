@@ -3,6 +3,7 @@ import { arcanaDemo } from '../arcana-demo';
 import './arcana-fonts.css';
 import './arcana-spiral';
 import { prefersStillness } from './phoenix-sparks';
+import { arcanaPaper } from './arcana-paper';
 import './arcana-card.css';
 
 /** How long an autoplay attempt may stay silent before the visitor is offered the play button instead. */
@@ -132,7 +133,7 @@ export function ArcanaCard() {
   return (
     <section id="house-of-arcana" className="arcana-card-section" aria-label="The House of Arcana">
       <h2 className="arcana-card-section__label">Case Study</h2>
-      <a className="arcana-card" href={arcanaDemo.route}>
+      <a className="arcana-card arcana-paper" data-arcana-drift href={arcanaDemo.route} {...arcanaPaper}>
         <arcana-spiral className="arcana-card__spiral" aria-hidden="true" />
         <h2 className="arcana-card__title">
           <span className="arcana-card__title-lead">The House of</span>

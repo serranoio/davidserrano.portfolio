@@ -257,7 +257,7 @@
   padding: clamp(1.3125rem, 3vw, 2.625rem);
   border: 1px solid var(--arcana-border);
   border-radius: 0.5rem;
-  background: var(--arcana-canvas-raised);
+  background: var(--arcana-paper), var(--arcana-canvas-raised);
   box-shadow: 0 -1.3125rem 2.625rem -1.3125rem rgba(0, 0, 0, 0.55);
   overflow: hidden;
   /* Only the card directly behind shows; one deeper fades as the next card arrives. */
