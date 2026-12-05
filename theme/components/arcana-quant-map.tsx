@@ -5,7 +5,7 @@ import {
   type ArcanaQuantReturn,
   type ArcanaQuantStageId,
 } from '../arcana-quant';
-import { arcanaOrdinal } from './arcana-ordinal';
+import { arcanaNumeral } from './arcana-ordinal';
 
 /**
  * The map is an open ellipse of eight slots, clockwise from three o'clock; the top slot stays empty so the loop
@@ -145,7 +145,7 @@ export function LoopMap({ onStage, onReturn }: {
         {arcanaQuantStages.map((s, i) => (
           <button key={s.id} type="button" className="arcana-loop__node" style={_position(_onRing(_angle(s.id)))}
             onClick={() => onStage(s.id)}>
-            <span className="arcana-loop__index">{arcanaOrdinal(i)}</span>
+            <span className="arcana-loop__index">{arcanaNumeral(i)}</span>
             <span>{s.name}</span>
           </button>
         ))}

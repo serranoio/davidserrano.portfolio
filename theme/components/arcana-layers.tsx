@@ -7,7 +7,7 @@ import {
   type ArcanaLayerId,
   type ArcanaRingLayerId,
 } from '../arcana-engineering';
-import { arcanaOrdinal } from './arcana-ordinal';
+import { arcanaNumeral } from './arcana-ordinal';
 import { ArcanaSpeed } from './arcana-speed';
 import { useTabList } from './use-tab-list';
 import './arcana-layers.css';
@@ -168,7 +168,7 @@ export function ArcanaLayers() {
                 <button key={l.id} type="button" className="arcana-layers__node" data-layer={l.id} id={`arcana-layer-${l.id}`}
                   aria-controls="arcana-layer-panel" {...tabProps(l.id)}
                   style={{ '--arcana-node-x': `${(at.x / VIEW.width) * 100}%`, '--arcana-node-y': `${(at.y / VIEW.height) * 100}%` } as CSSProperties}>
-                  <span className="arcana-layers__index">{arcanaOrdinal(i)}</span>
+                  <span className="arcana-layers__index">{arcanaNumeral(i)}</span>
                   <span className="arcana-layers__node-name">{l.name}</span>
                   {/* Narrow screens drop the ring and read each edge under the layer it leaves. */}
                   {out && <span className="arcana-layers__out" aria-hidden="true">{out.label}</span>}
@@ -183,7 +183,7 @@ export function ArcanaLayers() {
       <section id="arcana-layer-panel" className="arcana-layers__panel" role="tabpanel"
         aria-labelledby={`arcana-layer-${layer.id}`} tabIndex={0} key={layer.id}>
         <header className="arcana-layers__head">
-          <span className="arcana-kicker">{arcanaOrdinal(index)} / {arcanaOrdinal(arcanaLayers.length - 1)}</span>
+          <span className="arcana-kicker">{arcanaNumeral(index)} / {arcanaNumeral(arcanaLayers.length - 1)}</span>
           <h3 className="arcana-layers__name">{layer.name}</h3>
           {layer.purpose && <p className="arcana-layers__purpose">{layer.purpose}</p>}
         </header>

@@ -168,6 +168,19 @@ html.dark {
   --arcana-font-brand: 'Quantico', sans-serif;
   --arcana-font-ui: 'IBM Plex Sans', sans-serif;
   --arcana-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  /* The deck's engraved face: card numerals and title plates only. */
+  --arcana-font-arcanum: 'Cinzel', serif;
+  /* Corner ornaments for a card's inner frame: two short strokes in each corner. */
+  --arcana-corner: 0.8125rem;
+  --arcana-corners:
+    linear-gradient(var(--arcana-accent), var(--arcana-accent)) top left / var(--arcana-corner) 1px no-repeat,
+    linear-gradient(var(--arcana-accent), var(--arcana-accent)) top left / 1px var(--arcana-corner) no-repeat,
+    linear-gradient(var(--arcana-accent), var(--arcana-accent)) top right / var(--arcana-corner) 1px no-repeat,
+    linear-gradient(var(--arcana-accent), var(--arcana-accent)) top right / 1px var(--arcana-corner) no-repeat,
+    linear-gradient(var(--arcana-accent), var(--arcana-accent)) bottom left / var(--arcana-corner) 1px no-repeat,
+    linear-gradient(var(--arcana-accent), var(--arcana-accent)) bottom left / 1px var(--arcana-corner) no-repeat,
+    linear-gradient(var(--arcana-accent), var(--arcana-accent)) bottom right / var(--arcana-corner) 1px no-repeat,
+    linear-gradient(var(--arcana-accent), var(--arcana-accent)) bottom right / 1px var(--arcana-corner) no-repeat;
 }
 
 /* Night — Arcana's own values */

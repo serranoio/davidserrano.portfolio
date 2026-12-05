@@ -7,7 +7,7 @@ import {
   type ArcanaQuantStageId,
 } from '../arcana-quant';
 import { ArcanaDemoVideo } from './arcana-card';
-import { arcanaOrdinal } from './arcana-ordinal';
+import { arcanaNumeral } from './arcana-ordinal';
 import { arcanaSigil } from './arcana-sigil';
 import { LoopMap, RETURNS, returnText, stageIndex, stageOf } from './arcana-quant-map';
 import { LoopNav } from './arcana-quant-nav';
@@ -79,7 +79,7 @@ function StageCard({ stage, index, via, resting, onReturn }: {
   const arrivedBy = via && RETURNS[via.index]!.to === stage.id ? RETURNS[via.index]! : undefined;
   return (
     <Card label={stage.name} index={index + 1} returned={Boolean(arrivedBy)}>
-      <span className="arcana-loop__numeral" aria-hidden="true">{arcanaOrdinal(index)}</span>
+      <span className="arcana-loop__numeral" aria-hidden="true">{arcanaNumeral(index)}</span>
       <div className="arcana-loop__text">
         {arrivedBy && (
           <p className="arcana-loop__via">
@@ -89,14 +89,14 @@ function StageCard({ stage, index, via, resting, onReturn }: {
         )}
         <p className="arcana-loop__head">
           <StageSigil id={stage.id} />
-          <span className="arcana-kicker">{arcanaOrdinal(index)} / {arcanaOrdinal(arcanaQuantStages.length - 1)}</span>
+          <span className="arcana-kicker">{arcanaNumeral(index)} / {arcanaNumeral(arcanaQuantStages.length - 1)}</span>
         </p>
-        <h3 className="arcana-loop__name">{stage.name}</h3>
         <p>{stage.text}</p>
         {stage.command && <code className="arcana-loop__command">{stage.command}</code>}
         <ReturnChips stage={stage} via={via} onReturn={onReturn} />
       </div>
       <LoopFigure media={stage.media} caption={stage.caption} resting={resting} />
+      <h3 className="arcana-loop__name">{stage.name}</h3>
     </Card>
   );
 }
@@ -145,7 +145,7 @@ export function ArcanaQuantLoop() {
               {arcanaQuantStages.map((s, i) => (
                 <li key={s.id}>
                   <button type="button" className="arcana-loop__index-link" onClick={() => goTo(i + 1)}>
-                    <span className="arcana-loop__index">{arcanaOrdinal(i)}</span>
+                    <span className="arcana-loop__index">{arcanaNumeral(i)}</span>
                     <span>{s.name}</span>
                   </button>
                 </li>

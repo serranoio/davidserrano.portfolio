@@ -48,6 +48,17 @@ html:has(.arcana-card-section) { scroll-behavior: smooth; }
   border-color: var(--arcana-green);
   box-shadow: 0 1px 0 var(--arcana-border) inset, 0 32px 80px -28px color-mix(in srgb, var(--arcana-green) 70%, transparent);
 }
+/* Arcana's card dress, as its deck wears it: a second hairline inset inside the edge, an ornament in each corner. */
+.portfolio-page a.arcana-card::before {
+  content: '';
+  position: absolute;
+  inset: 0.3125rem;
+  z-index: 0;
+  border: 1px solid var(--arcana-border);
+  border-radius: 0.5rem;
+  background: var(--arcana-corners);
+  pointer-events: none;
+}
 .portfolio-page a.arcana-card:focus-visible { outline: 2px solid var(--arcana-accent); outline-offset: 4px; }
 .arcana-card > :not(.arcana-card__spiral) { position: relative; z-index: 1; }
 

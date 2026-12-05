@@ -1,5 +1,5 @@
 import { arcanaQuantStages } from '../arcana-quant';
-import { arcanaOrdinal } from './arcana-ordinal';
+import { arcanaNumeral } from './arcana-ordinal';
 import { LoopMiniMap } from './arcana-quant-map';
 
 /**
@@ -19,7 +19,7 @@ export function LoopNav({ current, litReturn, onCard }: {
         <p className="arcana-loop__now" aria-live="polite">
           {stage && (
             <>
-              <span className="arcana-kicker">{arcanaOrdinal(current - 1)} / {arcanaOrdinal(arcanaQuantStages.length - 1)}</span>
+              <span className="arcana-kicker">{arcanaNumeral(current - 1)} / {arcanaNumeral(arcanaQuantStages.length - 1)}</span>
               <span className="arcana-loop__now-name">{stage.name}</span>
             </>
           )}
@@ -35,7 +35,7 @@ export function LoopNav({ current, litReturn, onCard }: {
             <li key={s.id}>
               <button type="button" className="arcana-loop__dot" aria-label={s.name} tabIndex={stage ? 0 : -1}
                 aria-current={current === i + 1 ? 'step' : undefined} onClick={() => onCard(i + 1)}>
-                {arcanaOrdinal(i)}
+                {arcanaNumeral(i)}
               </button>
             </li>
           ))}

@@ -14,13 +14,18 @@
 .arcana-loop__probe { position: absolute; width: 0; height: var(--arcana-stack-top); visibility: hidden; pointer-events: none; }
 
 /* Shared: a stage's words, command, return chips and screens. */
+/* The title plate: a stage's name, ruled off at the foot of its card in the deck's engraved face. */
 .portfolio-page .arcana-loop__name {
-  margin: 0 0 0.5rem;
-  font-family: var(--arcana-font-brand);
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-top: 0.8125rem;
+  border-top: 1px solid var(--arcana-border-strong);
+  font-family: var(--arcana-font-arcanum);
   font-size: 1.125rem;
   font-weight: 400;
   line-height: 1.3;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.21em;
+  text-align: center;
   text-transform: uppercase;
   color: var(--arcana-text);
 }
@@ -271,13 +276,26 @@
   border: 1px solid var(--arcana-border);
   border-radius: 0.3125rem;
   box-shadow: inset 0 1px 0 var(--arcana-border-strong);
+  /* A tarot card's frame: an ornament in each corner. */
+  background: var(--arcana-corners);
   pointer-events: none;
 }
 .arcana-loop__face[data-returned] { box-shadow: inset 0 0.125rem 0 var(--arcana-red), 0 -1.3125rem 2.625rem -1.3125rem rgba(0, 0, 0, 0.55); }
 /* The stage's sigil leads its count, in the accent; its lit arms bright, the rest dim. */
 .portfolio-page .arcana-loop .arcana-loop__head { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.3125rem; }
 .arcana-loop__card .arcana-loop__text .arcana-loop__head .arcana-kicker { margin: 0; }
-.arcana-loop__sigil { flex: none; width: 2rem; height: 2rem; color: var(--arcana-accent); fill: currentColor; }
+/* The sigil sits in a ruled window, as a tarot card frames its figure. */
+.arcana-loop__sigil {
+  flex: none;
+  box-sizing: content-box;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.3125rem;
+  border: 1px solid var(--arcana-border-strong);
+  border-radius: 0.25rem;
+  color: var(--arcana-accent);
+  fill: currentColor;
+}
 .arcana-loop__sigil circle { opacity: 0.22; }
 .arcana-loop__sigil circle.is-lit { opacity: 0.85; }
 /* The receding card dims under a veil of the page's canvas. */
@@ -297,10 +315,9 @@
   z-index: 0;
   top: 0.5rem;
   right: clamp(1rem, 3vw, 2.625rem);
-  font-family: var(--arcana-font-brand);
+  font-family: var(--arcana-font-arcanum);
   font-size: clamp(5rem, 14vw, 10rem);
-  font-style: italic;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1;
   color: color-mix(in srgb, var(--arcana-green) 9%, transparent);
   transform: translateY(calc((1 - var(--arcana-enter)) * -6rem));
