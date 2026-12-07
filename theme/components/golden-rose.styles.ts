@@ -105,16 +105,28 @@ export default css`
     position: absolute;
     inset: 0;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 1.25rem;
     background: ${skyEdge};
   }
 
+  /* The ring that fills with the download, around the breath of light. */
+  .rose-load {
+    position: relative;
+    width: 11rem;
+    height: 11rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   /* One slow breath of rose light where the flower will be. */
-  .loading-shimmer::after {
+  .rose-load::before {
     content: '';
-    width: 9rem;
-    height: 9rem;
+    position: absolute;
+    inset: 1rem;
     border-radius: 50%;
     background: radial-gradient(circle, color-mix(in srgb, var(--color-crimson-primary) 50%, transparent) 0%, transparent 68%);
     animation: breathe ${breathCycle} ease-in-out infinite;
@@ -129,6 +141,93 @@ export default css`
       transform: scale(1.12);
       opacity: 0.7;
     }
+  }
+
+  /* Ring, number and label wait a moment before they show, so a model
+     already in the cache opens without a flash of them. */
+  .rose-load-ring,
+  .rose-load-percent,
+  .rose-load-label {
+    animation: rose-load-appear 0.5s ease 0.4s both;
+  }
+
+  .rose-load-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* Fills clockwise from the top. */
+    transform: rotate(-90deg);
+    fill: none;
+    stroke-width: 0.75;
+  }
+
+  .rose-load-track {
+    stroke: color-mix(in srgb, var(--rose-ink) 14%, transparent);
+  }
+
+  .rose-load-fill {
+    stroke: var(--color-crimson-primary);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.2s linear;
+  }
+
+  .rose-load-percent {
+    position: relative;
+    font-family: var(--font-title, 'Cormorant Garamond', Georgia, serif);
+    font-weight: 300;
+    font-size: 1.6rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--rose-ink);
+  }
+
+  .rose-load-label,
+  .rose-load-failed {
+    margin: 0;
+    font-family: var(--font-title, 'Cormorant Garamond', Georgia, serif);
+    font-weight: 300;
+    font-size: 0.95rem;
+    letter-spacing: 0.12em;
+    color: var(--rose-ink-quiet);
+  }
+
+  @keyframes rose-load-appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .rose-load-failed {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    color: var(--rose-ink);
+  }
+
+  .rose-load-failed p {
+    margin: 0;
+  }
+
+  .rose-load-retry {
+    min-height: 44px;
+    padding: 0 1.25rem;
+    font: inherit;
+    letter-spacing: inherit;
+    color: var(--rose-gold);
+    background: transparent;
+    border: 1px solid color-mix(in srgb, var(--rose-gold) 45%, transparent);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .rose-load-retry:focus-visible {
+    outline: 1px solid var(--rose-gold);
+    outline-offset: 2px;
   }
 
   /* Centred by its margins, not by a transform: the poem sits over the
@@ -398,8 +497,12 @@ export default css`
       transition: none;
     }
 
-    .loading-shimmer::after {
+    .rose-load::before {
       animation: none;
+    }
+
+    .rose-load-fill {
+      transition: none;
     }
   }
 `;

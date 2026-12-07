@@ -1,6 +1,8 @@
+import { statSync } from 'node:fs';
 import * as path from 'node:path';
 import { defineConfig } from '@rspress/core';
 import { BLOG_POSTS, TAG_GROUPS, TAG_LABELS, UNPUBLISHED_ROUTES, postsByTag, type BlogPost } from './theme/blog-posts';
+import { ROSE_MODEL_URL } from './theme/components/rose-model';
 import { buildDocHistory } from './theme/doc-history';
 import { resumePdfPlugin, warnIfResumePdfStale } from './theme/resume-pdf';
 
@@ -25,7 +27,7 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: 'Engineering', link: '/engineering' },
-      { text: 'Writing', link: '/writing', activeMatch: '^/(writing(?:\\.html)?$|blog/)' },
+      { text: 'Essays', link: '/writing', activeMatch: '^/(writing(?:\\.html)?$|blog/)' },
     ],
     socialLinks: [
       {
@@ -68,6 +70,8 @@ export default defineConfig({
     source: {
       define: {
         __DOC_HISTORY__: JSON.stringify(DOC_HISTORY),
+        // What the rose's loading percentage is measured against (rose-model.ts).
+        __ROSE_MODEL_BYTES__: JSON.stringify(statSync(path.join(__dirname, 'docs/public', ROSE_MODEL_URL)).size),
         __WRITING_CATALOG__: JSON.stringify({
           posts: BLOG_POSTS.filter((post) => post.slug !== INTRO_SLUG),
           groups: TAG_GROUPS.map((group) => ({

@@ -141,6 +141,16 @@ export const HINT = {
   storageKey: 'rose-petal-hint-seen',
 } as const;
 
+// What the rose says while its model arrives. The percentage counts the
+// download only; readying shaders and textures afterwards reports no progress,
+// so that phase is named instead of numbered.
+export const LOADING = {
+  label: 'Loading the rose',
+  opening: 'Opening',
+  failed: 'The rose could not load.',
+  retry: 'Try again',
+} as const;
+
 // --- Stem, leaves, thorns ---------------------------------------------------
 // They keep their own maps but are pulled down toward the dark so the bloom
 // is the one place colour gathers.

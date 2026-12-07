@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { ROSE_MODEL_URL } from './rose-model';
+import { ROSE_MODEL_URL, roseModelPercent } from './rose-model';
 import { RenderRelief } from './render-relief';
 import styles from './golden-rose.styles';
 import { PoemPanel } from './poem-panel';
@@ -26,6 +26,7 @@ import {
   GOLD,
   HINT,
   LIGHT,
+  LOADING,
   OFFER,
   PETAL_PAIR_DISTANCE,
   RENDER,
@@ -112,6 +113,8 @@ export class GoldenRoseElement extends LitElement {
 
   static properties = {
     loading: { type: Boolean, state: true },
+    loadPercent: { type: Number, state: true },
+    loadFailed: { type: Boolean, state: true },
     roseState: { type: String, state: true },
     activeSection: { type: String, state: true },
     coarsePointer: { type: Boolean, state: true },
@@ -121,6 +124,9 @@ export class GoldenRoseElement extends LitElement {
   };
 
   private _loading = true;
+  // Whole percent of the model downloaded; 100 while it is readied behind the shimmer.
+  private _loadPercent = 0;
+  private _loadFailed = false;
   private _roseState: 'idle' | 'blooming' | 'open' | 'closing' = 'idle';
   private _activeSection: string | null = null;
   private _coarsePointer = false;
@@ -294,6 +300,24 @@ export class GoldenRoseElement extends LitElement {
     const oldVal = this._loading;
     this._loading = val;
     this.requestUpdate('loading', oldVal);
+  }
+
+  get loadPercent() {
+    return this._loadPercent;
+  }
+  set loadPercent(val: number) {
+    const oldVal = this._loadPercent;
+    this._loadPercent = val;
+    this.requestUpdate('loadPercent', oldVal);
+  }
+
+  get loadFailed() {
+    return this._loadFailed;
+  }
+  set loadFailed(val: boolean) {
+    const oldVal = this._loadFailed;
+    this._loadFailed = val;
+    this.requestUpdate('loadFailed', oldVal);
   }
 
   get roseState() {
@@ -1126,17 +1150,77 @@ export class GoldenRoseElement extends LitElement {
     this.roseGroup = new THREE.Group();
     this.scene.add(this.roseGroup);
 
+    this.loadRoseModel();
+  }
+
+  private loadRoseModel() {
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
     loader.load(
       ROSE_MODEL_URL,
-      (gltf) => this.onRoseLoaded(gltf.scene),
-      undefined,
+      (gltf) => {
+        this.loadPercent = 100;
+        this.onRoseLoaded(gltf.scene);
+      },
+      (progress) => {
+        // Chunks arrive far more often than the whole percent changes, and it never runs backwards.
+        const percent = roseModelPercent(progress.loaded);
+        if (percent > this.loadPercent) this.loadPercent = percent;
+      },
       (error) => {
         console.error('Error loading rose model:', error);
         this.loading = false;
+        this.loadFailed = true;
       }
     );
+  }
+
+  private handleLoadRetry = () => {
+    this.loadFailed = false;
+    this.loadPercent = 0;
+    this.loading = true;
+    this.loadRoseModel();
+  };
+
+  private renderLoadState() {
+    if (this.loadFailed) {
+      return html`<div class="rose-load-failed" role="alert" data-testid="rose-load-failed">
+        <p>${LOADING.failed}</p>
+        <button class="rose-load-retry" data-testid="rose-load-retry" @click=${this.handleLoadRetry}>
+          ${LOADING.retry}
+        </button>
+      </div>`;
+    }
+    if (!this.loading) return null;
+    const downloaded = this.loadPercent >= 100;
+    return html`<div class="loading-shimmer" data-testid="loading-shimmer">
+      <div
+        class="rose-load"
+        role="progressbar"
+        aria-label=${LOADING.label}
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow=${this.loadPercent}
+        aria-valuetext=${downloaded ? LOADING.opening : `${this.loadPercent}%`}
+      >
+        <svg class="rose-load-ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="rose-load-track" cx="50" cy="50" r="48" />
+          <circle
+            class="rose-load-fill"
+            cx="50"
+            cy="50"
+            r="48"
+            pathLength="100"
+            stroke-dasharray="100"
+            stroke-dashoffset=${100 - this.loadPercent}
+          />
+        </svg>
+        ${downloaded
+          ? null
+          : html`<span class="rose-load-percent" data-testid="rose-load-percent">${this.loadPercent}%</span>`}
+      </div>
+      <p class="rose-load-label" aria-hidden="true">${downloaded ? LOADING.opening : LOADING.label}</p>
+    </div>`;
   }
 
   private onRoseLoaded(model: THREE.Group) {
@@ -1556,12 +1640,10 @@ export class GoldenRoseElement extends LitElement {
         class="scene-viewport ${this.roseState === 'open' ? 'reading' : ''}"
         data-testid="rose-viewport"
       >
-        ${this.loading
-          ? html`<div class="loading-shimmer" data-testid="loading-shimmer"></div>`
-          : null}
+        ${this.renderLoadState()}
         <canvas data-testid="rose-canvas"></canvas>
         <p
-          class="petal-hint ${this.hintSeen || this.loading ? 'gone' : ''}"
+          class="petal-hint ${this.hintSeen || this.loading || this.loadFailed ? 'gone' : ''}"
           data-testid="petal-hint"
           aria-hidden=${this.hintSeen ? 'true' : 'false'}
         >
