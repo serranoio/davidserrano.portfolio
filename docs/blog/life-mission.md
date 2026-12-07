@@ -1,5 +1,5 @@
 ---
-published: true
+published: false
 slug: life-mission
 title: Basking In The Beauty Of Life - My Life Mission
 date: 12/06/2026
