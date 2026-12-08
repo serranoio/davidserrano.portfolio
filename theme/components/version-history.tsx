@@ -48,7 +48,6 @@ function VersionList({ selection }: { selection: Selection }) {
                 {version.date}
                 {index === 0 && <span className="version-history__badge">Latest</span>}
               </span>
-              <span className="version-history__subject">{version.subject}</span>
             </Link>
             {active && (
               <Link href={changesHref} className="version-history__changes">
@@ -85,7 +84,7 @@ export function VersionHistoryBanner() {
         <aside className="version-banner" role="note">
           <p>
             {selected === versions[0] ? 'This is the latest version, ' : "You're reading the version from "}
-            <strong>{selected.date}</strong>: {selected.subject}
+            <strong>{selected.date}</strong>.
           </p>
           <p className="version-banner__actions">
             <Link href="#version-changes">See what changed</Link>

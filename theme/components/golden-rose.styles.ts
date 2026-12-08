@@ -22,6 +22,11 @@ export default css`
     --rose-crimson: crimson;
   }
 
+  /* The home page shows one lane's scene at a time (theme/index.tsx). */
+  :host([hidden]) {
+    display: none;
+  }
+
   .scene-viewport {
     position: sticky;
     top: 0;
@@ -243,7 +248,7 @@ export default css`
     height: fit-content;
     margin: auto;
     color: var(--rose-ink);
-    font-family: var(--font-body, 'DM Sans', system-ui, sans-serif);
+    font-family: var(--font-body);
     font-size: 1.02rem;
     visibility: hidden;
     opacity: 0;
@@ -358,7 +363,7 @@ export default css`
     padding: 0.125rem 0.625rem;
     border: 1px solid var(--color-primary-muted);
     border-radius: 999px;
-    font-family: var(--font-body, 'DM Sans', system-ui, sans-serif);
+    font-family: var(--font-body);
     font-size: 0.72rem;
     font-weight: 500;
     letter-spacing: 0.06em;
@@ -405,42 +410,6 @@ export default css`
 
   .content-body strong {
     font-weight: 500;
-  }
-
-  .attribution {
-    position: absolute;
-    /* Sits above the body-level music player (48 px button at bottom: 1rem) */
-    bottom: 4rem;
-    right: 1rem;
-    z-index: 5;
-    pointer-events: none;
-    font-family: var(--font-body, 'DM Sans', system-ui, sans-serif);
-    font-size: 0.72rem;
-    letter-spacing: 0.02em;
-  }
-
-  .attribution a {
-    pointer-events: auto;
-    color: var(--rose-ink);
-    opacity: 0.38;
-    text-decoration: none;
-    transition: opacity 0.12s ease, color 0.12s ease;
-  }
-
-  .attribution a:hover,
-  .attribution a:focus-visible {
-    opacity: 1;
-    color: var(--rose-gold);
-    outline: none;
-  }
-
-  @media (max-width: 480px) {
-    .attribution {
-      font-size: 0.65rem;
-      /* Still above the player on mobile (same 48 px button + ~1 rem gap) */
-      bottom: 4rem;
-      right: 0.6rem;
-    }
   }
 
   .truth-nav {

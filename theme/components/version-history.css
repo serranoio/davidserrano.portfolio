@@ -70,11 +70,6 @@
   background: var(--color-primary-tint);
 }
 
-.version-history__subject {
-  font-size: 0.8125rem;
-  overflow-wrap: anywhere;
-}
-
 .version-history__changes {
   display: inline-block;
   margin-top: 0.25rem;

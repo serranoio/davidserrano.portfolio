@@ -1,5 +1,6 @@
 /* Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Sans:wght@400;500;600&display=swap');
+@import './fonts.css';
+@import './nav.css';
 
 /* ========================================
    Design tokens
@@ -53,8 +54,9 @@
   --color-primary-dark: color-mix(in srgb, var(--color-crimson-primary) 75%, var(--color-crimson-dark));
 
   /* Typography */
+  /* One typeface under two names: see fonts.css. */
   --font-title: 'Cormorant Garamond', Georgia, serif;
-  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-body: 'Cormorant Garamond Text', Georgia, serif;
 }
 
 /* 2. Night values — dark mode, and the home sections that are always night
@@ -63,6 +65,7 @@
 .dark,
 html.dark,
 golden-rose,
+life-mission-scene,
 welcome-section,
 writing-section,
 case-studies-section {
@@ -90,6 +93,7 @@ case-studies-section {
 .dark,
 html.dark,
 golden-rose,
+life-mission-scene,
 welcome-section,
 writing-section,
 case-studies-section {
@@ -113,22 +117,6 @@ case-studies-section {
   /* Hairlines */
   --rp-c-divider: color-mix(in srgb, var(--color-primary) 20%, transparent);
   --rp-c-divider-light: color-mix(in srgb, var(--color-primary) 10%, transparent);
-}
-
-/* Ember halo — the firelight around the home hero photo. The hero is always
-   night, but in the light theme it opens under the pale header and page: a
-   lower, more golden fire keeps it from reading as a muddy orange smudge.
-   Deliberately not declared on the night-section elements, so the hero
-   inherits the page theme's value. */
-:root {
-  --ember-halo-gain: 0.78;
-  --ember-halo-heat: 55%;
-}
-
-.dark,
-html.dark {
-  --ember-halo-gain: 1;
-  --ember-halo-heat: 78%;
 }
 
 /* ========================================
@@ -237,6 +225,9 @@ html.dark {
    ======================================== */
 body {
   font-family: var(--font-body);
+  /* Cormorant's default figures are old-style: a zero reads as the letter o
+     ("0-1" as "o-1"). Figures stand at capital height instead. */
+  font-variant-numeric: lining-nums;
   background-color: var(--color-bg);
   color: var(--color-text);
 }

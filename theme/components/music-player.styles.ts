@@ -30,7 +30,7 @@ export default css`
     border-radius: 8px;
     background: var(--color-bg);
     color: var(--color-text);
-    font: 0.875rem/1.5 var(--font-body, system-ui, sans-serif);
+    font: 0.875rem/1.5 var(--font-body);
   }
 
   .player-button.bouncing {

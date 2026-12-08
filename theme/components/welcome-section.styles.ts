@@ -1,28 +1,21 @@
 import { css, unsafeCSS } from 'lit';
 import { skyEdge, skyHorizon } from './sky.styles';
-import { EMBER_CONFIG } from './ember-halo-config';
 
-const pct = (fraction: number) => `${fraction * 100}%`;
-const { bleed } = EMBER_CONFIG;
-// The ember canvas reaches past the photo by the renderer's own bleed, so
-// its idea of where the photo sits matches the layout.
-const emberCanvasTop = unsafeCSS(`-${pct(bleed.top)}`);
-const emberCanvasLeft = unsafeCSS(`-${pct(bleed.left)}`);
-const emberCanvasWidth = unsafeCSS(pct(1 + bleed.left + bleed.right));
-const emberCanvasHeight = unsafeCSS(pct(1 + bleed.top + bleed.bottom));
-const emberBreathVar = unsafeCSS(EMBER_CONFIG.glowBreathProperty);
-
-// A feathered rectangle: two fades intersected, each reaching nothing at
-// the photo's edge so no straight border survives. The face sits inside the
-// opaque middle; the feet sink into the firelight. Mask colours are alpha only.
-const portraitMask = css`linear-gradient(
+// The photograph has no frame. Two fades intersected, each reaching nothing
+// at its edge, dissolve it into the night on every side: the words read on
+// the night at the left, and the figure stands at the right of the opaque middle.
+// Mask colours are alpha only.
+const photoFade = css`linear-gradient(
     to right,
     transparent,
-    black 18%,
-    black 82%,
+    black 38%,
+    black 93%,
     transparent
   ),
-  linear-gradient(to bottom, transparent, black 14%, black 66%, transparent)`;
+  linear-gradient(to bottom, transparent, black 22%, black 66%, transparent 97%)`;
+
+// The night laid over the photograph at a given strength, where words sit on it.
+const nightOverPhoto = (percent: number) => unsafeCSS(`color-mix(in srgb, var(--color-bg) ${percent}%, transparent)`);
 
 export default css`
   :host {
@@ -39,18 +32,16 @@ export default css`
       ${skyEdge} 100%
     );
     color: var(--color-text);
-    font-family: var(--font-body, 'DM Sans', sans-serif);
-    /* The halo spills past the photo; never into a sideways scroll. */
-    overflow-x: clip;
+    font-family: var(--font-body);
   }
 
-  /* One screen under the site's nav bar, so the cue down to the poems is
-     in view on arrival instead of below the fold. */
+  /* The whole screen: the nav floats on it (theme/nav.css), so the lanes at
+     its foot are in view on arrival instead of below the fold. */
   .first-screen {
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: calc(100svh - var(--rp-nav-height, 4rem));
+    min-height: 100svh;
   }
 
   /* The next screen down, on the way to the rose: a word about the music,
@@ -99,7 +90,6 @@ export default css`
   }
 
   .container {
-    position: relative;
     display: grid;
     grid-template-columns: 1.2fr 0.8fr;
     gap: clamp(3rem, 7vw, 7rem);
@@ -111,39 +101,45 @@ export default css`
     box-sizing: border-box;
   }
 
-  /* The foot of the hero's first screen: the cue down to the rose's poems. */
-  .outro {
+  /* The foot of the hero's first screen: two lanes, side by side. The chosen
+     one is lit and underlined; the other waits, dim. */
+  .lanes {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-items: center;
+    gap: 1rem clamp(1.5rem, 6vw, 5rem);
     width: min(1120px, 88%);
     margin: 0 auto;
-    padding: 0 0 clamp(1.5rem, 4vh, 3rem);
-    text-align: center;
+    padding: 0 0 clamp(2.5rem, 7vh, 4.5rem);
   }
 
-  .poetry-cue {
+  .lane {
     display: inline-flex;
-    flex-direction: column;
     align-items: center;
-    gap: 0.75rem;
-    color: var(--color-gold-light);
-    font-family: var(--font-title, 'Cormorant Garamond', Georgia, serif);
+    gap: 0.6rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid transparent;
+    color: color-mix(in srgb, var(--color-text) 52%, transparent);
+    font-family: var(--font-title);
     font-size: clamp(1.3rem, 1.8vw, 1.6rem);
     font-style: italic;
     line-height: 1.4;
     text-decoration: none;
-    transition: color 0.2s ease;
+    transition: color 0.3s ease, border-color 0.3s ease;
   }
 
-  .poetry-cue:hover,
-  .poetry-cue:focus-visible {
-    color: var(--color-gold-primary);
+  .lane:hover,
+  .lane:focus-visible {
+    color: var(--color-text);
   }
 
-  .poetry-cue:focus-visible {
+  .lane[aria-current] {
+    border-bottom-color: currentColor;
+    color: var(--color-gold-light);
+  }
+
+  .lane:focus-visible {
     outline: 1px solid currentColor;
     outline-offset: 0.5rem;
     border-radius: 0.25rem;
@@ -161,9 +157,10 @@ export default css`
     stroke-linejoin: round;
   }
 
-  .poetry-arrow {
-    width: 1.75rem;
-    height: 1.75rem;
+  .lane-arrow {
+    flex: none;
+    width: 1.4rem;
+    height: 1.4rem;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.5;
@@ -172,8 +169,9 @@ export default css`
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .poetry-arrow {
-      animation: poetry-arrow-bob 2s ease-in-out infinite;
+    /* Only the chosen lane's arrow reaches. */
+    .lane[aria-current] .lane-arrow {
+      animation: lane-arrow-reach 2s ease-in-out infinite;
     }
 
     .music-arrow {
@@ -206,13 +204,13 @@ export default css`
     }
   }
 
-  @keyframes poetry-arrow-bob {
+  @keyframes lane-arrow-reach {
     0%,
     100% {
-      transform: translateY(0);
+      transform: translateX(0);
     }
     50% {
-      transform: translateY(0.4rem);
+      transform: translateX(0.35rem);
     }
   }
 
@@ -231,98 +229,90 @@ export default css`
     line-height: 1.75;
   }
 
-  /* Ember halo: no frame. The portrait's edges dissolve into the night and
-     it rises out of a low firelight, with a few sparks drifting up around
-     it. The fire colour leans toward gold by --ember-halo-heat and the whole
-     glow is scaled by --ember-halo-gain (both per theme, theme/index.css). */
-  .photo-col {
+  /* The photograph is the ground of the first screen, not a picture set on
+     it: it fills the screen's right two thirds behind the words and lanes. */
+  .text-col,
+  .lanes {
     position: relative;
-    isolation: isolate;
-    margin: 0;
-    align-self: center;
-    --ember-fire: color-mix(
-      in srgb,
-      var(--color-ember-primary) var(--ember-halo-heat, 75%),
-      var(--color-gold-light)
-    );
+    z-index: 1;
   }
 
-  .ember-glow {
+  .photo-col {
     position: absolute;
-    inset: -20% -34% -18%;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      /* The fire, low behind the portrait's foot. */
-      radial-gradient(
-        ellipse 44% 36% at 50% 62%,
-        color-mix(in srgb, var(--ember-fire) 62%, transparent),
-        color-mix(in srgb, var(--ember-fire) 20%, transparent) 55%,
-        transparent 100%
-      ),
-      /* Its warmth reaching up around the figure. */
-      radial-gradient(
-        ellipse 48% 48% at 50% 50%,
-        color-mix(in srgb, var(--color-ember-soft) 12%, transparent),
-        transparent 100%
-      );
-    /* Swells with the shared breath; rests at the clock's still level when
-       motion is reduced (the renderer writes ${emberBreathVar}). */
-    opacity: calc(var(--ember-halo-gain, 1) * (0.6 + 0.4 * var(${emberBreathVar}, 0.4)));
-    will-change: opacity;
+    inset: 0 0 0 30%;
+    z-index: 0;
+    margin: 0;
   }
 
-  /* Only the outer edges fade; the face stays crisp. */
   .portrait {
     position: relative;
-    -webkit-mask-image: ${portraitMask};
+    height: 100%;
+    -webkit-mask-image: ${photoFade};
     -webkit-mask-composite: source-in;
-    mask-image: ${portraitMask};
+    mask-image: ${photoFade};
     mask-composite: intersect;
   }
 
-  /* Firelight from below, warming the lower photo and leaving the face. */
-  .portrait::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to top,
-      color-mix(in srgb, var(--ember-fire) 40%, transparent),
-      transparent 50%
-    );
-    mix-blend-mode: soft-light;
-    pointer-events: none;
-  }
-
+  /* Daylight, graded down toward the night around it. */
   .photo {
-    width: 100%;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    object-position: center 30%;
     display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* The photograph is taller than the screen; this keeps the head clear of the top fade. */
+    object-position: 50% 48%;
+    filter: saturate(0.75) brightness(0.8);
   }
 
-  .ember-canvas {
-    position: absolute;
-    top: ${emberCanvasTop};
-    left: ${emberCanvasLeft};
-    width: ${emberCanvasWidth};
-    height: ${emberCanvasHeight};
-    pointer-events: none;
-  }
-
+  /* On a phone the photograph is the whole first screen, edge to edge, and
+     the words and the lanes are set on it. */
   @media (max-width: 768px) {
     .container {
       grid-template-columns: 1fr;
-      gap: 2.5rem;
+      align-items: start;
       width: min(32rem, 86%);
-      padding: 1.5rem 0;
+      /* The words start clear of the floating nav. */
+      padding: calc(var(--rp-nav-height, 4rem) + 1.5rem) 0 1.5rem;
     }
 
+    /* It starts a little down the screen, so the head stands below the words. */
     .photo-col {
-      width: 72%;
-      justify-self: center;
+      top: 14%;
+      left: 0;
+    }
+
+    .portrait {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    /* With no fade at its edges, the night is laid over it instead: down
+       over the sky for the words, and up over the ground for the lanes and
+       to meet the screen below. */
+    .portrait::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        ${skyEdge} 0%,
+        ${nightOverPhoto(70)} 24%,
+        transparent 52%,
+        transparent 66%,
+        ${nightOverPhoto(80)} 86%,
+        ${skyEdge} 100%
+      );
+      pointer-events: none;
+    }
+
+    .photo {
+      /* The figure stands at the photograph's right; keep that side. */
+      object-position: 100% 50%;
+      filter: saturate(0.75) brightness(0.78);
+    }
+
+    .lanes {
+      grid-template-columns: 1fr;
     }
   }
 `;

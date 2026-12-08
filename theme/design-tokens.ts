@@ -10,7 +10,10 @@ export const COLOR_TOKEN = {
   crimsonLight: '--color-crimson-light',
   crimsonDark: '--color-crimson-dark',
   crimsonSoft: '--color-crimson-soft',
+  emberPrimary: '--color-ember-primary',
+  emberSoft: '--color-ember-soft',
   goldPrimary: '--color-gold-primary',
+  goldLight: '--color-gold-light',
   bg: '--color-bg',
   text: '--color-text',
 } as const;

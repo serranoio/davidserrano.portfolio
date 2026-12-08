@@ -1668,15 +1668,6 @@ export class GoldenRoseElement extends LitElement {
               .readPoems=${this.readPoems}
               @poem-select=${this.handlePoemSelect}
             ></poem-list>`}
-        <div class="attribution" data-testid="model-attribution">
-          <a
-            href="https://sketchfab.com/3d-models/rose-6281bf3703584323bb4d8326f1f1b59d"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Thank you Heliona for this model from Sketchfab
-          </a>
-        </div>
         <div
           class="truth-nav ${this.coarsePointer ? 'coarse' : ''}"
           data-testid="truth-nav"

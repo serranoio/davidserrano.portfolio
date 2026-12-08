@@ -12,7 +12,10 @@ It's not simply "waking up", it's waking up to bask in the beauty of life. The s
 
 Monday's dont suck. They mark the beginning of 
 
-Our birthday's aren't meant to be celebrated in goofing off, it's a celebration of life.
+Our birthday's aren't meant to be celebrated in goofing off, it's a celebration of life. So do things that cultivate your life!
+
+States of being: 
+
 
 Your life can be experienced with the spirit of a tiger in full sprint, the grace of a dove right now.
 

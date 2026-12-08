@@ -19,7 +19,6 @@ export interface DocVersion {
   short: string;
   /** Author date, already formatted ("Nov 25, 2026") so SSR and client agree. */
   date: string;
-  subject: string;
   route: string;
 }
 
@@ -49,7 +48,6 @@ function ensureFullHistory(): void {
 interface Commit {
   hash: string;
   date: string;
-  subject: string;
   /** The post's path at that commit (it may have been renamed since). */
   path: string;
   patch: string;
@@ -57,15 +55,15 @@ interface Commit {
 
 /** Commits that touched the file, oldest first, following renames. Merges carry no patch and are skipped. */
 function commitsFor(relPath: string): Commit[] {
-  const log = git(['log', '--follow', '-p', '--no-color', `--format=${RECORD}%H${FIELD}%aI${FIELD}%s`, '--', relPath]);
+  const log = git(['log', '--follow', '-p', '--no-color', `--format=${RECORD}%H${FIELD}%aI`, '--', relPath]);
   const commits: Commit[] = [];
   for (const record of log.split(RECORD).slice(1)) {
     const newline = record.indexOf('\n');
-    const [hash, date, subject] = record.slice(0, newline).split(FIELD);
+    const [hash, date] = record.slice(0, newline).split(FIELD);
     const patch = record.slice(newline + 1).trim();
     const filePath = patch.match(/^diff --git a\/.+ b\/(.+)$/m)?.[1];
     if (!filePath) continue;
-    commits.push({ hash, date, subject, path: filePath, patch });
+    commits.push({ hash, date, path: filePath, patch });
   }
   return commits.reverse();
 }
@@ -159,7 +157,6 @@ export function buildDocHistory(): DocHistoryIndex {
         hash: commit.hash,
         short,
         date: formatDate(commit.date),
-        subject: commit.subject,
         route: `/blog/${HISTORY_DIR_NAME}/${slug}/${short}`,
       });
     }

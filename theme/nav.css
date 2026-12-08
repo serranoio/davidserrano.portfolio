@@ -1,0 +1,56 @@
+/* ========================================
+   The nav
+
+   On the home page there is no bar. The name and the links float on the
+   page and the hero takes the whole screen beneath them; a fade of night
+   behind the words keeps them readable over the photograph and the rose.
+
+   Every other page keeps the bar in the page's flow: their text scrolls
+   beneath it and needs a ground to pass under.
+   ======================================== */
+
+/* The home page is the one whose nav is followed by the hero. */
+.rp-nav:has(~ div welcome-section) {
+  position: fixed;
+  inset: 0 0 auto;
+  box-sizing: border-box;
+  height: 5.5rem;
+  padding: 0 2.125rem;
+  border-bottom: 0 !important;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-bg) 72%, transparent),
+    transparent
+  ) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  /* The fade is taller than the words; only the words take the pointer. */
+  pointer-events: none;
+}
+
+.rp-nav:has(~ div welcome-section) > * {
+  pointer-events: auto;
+}
+
+@media (max-width: 768px) {
+  .rp-nav:has(~ div welcome-section) {
+    padding: 0 1.3125rem;
+  }
+}
+
+/* Search is its mark alone, on every page. */
+.rp-search-button {
+  width: auto !important;
+  min-width: 0 !important;
+  margin: 0 1.3125rem 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.rp-search-button__word,
+.rp-search-button__hotkey {
+  display: none !important;
+}

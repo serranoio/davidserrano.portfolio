@@ -1,0 +1,82 @@
+/* ========================================
+   The typeface
+
+   The site is set in one typeface, Cormorant Garamond, served from the
+   repo's own files (@fontsource) so the page and the rose scene draw the
+   same face.
+
+   It is registered under two names:
+
+     'Cormorant Garamond'       the face at its drawn size, for titles and
+                                anything else sized for it (--font-title);
+     'Cormorant Garamond Text'  the same files, enlarged, for running text
+                                and small labels (--font-body).
+
+   Cormorant's lowercase is small for its point size, so text set at an
+   ordinary 14-16px would be hard to read. The Text name enlarges the glyphs
+   once, here, and every size written elsewhere in the site stays as it is.
+   ======================================== */
+
+@import '@fontsource/cormorant-garamond/latin-300.css';
+@import '@fontsource/cormorant-garamond/latin-300-italic.css';
+@import '@fontsource/cormorant-garamond/latin-400.css';
+@import '@fontsource/cormorant-garamond/latin-400-italic.css';
+@import '@fontsource/cormorant-garamond/latin-500.css';
+@import '@fontsource/cormorant-garamond/latin-500-italic.css';
+@import '@fontsource/cormorant-garamond/latin-600.css';
+@import '@fontsource/cormorant-garamond/latin-600-italic.css';
+@import '@fontsource/cormorant-garamond/latin-700.css';
+
+@font-face {
+  font-family: 'Cormorant Garamond Text';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 118%;
+  src: url('@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cormorant Garamond Text';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 118%;
+  src: url('@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cormorant Garamond Text';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  size-adjust: 118%;
+  src: url('@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cormorant Garamond Text';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  size-adjust: 118%;
+  src: url('@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cormorant Garamond Text';
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+  size-adjust: 118%;
+  src: url('@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cormorant Garamond Text';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  size-adjust: 118%;
+  src: url('@fontsource/cormorant-garamond/files/cormorant-garamond-latin-700-normal.woff2') format('woff2');
+}

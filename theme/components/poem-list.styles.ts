@@ -46,7 +46,7 @@ export default css`
     border-right: 1px solid var(--rp-c-divider);
     box-shadow: 8px 0 32px rgba(0, 0, 0, 0.35);
     color: var(--rose-ink);
-    font-family: var(--font-body, 'DM Sans', system-ui, sans-serif);
+    font-family: var(--font-body);
     pointer-events: auto;
     transform: translateX(-100%);
     visibility: hidden;
@@ -147,7 +147,7 @@ export default css`
 
   .read-mark {
     flex: none;
-    font-family: var(--font-body, system-ui, sans-serif);
+    font-family: var(--font-body);
     font-size: 0.85rem;
     color: var(--rose-gold);
   }

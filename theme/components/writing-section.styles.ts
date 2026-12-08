@@ -9,7 +9,7 @@ export default css`
     min-height: 100svh;
     background: var(--color-bg);
     color: var(--color-text);
-    font-family: var(--font-body, 'DM Sans', system-ui, sans-serif);
+    font-family: var(--font-body);
     padding: 6rem 1.5rem 5rem;
     box-sizing: border-box;
     overflow: hidden;

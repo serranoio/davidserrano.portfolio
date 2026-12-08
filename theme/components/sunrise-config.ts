@@ -1,0 +1,27 @@
+// The life mission's opening scene: the sun coming up over still water, in
+// the same night the rose sits in. Angles are radians of the view.
+export const SUNRISE = {
+  // Vertical field of view, degrees.
+  fov: 46,
+  // How far down the screen the horizon sits: the golden section.
+  horizonAt: 0.618,
+  // Where the title's centre sits: the same section, from the other end.
+  titleAt: 0.382,
+  // The sun is drawn about four times its true size, so it reads as a body
+  // rather than a point.
+  sunRadius: 0.035,
+  // The sun's centre against the horizon, from arrival to the end of the
+  // section's scroll: its upper limb already showing, then clear of the water
+  // and still under the title.
+  elevationRange: [-0.016, 0.06] as const,
+  // How much of the night's stars are left, across the same scroll.
+  starOpacityRange: [0.9, 0.18] as const,
+  // The warm wash the dawn lays over the night sky (sky-dome's tint).
+  skyTintRange: [0.003, 0.012] as const,
+  // How far the glow follows the shared breath (0-1).
+  breathDepth: 0.08,
+  // Screens of scrolling the section holds beyond its own height.
+  scrollScreens: 1,
+  // Ripple travel, units per second.
+  rippleSpeed: 0.12,
+} as const;
