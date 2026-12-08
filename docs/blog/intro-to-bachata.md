@@ -2,7 +2,7 @@
 published: true
 slug: intro-to-bachata
 title: Intro To Bachata
-date: 06/12/25
+date: 06/12/2025
 tags: [dance]
 ---
 

@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "rspress build",
+    "build": "bun run lint:posts && rspress build",
     "dev": "rspress dev",
     "preview": "rspress preview",
     "og:house-of-arcana": "bun scripts/og-house-of-arcana.ts",
+    "lint:posts": "bun scripts/lint-posts.ts",
     "resume:pdf": "bun scripts/resume-pdf.ts"
   },
   "dependencies": {

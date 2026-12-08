@@ -159,8 +159,8 @@ function isBlogTag(tag: string): tag is BlogTag {
   return TAG_ORDER.includes(tag as BlogTag);
 }
 
-const BLOG_FILES = fs.readdirSync(BLOG_DIR).filter((file) => /\.(md|mdx)$/.test(file));
-const readBlogFile = (file: string) => fs.readFileSync(path.join(BLOG_DIR, file), 'utf8');
+export const BLOG_FILES: readonly string[] = fs.readdirSync(BLOG_DIR).filter((file) => /\.(md|mdx)$/.test(file));
+export const readBlogFile = (file: string) => fs.readFileSync(path.join(BLOG_DIR, file), 'utf8');
 
 /** Route globs (relative to docs/) for posts not in published mode; they are never built. */
 export const UNPUBLISHED_ROUTES: readonly string[] = BLOG_FILES

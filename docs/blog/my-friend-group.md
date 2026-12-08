@@ -2,7 +2,7 @@
 published: true
 slug: my-friend
 title: My Friends
-date: 11/11/26
+date: 11/11/2026
 tags: [spiritual, poetry]
 ---
 

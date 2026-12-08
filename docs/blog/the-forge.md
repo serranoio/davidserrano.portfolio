@@ -2,7 +2,7 @@
 published: true
 slug: the-forge
 title: The Forge
-date: 05/31/25
+date: 05/31/2025
 tags: [spiritual, self-mastery, poetry]
 ---
 

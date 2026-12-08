@@ -2,6 +2,7 @@
 published: true
 slug: become-a-kid-again
 title: Become a Kid Again
+date: 07/09/2026
 tags: [spiritual, self-love]
 ---
 

@@ -15,3 +15,15 @@ export function isoFromFrontmatterDate(written: string | undefined): string | un
   const [, month, day, year] = match;
   return `${year.length === 2 ? `20${year}` : year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
 }
+
+/** The one way a post writes its date: "MM/DD/YYYY", zero-padded, four-digit year. */
+export const FRONTMATTER_DATE_FORMAT = 'MM/DD/YYYY';
+
+/** True only for a real calendar date written exactly as FRONTMATTER_DATE_FORMAT. */
+export function isStandardFrontmatterDate(written: string): boolean {
+  const match = written.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!match) return false;
+  const [month, day, year] = match.slice(1).map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}

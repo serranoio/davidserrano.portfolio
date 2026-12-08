@@ -2,6 +2,7 @@
 published: true
 slug: your-career-is-a-song
 title: Your Career Is a Song
+date: 07/09/2026
 tags: [spiritual, tech, work]
 ---
 

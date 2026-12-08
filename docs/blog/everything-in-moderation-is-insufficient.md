@@ -1,7 +1,8 @@
 ---
 published: true
-slug: everything-in-moderation-is-unsufficient
+slug: everything-in-moderation-is-insufficient
 title: Everything In Moderation is a False Notion
+date: 07/09/2026
 tags: [spiritual, self-mastery]
 ---
 

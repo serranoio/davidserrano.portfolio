@@ -2,6 +2,7 @@
 published: true
 slug: the-machete-of-self-love
 title: The Machete of Self Love
+date: 07/09/2026
 tags: [spiritual, self-love]
 ---
 

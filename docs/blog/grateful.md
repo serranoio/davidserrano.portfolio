@@ -1,9 +1,9 @@
 ---
 published: true
-slug: gratitude-in-ecstacy
-title: Gratidude In Ecstacy
-date: 11/27/26
-tags: [spiritual, self-love, yoga, intentin, gratitude]
+slug: gratitude-in-ecstasy
+title: Gratitude In Ecstasy
+date: 11/27/2026
+tags: [spiritual, self-love, yoga, gratitude]
 
 ---
 

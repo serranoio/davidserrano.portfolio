@@ -2,7 +2,8 @@
 published: true
 slug: inspiration
 title: You Inspire Yourself
-tags: [spiritual, self-love, yoga, intentin]
+date: 10/18/2026
+tags: [spiritual, self-love, yoga]
 ---
 
 My manager told me that there's a new rule in place.

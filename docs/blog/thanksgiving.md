@@ -1,6 +1,6 @@
 ---
 published: true
-slug: thankgiving
+slug: thanksgiving
 title: The Greatest Thing to be Thankful For
 date: 11/28/2024
 tags: [spiritual, gratitude]

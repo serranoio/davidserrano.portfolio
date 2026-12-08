@@ -2,6 +2,7 @@
 published: true
 slug: you-are-limitless
 title: You are limitless
+date: 10/18/2026
 tags: [spiritual, self-love]
 ---
 

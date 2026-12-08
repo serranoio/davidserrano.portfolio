@@ -2,7 +2,7 @@
 published: true
 slug: how-to-build-fast-in-the-age-of-ai
 title: "Assembling The Slopcannon: How To Build From 0-1 in the age of AI"
-date: 11/13/26
+date: 11/13/2026
 tags: [spiritual, tech]
 ---
 

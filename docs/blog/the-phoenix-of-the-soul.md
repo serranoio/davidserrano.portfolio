@@ -2,6 +2,7 @@
 published: true
 slug: the-phoenix-of-the-soul
 title: The Phoenix Of The Soul - A Guided Meditation
+date: 07/09/2026
 tags: [spiritual, meditation]
 ---
 
