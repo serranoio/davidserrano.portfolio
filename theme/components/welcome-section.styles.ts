@@ -277,7 +277,7 @@ export default css`
 
     /* It starts a little down the screen, so the head stands below the words. */
     .photo-col {
-      top: 14%;
+      top: calc(14% + 15px);
       left: 0;
     }
 
