@@ -18,7 +18,7 @@ import { STAR_FORGE } from './star-forge-config';
 import { breath } from './breath';
 import { createPetalLook, createPetalMaterial, setPetalGold, setPetalSelect, setPetalSpent } from './petal-material';
 import { loadReadPoems, markPoemRead } from './read-poems';
-import { COLOR_TOKEN, readColorToken } from '../design-tokens';
+import { COLOR_TOKEN, readColorToken, whenColorTokensReady } from '../design-tokens';
 import {
   BREATH_MOTION,
   CAMERA,
@@ -496,9 +496,11 @@ export class GoldenRoseElement extends LitElement {
     this.sceneViewport = this.renderRoot.querySelector('.scene-viewport');
     const canvas = this.renderRoot.querySelector('canvas') as HTMLCanvasElement;
     if (canvas) {
-      this.initThreeJS(canvas);
-      this.createRose();
-      this.animationLoop();
+      whenColorTokensReady(this, () => {
+        this.initThreeJS(canvas);
+        this.createRose();
+        this.animationLoop();
+      });
     }
     const mount = this.renderRoot.querySelector('#content-mount') as HTMLElement | null;
     if (mount) {
