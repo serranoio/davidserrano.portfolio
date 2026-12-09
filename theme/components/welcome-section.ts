@@ -1,5 +1,6 @@
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
+import { styleMap } from 'lit/directives/style-map.js';
 import styles from './welcome-section.styles';
 import { ShootingStarsCanvas } from './shooting-stars-canvas';
 import { announceMusicInvite } from './music-invite';
@@ -48,6 +49,14 @@ export class WelcomeSectionElement extends LitElement {
     this.dispatchEvent(new CustomEvent(LANE_SELECT_EVENT, { detail: { lane }, bubbles: true, composed: true }));
   }
 
+  // The lanes stand on one horizon; its lit stretch lies under the chosen one.
+  private get horizon() {
+    return {
+      '--lane-count': String(HOME_LANES.length),
+      '--lane-chosen': String(HOME_LANES.findIndex(({ id }) => id === this.lane)),
+    };
+  }
+
   private renderLane({ id, label, sceneId }: HomeLane) {
     return html`
       <a
@@ -57,9 +66,9 @@ export class WelcomeSectionElement extends LitElement {
         data-testid="welcome-${id}-cue"
         @click=${(event: Event) => this.chooseLane(event, id)}
       >
-        <span>${label}</span>
+        <span class="lane-label">${label}</span>
         <svg class="lane-arrow" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 12h15M12.5 5.5 19 12l-6.5 6.5" />
+          <path d="M12 4v15M5.5 12.5 12 19l6.5-6.5" />
         </svg>
       </a>
     `;
@@ -93,7 +102,10 @@ export class WelcomeSectionElement extends LitElement {
           </div>
         </figure>
       </div>
-      <nav class="lanes" aria-label="What to read">${HOME_LANES.map((lane) => this.renderLane(lane))}</nav>
+      <nav class="lanes" aria-label="What to read" style=${styleMap(this.horizon)}>
+        ${HOME_LANES.map((lane) => this.renderLane(lane))}
+        <span class="lane-mark" aria-hidden="true"></span>
+      </nav>
       </div>
       <p class="music-invite" data-testid="welcome-music-invite">
         <span>Pls turn on the music!</span>

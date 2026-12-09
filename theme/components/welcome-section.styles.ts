@@ -101,32 +101,45 @@ export default css`
     box-sizing: border-box;
   }
 
-  /* The foot of the hero's first screen: two lanes, side by side. The chosen
-     one is lit and underlined; the other waits, dim. */
+  /* The foot of the hero's first screen: the lanes stand side by side on one
+     horizon, a hairline that fades to nothing at both ends. */
   .lanes {
+    --lane-tracking: 0.26em;
     position: relative;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    justify-items: center;
-    gap: 1rem clamp(1.5rem, 6vw, 5rem);
+    grid-template-columns: repeat(var(--lane-count), 1fr);
     width: min(1120px, 88%);
-    margin: 0 auto;
-    padding: 0 0 clamp(2.5rem, 7vh, 4.5rem);
+    margin: 0 auto clamp(2.5rem, 7vh, 4.5rem);
   }
 
+  .lanes::before {
+    --horizon: color-mix(in srgb, var(--color-text) 28%, transparent);
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--horizon) 20%, var(--horizon) 80%, transparent);
+  }
+
+  /* Engraved capitals; the chosen lane is lit, the other waits, dim. */
   .lane {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
-    padding-bottom: 0.35rem;
-    border-bottom: 1px solid transparent;
-    color: color-mix(in srgb, var(--color-text) 52%, transparent);
+    justify-self: center;
+    gap: 0.5em;
+    margin: 0.25rem 0 0.7rem;
+    padding: 0.5rem 0.9rem;
+    color: color-mix(in srgb, var(--color-text) 58%, transparent);
     font-family: var(--font-title);
-    font-size: clamp(1.3rem, 1.8vw, 1.6rem);
-    font-style: italic;
-    line-height: 1.4;
+    font-size: clamp(0.82rem, 1.05vw, 0.95rem);
+    font-weight: 500;
+    letter-spacing: var(--lane-tracking);
+    line-height: 1.5;
+    text-align: center;
     text-decoration: none;
-    transition: color 0.3s ease, border-color 0.3s ease;
+    text-transform: uppercase;
+    text-wrap: balance;
+    transition: color 0.4s ease;
   }
 
   .lane:hover,
@@ -135,14 +148,54 @@ export default css`
   }
 
   .lane[aria-current] {
-    border-bottom-color: currentColor;
     color: var(--color-gold-light);
   }
 
+  /* The ring holds the words and their arrow, clear of the horizon. */
   .lane:focus-visible {
     outline: 1px solid currentColor;
-    outline-offset: 0.5rem;
     border-radius: 0.25rem;
+  }
+
+  /* The lit stretch of the horizon: one mark, lying under the chosen lane,
+     with a low glow rising off it. It travels when the choice changes. */
+  .lane-mark {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: calc(100% / var(--lane-count));
+    height: 1px;
+    transform: translateX(calc(var(--lane-chosen) * 100%));
+    pointer-events: none;
+  }
+
+  .lane-mark::before,
+  .lane-mark::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 19.1%;
+    width: 61.8%;
+  }
+
+  .lane-mark::before {
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      var(--color-gold-light) 30%,
+      var(--color-gold-light) 70%,
+      transparent
+    );
+  }
+
+  .lane-mark::after {
+    height: 1.1rem;
+    background: radial-gradient(
+      ellipse 50% 100% at 50% 100%,
+      color-mix(in srgb, var(--color-gold-light) 32%, transparent),
+      transparent
+    );
   }
 
   .music-arrow {
@@ -157,13 +210,16 @@ export default css`
     stroke-linejoin: round;
   }
 
+  /* The scenes lie below, so the arrow points down. The capitals' tracking
+     already leaves a letter-space before it. */
   .lane-arrow {
     flex: none;
-    width: 1.4rem;
-    height: 1.4rem;
+    width: 0.95em;
+    height: 0.95em;
+    margin-left: calc(-1 * var(--lane-tracking));
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.5;
+    stroke-width: 1.25;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
@@ -176,6 +232,10 @@ export default css`
 
     .music-arrow {
       animation: music-arrow-reach 2s ease-in-out infinite;
+    }
+
+    .lane-mark {
+      transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
     }
 
     .music-invite > span {
@@ -207,10 +267,10 @@ export default css`
   @keyframes lane-arrow-reach {
     0%,
     100% {
-      transform: translateX(0);
+      transform: translateY(0);
     }
     50% {
-      transform: translateX(0.35rem);
+      transform: translateY(0.2rem);
     }
   }
 
@@ -311,8 +371,33 @@ export default css`
       filter: saturate(0.75) brightness(0.78);
     }
 
+    /* The two stay side by side on the horizon, each on two lines with its
+       arrow beneath, and the horizon lies clear of the floating music button. */
     .lanes {
-      grid-template-columns: 1fr;
+      --lane-tracking: 0.2em;
+      margin-bottom: 6rem;
+    }
+
+    .lane {
+      flex-direction: column;
+      gap: 0.3rem;
+      margin-bottom: 0.5rem;
+      padding: 0.5rem 0.4rem 0.4rem;
+      font-size: 0.8rem;
+    }
+
+    /* Over the photograph the waiting lane needs a little more light. */
+    .lane:not([aria-current], :hover, :focus-visible) {
+      color: color-mix(in srgb, var(--color-text) 70%, transparent);
+    }
+
+    /* Each line's last letter-space would push it off centre. */
+    .lane-label {
+      margin-right: calc(-1 * var(--lane-tracking));
+    }
+
+    .lane-arrow {
+      margin-left: 0;
     }
   }
 `;
