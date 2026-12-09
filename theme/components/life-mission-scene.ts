@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import styles from './life-mission-scene.styles';
 import { breath } from './breath';
-import { COLOR_TOKEN, readColorToken } from '../design-tokens';
+import { COLOR_TOKEN, readColorToken, whenColorTokensReady } from '../design-tokens';
 import {
   LIFE_MISSION_ANCHOR,
   LIFE_MISSION_BODY,
@@ -64,7 +64,11 @@ export class LifeMissionSceneElement extends LitElement {
   firstUpdated(changed: PropertyValues) {
     super.firstUpdated(changed);
     if (!this._canvas || !this._viewport) return;
-    this.buildScene(this._canvas);
+    const canvas = this._canvas;
+    whenColorTokensReady(this, () => {
+      this.buildScene(canvas);
+      this.frame();
+    });
 
     this.viewportObserver = new ResizeObserver(this.handleResize);
     this.viewportObserver.observe(this._viewport);
@@ -87,7 +91,6 @@ export class LifeMissionSceneElement extends LitElement {
     this._canvas.addEventListener('pointermove', this.handlePointerMove);
     this._canvas.addEventListener('pointerleave', this.handlePointerLeave);
     this._canvas.addEventListener('click', this.handleClick);
-    this.frame();
   }
 
   disconnectedCallback() {
