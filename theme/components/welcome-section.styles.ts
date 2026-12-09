@@ -19,6 +19,12 @@ const nightOverPhoto = (percent: number) => unsafeCSS(`color-mix(in srgb, var(--
 
 export default css`
   :host {
+    /* The lanes are lit in Arcana red, at its night value: the hero is night
+       in both themes. */
+    --lane-accent: var(--arcana-red-night);
+    /* Small capitals in the pure red fall short of 4.5:1 on the night, so the
+       words take a little of the text colour; lines stay pure. */
+    --lane-accent-text: color-mix(in srgb, var(--lane-accent) 80%, var(--color-text));
     display: block;
     position: relative;
     width: 100%;
@@ -148,7 +154,7 @@ export default css`
   }
 
   .lane[aria-current] {
-    color: var(--color-gold-light);
+    color: var(--lane-accent-text);
   }
 
   /* The ring holds the words and their arrow, clear of the horizon. */
@@ -183,8 +189,8 @@ export default css`
     background: linear-gradient(
       to right,
       transparent,
-      var(--color-gold-light) 30%,
-      var(--color-gold-light) 70%,
+      var(--lane-accent) 30%,
+      var(--lane-accent) 70%,
       transparent
     );
   }
@@ -193,7 +199,7 @@ export default css`
     height: 1.1rem;
     background: radial-gradient(
       ellipse 50% 100% at 50% 100%,
-      color-mix(in srgb, var(--color-gold-light) 32%, transparent),
+      color-mix(in srgb, var(--lane-accent) 22%, transparent),
       transparent
     );
   }
