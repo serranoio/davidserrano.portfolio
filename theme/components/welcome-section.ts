@@ -1,10 +1,14 @@
-import { LitElement, html, nothing, type PropertyValues } from 'lit';
+import { LitElement, html, nothing, svg, type PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import styles from './welcome-section.styles';
 import { ShootingStarsCanvas } from './shooting-stars-canvas';
 import { announceMusicInvite } from './music-invite';
+import { SEED_HEAD_VIEW_BOX, seedHead } from './seed-head';
 import { DEFAULT_HOME_LANE, HOME_LANES, LANE_SELECT_EVENT, type HomeLane, type HomeLaneId } from './home-lanes';
+
+// Both lanes carry the same seed head; only its light differs.
+const SEEDS = seedHead();
 
 export class WelcomeSectionElement extends LitElement {
   static styles = [styles];
@@ -66,10 +70,13 @@ export class WelcomeSectionElement extends LitElement {
         data-testid="welcome-${id}-cue"
         @click=${(event: Event) => this.chooseLane(event, id)}
       >
-        <span class="lane-label">${label}</span>
-        <svg class="lane-arrow" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 4v15M5.5 12.5 12 19l6.5-6.5" />
+        <svg class="seed-head" viewBox=${SEED_HEAD_VIEW_BOX} aria-hidden="true">
+          ${SEEDS.map(
+            (seed) =>
+              svg`<circle class="seed" data-ring=${seed.ring} style="--seed: ${seed.index}" cx=${seed.x} cy=${seed.y} r=${seed.radius} />`,
+          )}
         </svg>
+        <span class="lane-label">${label}</span>
       </a>
     `;
   }

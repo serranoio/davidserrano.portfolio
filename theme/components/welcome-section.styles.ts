@@ -108,9 +108,11 @@ export default css`
   }
 
   /* The foot of the hero's first screen: the lanes stand side by side on one
-     horizon, a hairline that fades to nothing at both ends. */
+     horizon, a hairline that fades to nothing at both ends. Each is a seed
+     head grown from that line, with its name beneath. */
   .lanes {
     --lane-tracking: 0.26em;
+    --seed-head-size: 2.4rem;
     position: relative;
     display: grid;
     grid-template-columns: repeat(var(--lane-count), 1fr);
@@ -127,12 +129,15 @@ export default css`
     background: linear-gradient(to right, transparent, var(--horizon) 20%, var(--horizon) 80%, transparent);
   }
 
-  /* Engraved capitals; the chosen lane is lit, the other waits, dim. */
+  /* Engraved capitals under the seed head; the chosen lane is lit, the other
+     waits, dim. The gap between head and name is the head's minor golden
+     part (1 / φ²). */
   .lane {
     display: inline-flex;
+    flex-direction: column;
     align-items: center;
     justify-self: center;
-    gap: 0.5em;
+    gap: calc(var(--seed-head-size) * 0.382);
     margin: 0.25rem 0 0.7rem;
     padding: 0.5rem 0.9rem;
     color: color-mix(in srgb, var(--color-text) 58%, transparent);
@@ -157,7 +162,47 @@ export default css`
     color: var(--lane-accent-text);
   }
 
-  /* The ring holds the words and their arrow, clear of the horizon. */
+  /* Each line's last letter-space would push the name off centre. */
+  .lane-label {
+    margin-right: calc(-1 * var(--lane-tracking));
+  }
+
+  /* The seed head: every seed is always there; only its light changes. A
+     waiting head shows its inner seeds, a hovered one a few more, and the
+     chosen one all of them. */
+  .seed-head {
+    flex: none;
+    width: var(--seed-head-size);
+    height: var(--seed-head-size);
+    overflow: visible;
+  }
+
+  .seed {
+    fill: var(--color-text);
+    opacity: 0;
+    transition: opacity 0.4s ease, fill 0.4s ease;
+  }
+
+  .seed[data-ring='inner'] {
+    opacity: 0.38;
+  }
+
+  .lane:hover .seed[data-ring='mid'],
+  .lane:focus-visible .seed[data-ring='mid'] {
+    opacity: 0.38;
+  }
+
+  .lane:hover .seed[data-ring='inner'],
+  .lane:focus-visible .seed[data-ring='inner'] {
+    opacity: 0.62;
+  }
+
+  .lane[aria-current] .seed {
+    fill: var(--lane-accent);
+    opacity: 1;
+  }
+
+  /* The ring holds the seed head and its name, clear of the horizon. */
   .lane:focus-visible {
     outline: 1px solid currentColor;
     border-radius: 0.25rem;
@@ -216,24 +261,21 @@ export default css`
     stroke-linejoin: round;
   }
 
-  /* The scenes lie below, so the arrow points down. The capitals' tracking
-     already leaves a letter-space before it. */
-  .lane-arrow {
-    flex: none;
-    width: 0.95em;
-    height: 0.95em;
-    margin-left: calc(-1 * var(--lane-tracking));
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.25;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
   @media (prefers-reduced-motion: no-preference) {
-    /* Only the chosen lane's arrow reaches. */
-    .lane[aria-current] .lane-arrow {
-      animation: lane-arrow-reach 2s ease-in-out infinite;
+    /* The head turns only while it is in bloom, slowly enough that the
+       arms seem to flow; a waiting head rests at whatever angle it reached. */
+    .seed-head {
+      animation: seed-head-turn 89s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .lane[aria-current] .seed-head {
+      animation-play-state: running;
+    }
+
+    /* A lane that becomes chosen lights from the centre outward. */
+    .lane[aria-current] .seed {
+      transition-delay: calc(var(--seed) * 13ms);
     }
 
     .music-arrow {
@@ -270,13 +312,9 @@ export default css`
     }
   }
 
-  @keyframes lane-arrow-reach {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(0.2rem);
+  @keyframes seed-head-turn {
+    to {
+      transform: rotate(360deg);
     }
   }
 
@@ -377,16 +415,15 @@ export default css`
       filter: saturate(0.75) brightness(0.78);
     }
 
-    /* The two stay side by side on the horizon, each on two lines with its
-       arrow beneath, and the horizon lies clear of the floating music button. */
+    /* The two stay side by side on the horizon, each name on two lines under
+       its seed head, and the horizon lies clear of the floating music button. */
     .lanes {
       --lane-tracking: 0.2em;
+      --seed-head-size: 2rem;
       margin-bottom: 6rem;
     }
 
     .lane {
-      flex-direction: column;
-      gap: 0.3rem;
       margin-bottom: 0.5rem;
       padding: 0.5rem 0.4rem 0.4rem;
       font-size: 0.8rem;
@@ -397,13 +434,9 @@ export default css`
       color: color-mix(in srgb, var(--color-text) 70%, transparent);
     }
 
-    /* Each line's last letter-space would push it off centre. */
-    .lane-label {
-      margin-right: calc(-1 * var(--lane-tracking));
-    }
-
-    .lane-arrow {
-      margin-left: 0;
+    /* Over the photograph a waiting head needs more light too. */
+    .seed[data-ring='inner'] {
+      opacity: 0.55;
     }
   }
 `;
