@@ -23,5 +23,3 @@ export type LaneSelectEvent = CustomEvent<{ lane: HomeLaneId }>;
 export function homeLane(id: HomeLaneId): HomeLane {
   return HOME_LANES.find((lane) => lane.id === id)!;
 }
-
-export const LIFE_MISSION_TITLE = 'Waking up to Bask in the Beauty of Life';

@@ -5,9 +5,17 @@ import * as THREE from 'three';
 import styles from './life-mission-scene.styles';
 import { breath } from './breath';
 import { COLOR_TOKEN, readColorToken } from '../design-tokens';
-import { LIFE_MISSION_TITLE } from './home-lanes';
+import {
+  LIFE_MISSION_ANCHOR,
+  LIFE_MISSION_BODY,
+  LIFE_MISSION_PLACEMENTS,
+  LIFE_MISSION_SLOT_SPANS,
+  LIFE_MISSION_TITLE,
+  viewHeightAt,
+} from './life-mission-text';
 import { MeteorField } from './meteor-field';
 import { RENDER } from './rose-look';
+import { RoseText, SCROLL_SVH_PER_SLOT } from './rose-text';
 import { SKY } from './shooting-stars-config';
 import { SkyDome } from './sky-dome';
 import { Sunrise } from './sunrise';
@@ -16,8 +24,10 @@ import { SUNRISE } from './sunrise-config';
 // How much of the scene must be on screen before its title appears.
 const ARRIVAL_THRESHOLD = 0.5;
 
-// The life mission's opening: a sunrise over water under the rose's night,
-// and the mission's title. Scrolling through the section brings the sun up.
+// The life mission: a sunrise over water under the rose's night, the
+// mission's title, and its words (docs/sections/life-mission.txt). Scrolling
+// through the section brings the sun up and the words past, one paragraph at
+// a time.
 export class LifeMissionSceneElement extends LitElement {
   static styles = [styles];
 
@@ -32,6 +42,11 @@ export class LifeMissionSceneElement extends LitElement {
   private skyDome: SkyDome | null = null;
   private meteorField: MeteorField | null = null;
   private sunrise: Sunrise | null = null;
+  private missionText: RoseText | null = null;
+  private textOpacity = 0;
+  private narrowQuery: MediaQueryList | null = null;
+  private readonly raycaster = new THREE.Raycaster();
+  private readonly pointer = new THREE.Vector2();
   private readonly skyTint = new THREE.Color();
   private dawnTint = new THREE.Color();
 
@@ -64,6 +79,9 @@ export class LifeMissionSceneElement extends LitElement {
       { threshold: ARRIVAL_THRESHOLD }
     );
     this.arrivalObserver.observe(this._viewport);
+    this._canvas.addEventListener('pointermove', this.handlePointerMove);
+    this._canvas.addEventListener('pointerleave', this.handlePointerLeave);
+    this._canvas.addEventListener('click', this.handleClick);
     this.frame();
   }
 
@@ -76,6 +94,10 @@ export class LifeMissionSceneElement extends LitElement {
     this.visibilityObserver = null;
     this.arrivalObserver?.disconnect();
     this.arrivalObserver = null;
+    this.narrowQuery?.removeEventListener('change', this.applyLayout);
+    this.narrowQuery = null;
+    this.missionText?.dispose();
+    this.missionText = null;
     this.sunrise?.dispose();
     this.sunrise = null;
     this.meteorField?.dispose();
@@ -112,9 +134,60 @@ export class LifeMissionSceneElement extends LitElement {
       core: color(COLOR_TOKEN.emberSoft),
       sea: SKY.horizon,
     });
-    this.scene.add(this.skyDome.mesh, this.meteorField.group, this.sunrise.mesh);
+    this.missionText = new RoseText(
+      LIFE_MISSION_BODY,
+      LIFE_MISSION_ANCHOR,
+      color(COLOR_TOKEN.text),
+      LIFE_MISSION_SLOT_SPANS,
+      color(COLOR_TOKEN.crimsonLight),
+      LIFE_MISSION_PLACEMENTS
+    );
+    // Over the water, which is drawn last of the rest and is opaque.
+    this.missionText.group.renderOrder = this.sunrise.mesh.renderOrder + 1;
+    this.scene.add(this.skyDome.mesh, this.meteorField.group, this.sunrise.mesh, this.missionText.group);
+
+    // Touch screens get the narrow setting of the words, as the rose's do.
+    this.narrowQuery = window.matchMedia('(pointer: coarse)');
+    this.narrowQuery.addEventListener('change', this.applyLayout);
+    this.applyLayout();
     this.handleResize();
   }
+
+  private get narrow(): boolean {
+    return this.narrowQuery?.matches ?? false;
+  }
+
+  // The section's scroll length follows the text: every paragraph in turn.
+  private applyLayout = () => {
+    this.missionText?.setMobileLayout(this.narrow);
+    const slots = RoseText.scrollSlots(LIFE_MISSION_BODY, LIFE_MISSION_SLOT_SPANS, this.narrow, LIFE_MISSION_PLACEMENTS);
+    this.style.setProperty('--mission-scroll-distance', `${slots * SCROLL_SVH_PER_SLOT}svh`);
+  };
+
+  // The link in the words under the pointer (its URL), or null.
+  private linkUnder(event: MouseEvent): string | null {
+    if (!this.camera || !this._canvas || !this.missionText) return null;
+    const rect = this._canvas.getBoundingClientRect();
+    this.pointer.set(
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      1 - ((event.clientY - rect.top) / rect.height) * 2
+    );
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+    return this.missionText.linkAt(this.raycaster);
+  }
+
+  private handlePointerMove = (event: PointerEvent) => {
+    const link = this.linkUnder(event);
+    this.missionText?.setHoveredLink(link);
+    if (this._canvas) this._canvas.style.cursor = link ? 'pointer' : '';
+  };
+
+  private handlePointerLeave = () => this.missionText?.setHoveredLink(null);
+
+  private handleClick = (event: MouseEvent) => {
+    const href = this.linkUnder(event);
+    if (href) window.open(href, '_blank', 'noopener,noreferrer');
+  };
 
   private handleResize = () => {
     if (!this.camera || !this.renderer || !this._viewport) return;
@@ -147,8 +220,19 @@ export class LifeMissionSceneElement extends LitElement {
     const dt = this.prevFrameSec ? nowSec - this.prevFrameSec : 0;
     this.prevFrameSec = nowSec;
 
-    this.sunrise?.setProgress(this.scrollProgress());
+    const progress = this.scrollProgress();
+    this.sunrise?.setProgress(progress);
     this.sunrise?.update(nowSec);
+    if (this.missionText && this._viewport) {
+      if (this.arrived) this.textOpacity = Math.min(1, this.textOpacity + dt / SUNRISE.textFadeSeconds);
+      this.missionText.setScrollProgress(progress);
+      this.missionText.update(this.camera, this.textOpacity);
+      // The title is a heading on the page, set where the first slot of the
+      // stack is; it rises exactly as far as the words behind it do.
+      const distance = this.narrow ? SUNRISE.textDistance.narrow : SUNRISE.textDistance.wide;
+      const lift = (this.missionText.getScrollOffset() * this._viewport.clientHeight) / viewHeightAt(distance);
+      this._viewport.style.setProperty('--title-lift', `${lift}px`);
+    }
     this.meteorField?.setOpacity(this.sunrise?.starOpacity ?? 1);
     this.meteorField?.update(nowSec, dt);
     this.skyDome?.setGrade(1, this.skyTint.copy(this.dawnTint).multiplyScalar(this.sunrise?.skyTint ?? 0));

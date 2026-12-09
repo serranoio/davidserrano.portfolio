@@ -2,7 +2,6 @@ import { css, unsafeCSS } from 'lit';
 import { skyEdge } from './sky.styles';
 import { SUNRISE } from './sunrise-config';
 
-const scrollDistance = unsafeCSS(`${SUNRISE.scrollScreens * 100}svh`);
 const titleTop = unsafeCSS(`${SUNRISE.titleAt * 100}%`);
 
 export default css`
@@ -10,7 +9,8 @@ export default css`
     display: block;
     position: relative;
     width: 100%;
-    height: calc(100svh + ${scrollDistance});
+    /* Set by the scene from the length of the mission's text. */
+    height: calc(100svh + var(--mission-scroll-distance, 100svh));
     /* Always night, as the rose is (theme/index.css). */
     background-color: ${skyEdge};
   }
@@ -55,7 +55,8 @@ export default css`
     left: 50%;
     width: min(18ch, 86%);
     margin: 0;
-    transform: translate(-50%, -50%);
+    /* The title heads the stack of words and rises with them. */
+    transform: translate(-50%, calc(-50% - var(--title-lift, 0px)));
     color: var(--color-text);
     font-family: var(--font-title);
     font-size: clamp(2.2rem, 5vw, 4.25rem);

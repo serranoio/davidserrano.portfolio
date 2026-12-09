@@ -10,7 +10,7 @@ import { RenderRelief } from './render-relief';
 import styles from './golden-rose.styles';
 import { PoemPanel } from './poem-panel';
 import './poem-list';
-import { RoseText } from './rose-text';
+import { RoseText, SCROLL_SVH_PER_SLOT } from './rose-text';
 import { MeteorField } from './meteor-field';
 import { SkyDome } from './sky-dome';
 import { StarForge } from './star-forge';
@@ -47,8 +47,6 @@ const CLICK_SLOP_PX = 6;
 // The light's elevation wanders on a period unrelated to its azimuth so the
 // path never visibly repeats.
 const LIGHT_ELEVATION_PERIOD_RATIO = 0.62;
-// Page scroll reserved per paragraph slot of the preface.
-const SCROLL_SVH_PER_SLOT = 40;
 // Empty slots the preface reserves for scene beats (see RoseText.layout).
 const TRUTH_SLOT_SPANS = { [STAR_FORGE.slot.name]: STAR_FORGE.slot.span };
 

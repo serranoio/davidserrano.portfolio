@@ -20,8 +20,11 @@ export const SUNRISE = {
   skyTintRange: [0.003, 0.012] as const,
   // How far the glow follows the shared breath (0-1).
   breathDepth: 0.08,
-  // Screens of scrolling the section holds beyond its own height.
-  scrollScreens: 1,
+  // How far from the eye the mission's words stand (world units), set so they
+  // read at the size the rose's preface does on the same screen.
+  textDistance: { wide: 3.4, narrow: 4.6 },
+  // Seconds the words take to appear once the scene is arrived at.
+  textFadeSeconds: 2.4,
   // Ripple travel, units per second.
   rippleSpeed: 0.12,
 } as const;

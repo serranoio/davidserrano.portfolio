@@ -33,6 +33,9 @@ const MOBILE_PARAGRAPH_SPACING = 1.18;
 const MOBILE_HEIGHT_OFFSET = -0.3;
 const MOBILE_RADIAL_DISTANCE = 1.35;
 
+// Page scroll a scene reserves per paragraph slot of its text.
+export const SCROLL_SVH_PER_SLOT = 40;
+
 // A line like `[[star]]` standing alone as a paragraph reserves an empty slot
 // in the stack instead of rendering: room (and scroll) for a scene beat
 // between two paragraphs. It is never drawn.
@@ -43,6 +46,29 @@ const SLOT_MARKER = /^\[\[([\w-]+)\]\]$/;
 // (about 86% of the way up the screen). Measured in the browser at the
 // default camera per layout, like WORD_PASS.
 const END_LIFT = { wide: 1.97, narrow: 2.15 };
+
+// Where a scene stands the words, per layout (world units): how far above its
+// anchor the focal line is, how far beyond the anchor from the camera the
+// words sit, and how far the last paragraph rises past the focal line by the
+// end of the scroll.
+export interface TextPlacement {
+  heightOffset: number;
+  radialDistance: number;
+  endLift: number;
+}
+
+export interface TextPlacements {
+  wide: TextPlacement;
+  narrow: TextPlacement;
+}
+
+// The rose's: behind the bloom, ending up by the header.
+const ROSE_PLACEMENTS: TextPlacements = {
+  wide: { heightOffset: TEXT_OFFSET.y, radialDistance: Math.abs(TEXT_OFFSET.z), endLift: END_LIFT.wide },
+  narrow: { heightOffset: MOBILE_HEIGHT_OFFSET, radialDistance: MOBILE_RADIAL_DISTANCE, endLift: END_LIFT.narrow },
+};
+
+const spacingOf = (narrow: boolean) => (narrow ? MOBILE_PARAGRAPH_SPACING : PARAGRAPH_SPACING);
 
 // A whole line that starts with `//` (after any indentation) is a comment.
 const COMMENT_LINE = /^[ \t]*\/\/.*$/gm;
@@ -113,10 +139,11 @@ export class RoseText {
   private readonly effects: (EffectWords | null)[] = [];
   private wordPass = WORD_PASS.wide;
 
-  // The text orbits the rose, always sitting on the opposite side of the
-  // bloom center from the camera. Whole group orbits together so the stack
-  // stays coherent regardless of camera angle.
+  // The text orbits its anchor (the rose's bloom center), always sitting on
+  // the opposite side of it from the camera. Whole group orbits together so
+  // the stack stays coherent regardless of camera angle.
   private readonly bloomCenter: THREE.Vector3;
+  private readonly placements: TextPlacements;
   private heightOffset: number;
   private radialDistance: number;
 
@@ -138,7 +165,8 @@ export class RoseText {
     bloomCenter: THREE.Vector3,
     color: string,
     slotSpans: SlotSpans = {},
-    linkColor: string = color
+    linkColor: string = color,
+    placements: TextPlacements = ROSE_PLACEMENTS
   ) {
     if (typeof body !== 'string') {
       throw new TypeError(
@@ -198,12 +226,13 @@ export class RoseText {
     });
 
     this.bloomCenter = bloomCenter.clone();
-    this.heightOffset = TEXT_OFFSET.y;
-    this.radialDistance = Math.abs(TEXT_OFFSET.z);
-    this.maxScrollOffset = RoseText.scrollLength(this.layout, false);
+    this.placements = placements;
+    this.heightOffset = placements.wide.heightOffset;
+    this.radialDistance = placements.wide.radialDistance;
+    this.maxScrollOffset = RoseText.scrollLength(this.layout, false, placements);
 
     // Seed initial position; overwritten each frame by update().
-    this.group.position.copy(this.bloomCenter).add(TEXT_OFFSET);
+    this.group.position.copy(this.bloomCenter).add(new THREE.Vector3(0, this.heightOffset, -this.radialDistance));
   }
 
   // Each frame: position the group on the opposite side of the bloom center
@@ -296,12 +325,13 @@ export class RoseText {
   }
 
   setMobileLayout(enabled: boolean) {
-    this.heightOffset = enabled ? MOBILE_HEIGHT_OFFSET : TEXT_OFFSET.y;
-    this.radialDistance = enabled ? MOBILE_RADIAL_DISTANCE : Math.abs(TEXT_OFFSET.z);
-    this.paragraphSpacing = enabled ? MOBILE_PARAGRAPH_SPACING : PARAGRAPH_SPACING;
+    const placement = enabled ? this.placements.narrow : this.placements.wide;
+    this.heightOffset = placement.heightOffset;
+    this.radialDistance = placement.radialDistance;
+    this.paragraphSpacing = spacingOf(enabled);
     this.markScale = enabled ? LINK_MARK.narrowScale : 1;
     this.wordPass = enabled ? WORD_PASS.narrow : WORD_PASS.wide;
-    this.maxScrollOffset = RoseText.scrollLength(this.layout, enabled);
+    this.maxScrollOffset = RoseText.scrollLength(this.layout, enabled, this.placements);
     this.scrollOffset = Math.max(0, Math.min(this.maxScrollOffset, this.scrollOffset));
 
     this.meshes.forEach((mesh, index) => {
@@ -468,14 +498,18 @@ export class RoseText {
   // How far (world units) the text travels over the section's scroll: until
   // the last paragraph is in focus, then on until it reaches the top of the
   // screen, so the preface ends on its last words up by the header.
-  static scrollLength(layout: TruthLayout, narrow: boolean): number {
-    const spacing = narrow ? MOBILE_PARAGRAPH_SPACING : PARAGRAPH_SPACING;
-    return layout.totalSlots * spacing + (narrow ? END_LIFT.narrow : END_LIFT.wide);
+  static scrollLength(layout: TruthLayout, narrow: boolean, placements: TextPlacements = ROSE_PLACEMENTS): number {
+    return layout.totalSlots * spacingOf(narrow) + (narrow ? placements.narrow : placements.wide).endLift;
   }
 
   // The same, in paragraph slots of that layout.
-  static scrollSlots(body: string, slotSpans: SlotSpans, narrow: boolean): number {
-    return RoseText.scrollLength(RoseText.layout(body, slotSpans), narrow) / (narrow ? MOBILE_PARAGRAPH_SPACING : PARAGRAPH_SPACING);
+  static scrollSlots(
+    body: string,
+    slotSpans: SlotSpans,
+    narrow: boolean,
+    placements: TextPlacements = ROSE_PLACEMENTS
+  ): number {
+    return RoseText.scrollLength(RoseText.layout(body, slotSpans), narrow, placements) / spacingOf(narrow);
   }
 
   static parseParagraphs(body: string): string[] {
