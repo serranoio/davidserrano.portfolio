@@ -2,6 +2,7 @@ import { LitElement, html, type PropertyValues } from 'lit';
 import { query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import styles from './life-mission-scene.styles';
 import { breath } from './breath';
 import { COLOR_TOKEN, readColorToken } from '../design-tokens';
@@ -14,7 +15,7 @@ import {
   viewHeightAt,
 } from './life-mission-text';
 import { MeteorField } from './meteor-field';
-import { RENDER } from './rose-look';
+import { CLICK_SLOP_PX, RENDER } from './rose-look';
 import { RoseText, SCROLL_SVH_PER_SLOT } from './rose-text';
 import { SKY } from './shooting-stars-config';
 import { SkyDome } from './sky-dome';
@@ -27,7 +28,8 @@ const ARRIVAL_THRESHOLD = 0.5;
 // The life mission: a sunrise over water under the rose's night, the
 // mission's title, and its words (docs/sections/life-mission.txt). Scrolling
 // through the section brings the sun up and the words past, one paragraph at
-// a time.
+// a time. Dragging turns the view about the words, as the rose turns: behind
+// the viewer stands San Francisco, lit by the same sunrise.
 export class LifeMissionSceneElement extends LitElement {
   static styles = [styles];
 
@@ -39,6 +41,7 @@ export class LifeMissionSceneElement extends LitElement {
   private renderer: THREE.WebGLRenderer | null = null;
   private scene: THREE.Scene | null = null;
   private camera: THREE.PerspectiveCamera | null = null;
+  private controls: OrbitControls | null = null;
   private skyDome: SkyDome | null = null;
   private meteorField: MeteorField | null = null;
   private sunrise: Sunrise | null = null;
@@ -47,6 +50,7 @@ export class LifeMissionSceneElement extends LitElement {
   private narrowQuery: MediaQueryList | null = null;
   private readonly raycaster = new THREE.Raycaster();
   private readonly pointer = new THREE.Vector2();
+  private readonly pressAt = new THREE.Vector2();
   private readonly skyTint = new THREE.Color();
   private dawnTint = new THREE.Color();
 
@@ -79,6 +83,7 @@ export class LifeMissionSceneElement extends LitElement {
       { threshold: ARRIVAL_THRESHOLD }
     );
     this.arrivalObserver.observe(this._viewport);
+    this._canvas.addEventListener('pointerdown', this.handlePointerDown);
     this._canvas.addEventListener('pointermove', this.handlePointerMove);
     this._canvas.addEventListener('pointerleave', this.handlePointerLeave);
     this._canvas.addEventListener('click', this.handleClick);
@@ -96,6 +101,8 @@ export class LifeMissionSceneElement extends LitElement {
     this.arrivalObserver = null;
     this.narrowQuery?.removeEventListener('change', this.applyLayout);
     this.narrowQuery = null;
+    this.controls?.dispose();
+    this.controls = null;
     this.missionText?.dispose();
     this.missionText = null;
     this.sunrise?.dispose();
@@ -118,7 +125,8 @@ export class LifeMissionSceneElement extends LitElement {
     this.scene.background = new THREE.Color(color(COLOR_TOKEN.bg));
     // At the horizon's height, looking straight at where the sun comes up.
     this.camera = new THREE.PerspectiveCamera(SUNRISE.fov, 1, 0.1, 1000);
-    this.camera.lookAt(0, 0, -1);
+    this.camera.lookAt(LIFE_MISSION_ANCHOR);
+    this.buildControls(canvas);
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, RENDER.maxPixelRatio));
@@ -153,6 +161,23 @@ export class LifeMissionSceneElement extends LitElement {
     this.handleResize();
   }
 
+  // The view turns about the words, level with the horizon: the eye keeps
+  // its height and its distance, so the horizon stays where it is set.
+  private buildControls(canvas: HTMLCanvasElement) {
+    if (!this.camera) return;
+    this.controls = new OrbitControls(this.camera, canvas);
+    this.controls.target.copy(LIFE_MISSION_ANCHOR);
+    this.controls.minPolarAngle = this.controls.maxPolarAngle = Math.PI / 2;
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = SUNRISE.turnDamping;
+    this.controls.enablePan = false;
+    // Wheel and one finger belong to the page, as on the rose; two fingers turn.
+    this.controls.enableZoom = false;
+    this.controls.touches.ONE = null;
+    this.controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE;
+    canvas.style.touchAction = 'pan-y pinch-zoom';
+  }
+
   private get narrow(): boolean {
     return this.narrowQuery?.matches ?? false;
   }
@@ -176,6 +201,9 @@ export class LifeMissionSceneElement extends LitElement {
     return this.missionText.linkAt(this.raycaster);
   }
 
+  // Where the press began, so a click can be told from the end of a drag.
+  private handlePointerDown = (event: PointerEvent) => this.pressAt.set(event.clientX, event.clientY);
+
   private handlePointerMove = (event: PointerEvent) => {
     const link = this.linkUnder(event);
     this.missionText?.setHoveredLink(link);
@@ -185,7 +213,8 @@ export class LifeMissionSceneElement extends LitElement {
   private handlePointerLeave = () => this.missionText?.setHoveredLink(null);
 
   private handleClick = (event: MouseEvent) => {
-    const href = this.linkUnder(event);
+    const moved = Math.hypot(event.clientX - this.pressAt.x, event.clientY - this.pressAt.y);
+    const href = moved <= CLICK_SLOP_PX ? this.linkUnder(event) : null;
     if (href) window.open(href, '_blank', 'noopener,noreferrer');
   };
 
@@ -219,6 +248,13 @@ export class LifeMissionSceneElement extends LitElement {
     const nowSec = breath.now();
     const dt = this.prevFrameSec ? nowSec - this.prevFrameSec : 0;
     this.prevFrameSec = nowSec;
+
+    this.controls?.update();
+    // The sky, its stars and the dawn are too far to be walked around: they
+    // stay centred on the eye as it moves about the words.
+    for (const backdrop of [this.skyDome?.mesh, this.meteorField?.group, this.sunrise?.mesh]) {
+      backdrop?.position.copy(this.camera.position);
+    }
 
     const progress = this.scrollProgress();
     this.sunrise?.setProgress(progress);

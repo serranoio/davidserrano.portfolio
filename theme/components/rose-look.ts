@@ -236,3 +236,6 @@ export const CAMERA = {
   // down by this fraction of the viewport height.
   frameDrop: 0.25,
 } as const;
+
+// How far a press may travel and still count as a click, not a drag.
+export const CLICK_SLOP_PX = 6;

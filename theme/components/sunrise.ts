@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { breath } from './breath';
+import { CITY_SKYLINE_GLSL } from './city-skyline';
 import { NOISE_GLSL } from './glsl-noise';
 import { STAR_CONFIG } from './shooting-stars-config';
 import { SUNRISE } from './sunrise-config';
@@ -14,7 +15,8 @@ void main() {
 
 // Above the horizon this layer only adds light to the night behind it (alpha
 // 0). Below, it is the water: opaque, the night's own dark with the dawn
-// mirrored in it and broken by slow ripples.
+// mirrored in it and broken by slow ripples. Opposite the sun stands the city
+// (city-skyline.ts), opaque too, and mirrored in the same water.
 const FRAGMENT_SHADER = /* glsl */ `
 uniform vec3 uSun;
 uniform float uRadius;
@@ -26,6 +28,7 @@ uniform vec3 uEmber;
 uniform vec3 uGold;
 uniform vec3 uCore;
 uniform vec3 uSea;
+uniform vec3 uCity;
 varying vec3 vDirection;
 
 ${NOISE_GLSL}
@@ -52,9 +55,15 @@ vec3 sun( vec3 d ) {
   return mix( uEmber, uCore, 0.35 + 0.65 * uDawn ) * disc;
 }
 
+${CITY_SKYLINE_GLSL}
+
 void main() {
   vec3 d = normalize( vDirection );
-  vec3 sky = dawn( vec3( d.x, max( d.y, 0.0 ), d.z ) ) + sun( d ) * step( 0.0, d.y );
+  // One pixel, in radians of the view.
+  float pixel = fwidth( d.y );
+  vec3 above = vec3( d.x, max( d.y, 0.0 ), d.z );
+  vec4 skyline = city( above, pixel );
+  vec3 sky = mix( dawn( above ) + sun( d ) * step( 0.0, d.y ), uCity + skyline.rgb, skyline.a );
 
   float depth = max( - d.y, 0.0 );
   // Ripples are drawn on the water plane, so they tighten toward the horizon.
@@ -69,10 +78,12 @@ void main() {
   mirrored.y = abs( mirrored.y );
   // The water gives back most of the light at a glancing angle, less below.
   float give = mix( 0.55, 0.15, smoothstep( 0.0, 0.5, depth ) );
-  vec3 water = uSea + ( dawn( mirrored ) + sun( mirrored ) * 0.7 ) * give;
+  // The city stands between the water and the sky behind it.
+  vec4 mirroredCity = city( mirrored, pixel * 2.0 );
+  vec3 water = uSea + mix( dawn( mirrored ) + sun( mirrored ) * 0.7, mirroredCity.rgb * 0.6, mirroredCity.a ) * give;
 
   float isWater = smoothstep( 0.0, 0.0025, - d.y );
-  gl_FragColor = vec4( mix( sky, water, isWater ), isWater );
+  gl_FragColor = vec4( mix( sky, water, isWater ), max( isWater, skyline.a ) );
   #include <colorspace_fragment>
   // Break up 8-bit banding in the glow, as the night sky does.
   gl_FragColor.rgb += ( fract( sin( dot( gl_FragCoord.xy, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) - 0.5 ) / 255.0;
@@ -90,7 +101,7 @@ export interface SunriseColors {
 const mix = (range: readonly [number, number], t: number) => range[0] + (range[1] - range[0]) * t;
 
 // The dawn over the night: drawn after the sky dome and the stars, on a
-// sphere beyond both, looking toward -z where the sun comes up.
+// sphere beyond both. The sun comes up toward -z; the city stands toward +z.
 export class Sunrise {
   readonly mesh: THREE.Mesh;
   private readonly material: THREE.ShaderMaterial;
@@ -109,6 +120,8 @@ export class Sunrise {
         uGold: { value: new THREE.Color(colors.gold) },
         uCore: { value: new THREE.Color(colors.core) },
         uSea: { value: new THREE.Color(colors.sea) },
+        // The city unlit: the night's own dark, deepened so it stands out of the sky.
+        uCity: { value: new THREE.Color(colors.sea).multiplyScalar(SUNRISE.cityShade) },
       },
       vertexShader: VERTEX_SHADER,
       fragmentShader: FRAGMENT_SHADER,

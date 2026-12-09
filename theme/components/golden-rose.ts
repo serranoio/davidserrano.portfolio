@@ -22,6 +22,7 @@ import { COLOR_TOKEN, readColorToken } from '../design-tokens';
 import {
   BREATH_MOTION,
   CAMERA,
+  CLICK_SLOP_PX,
   FOLIAGE,
   GOLD,
   HINT,
@@ -42,8 +43,6 @@ import {
 } from './petal-sections';
 import truthStatement from '../../docs/sections/truth-statement.txt?raw';
 
-// How far a press may travel and still count as a click, not a drag.
-const CLICK_SLOP_PX = 6;
 // The light's elevation wanders on a period unrelated to its azimuth so the
 // path never visibly repeats.
 const LIGHT_ELEVATION_PERIOD_RATIO = 0.62;

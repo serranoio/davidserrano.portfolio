@@ -31,6 +31,12 @@ export default css`
     display: block;
     width: 100%;
     height: 100%;
+    /* The view can be turned by dragging. */
+    cursor: grab;
+  }
+
+  canvas:active {
+    cursor: grabbing;
   }
 
   /* No frame: the sky and the water dissolve into the sections above and

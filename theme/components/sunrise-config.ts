@@ -27,4 +27,9 @@ export const SUNRISE = {
   textFadeSeconds: 2.4,
   // Ripple travel, units per second.
   rippleSpeed: 0.12,
+  // How dark the unlit city is against the night's horizon colour (0-1).
+  cityShade: 0.45,
+  // How quickly a turn of the view settles after the drag lets go (0-1 per
+  // frame, as the rose's).
+  turnDamping: 0.05,
 } as const;
