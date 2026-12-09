@@ -150,6 +150,7 @@ export class LifeMissionSceneElement extends LitElement {
       color(COLOR_TOKEN.crimsonLight),
       LIFE_MISSION_PLACEMENTS
     );
+    this.missionText.setShade(SKY.horizon, SUNRISE.textShade.opacity, SUNRISE.textShade.blur);
     // Over the water, which is drawn last of the rest and is opaque.
     this.missionText.group.renderOrder = this.sunrise.mesh.renderOrder + 1;
     this.scene.add(this.skyDome.mesh, this.meteorField.group, this.sunrise.mesh, this.missionText.group);

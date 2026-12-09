@@ -25,6 +25,9 @@ export const SUNRISE = {
   textDistance: { wide: 3.4, narrow: 4.6 },
   // Seconds the words take to appear once the scene is arrived at.
   textFadeSeconds: 2.4,
+  // The night's dark, soft behind the words, so they still read where they
+  // cross the sun: how strong it is, and its reach as a share of the type size.
+  textShade: { opacity: 0.42, blur: 0.7 },
   // Ripple travel, units per second.
   rippleSpeed: 0.12,
   // How dark the unlit city is against the night's horizon colour (0-1).

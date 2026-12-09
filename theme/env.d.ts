@@ -44,6 +44,7 @@ declare module 'troika-three-text' {
     outlineWidth: number | string;
     outlineColor: ColorRepresentation;
     outlineOpacity: number;
+    outlineBlur: number | string;
     /** Character index → colour from that character on. */
     colorRanges: Record<number, ColorRepresentation> | null;
     readonly textRenderInfo: TextRenderInfo | null;

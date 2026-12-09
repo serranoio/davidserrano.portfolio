@@ -158,6 +158,8 @@ export class RoseText {
   // the assigned material in a derived shader material), so the test API
   // returns this field instead of round-tripping through Troika.
   private lastOpacity = 1;
+  // 0 = no shade behind the words (see setShade).
+  private shadeOpacity = 0;
 
   // `color` and `linkColor` are resolved colour tokens (any CSS colour string).
   constructor(
@@ -235,6 +237,17 @@ export class RoseText {
     this.group.position.copy(this.bloomCenter).add(new THREE.Vector3(0, this.heightOffset, -this.radialDistance));
   }
 
+  // A soft shade of `color` behind the words, for a ground bright enough to
+  // lose them (the risen sun). It has no edge, and on a dark ground it does
+  // not show. `blur` is its reach, as a share of the type size.
+  setShade(color: string, opacity: number, blur: number) {
+    this.shadeOpacity = opacity;
+    for (const mesh of this.meshes) {
+      mesh.outlineColor = color;
+      mesh.outlineBlur = TEXT_FONT_SIZE * blur;
+    }
+  }
+
   // Each frame: position the group on the opposite side of the bloom center
   // from the camera (in the XZ plane), yaw it to face the camera, then
   // apply the scrolled Y offset to translate the stack through the focal
@@ -257,6 +270,7 @@ export class RoseText {
     for (const mesh of this.meshes) {
       const material = mesh.material as THREE.MeshBasicMaterial;
       material.opacity = TEXT_OPACITY * opacity;
+      mesh.outlineOpacity = this.shadeOpacity * opacity;
       mesh.visible = opacity > 0.001;
     }
     this.lastOpacity = opacity;
