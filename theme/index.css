@@ -149,6 +149,8 @@ case-studies-section {
   --arcana-spiral-comet: #2a3236;
   --arcana-spiral-yes: #00875f;
   --arcana-red: #c4202a;
+  /* The same red on a night ground: the dark theme uses it, and so does the home hero, which is night in both themes. */
+  --arcana-red-night: #e02a32;
   --arcana-spiral-no: var(--arcana-red);
   --arcana-spiral-glint: #ffffff;
   --arcana-spiral-blend: source-over;
@@ -199,7 +201,7 @@ html.dark {
   /* The spiral: light added to the night, as on Arcana's homepage. */
   --arcana-spiral-comet: #eeefeb;
   --arcana-spiral-yes: #00b67a;
-  --arcana-red: #e02a32;
+  --arcana-red: var(--arcana-red-night);
   --arcana-spiral-no: var(--arcana-red);
   --arcana-spiral-glint: #ffffff;
   --arcana-spiral-blend: lighter;
