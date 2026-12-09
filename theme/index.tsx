@@ -8,7 +8,6 @@ import './components/writing-section';
 import './components/music-player';
 import { createElement, useEffect, useRef, useState } from 'react';
 import { useHead } from '@rspress/core/runtime';
-import { breath } from './components/breath';
 import {
   DEFAULT_HOME_LANE,
   HOME_LANES,
@@ -80,10 +79,16 @@ export function HomeLayout() {
   const [arrivals, setArrivals] = useState(0);
   const welcome = useRef<HTMLElement>(null);
 
-  const goTo = (next: HomeLaneId, behavior: ScrollBehavior) => {
-    arrival.current = behavior;
+  // Shows a lane's scene under the hero, without moving the page.
+  const show = (next: HomeLaneId) => {
     setLane(next);
     if (next === 'mission') setMissionBuilt(true);
+  };
+
+  // Shows it and scrolls to it.
+  const goTo = (next: HomeLaneId, behavior: ScrollBehavior) => {
+    arrival.current = behavior;
+    show(next);
     setArrivals((count) => count + 1);
   };
 
@@ -95,8 +100,10 @@ export function HomeLayout() {
     };
     const chooseLane = (event: Event) => {
       const chosen = (event as LaneSelectEvent).detail.lane;
+      // Choosing a lane in the hero swaps the scene below and leaves the
+      // visitor where they are; they scroll down when they are ready.
       window.history.replaceState(null, '', `#${homeLane(chosen).sceneId}`);
-      goTo(chosen, breath.still ? 'instant' : 'smooth');
+      show(chosen);
     };
     followHash();
     const hero = welcome.current;

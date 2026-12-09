@@ -46,8 +46,8 @@ export class WelcomeSectionElement extends LitElement {
     announceMusicInvite(false);
   }
 
-  // The page swaps the scene and scrolls to it; the link's own jump would
-  // aim at a scene that is not shown yet.
+  // The page swaps the scene below and stays where it is; the link's own
+  // jump would scroll down to it.
   private chooseLane(event: Event, lane: HomeLaneId) {
     event.preventDefault();
     this.dispatchEvent(new CustomEvent(LANE_SELECT_EVENT, { detail: { lane }, bubbles: true, composed: true }));
