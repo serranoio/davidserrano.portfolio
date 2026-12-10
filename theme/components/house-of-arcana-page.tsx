@@ -1,17 +1,68 @@
 import type { ReactNode } from 'react';
 import { arcanaDemo } from '../arcana-demo';
-// The author writes the backstory and the Quant notes in Markdown; the MDX pipeline compiles each to a component.
+// The author writes the backstory, Quant notes, Engineering lead and Performance notes in Markdown; MDX compiles each.
 import Backstory from '../content/house-of-arcana-backstory.md';
+import EngineeringNotes from '../content/house-of-arcana-engineering.md';
+import PerformanceNotes from '../content/house-of-arcana-performance.md';
 import QuantNotes from '../content/house-of-arcana-quant.md';
-import { ArcanaDemoVideo } from './arcana-card';
 import { ArcanaLayers } from './arcana-layers';
+import { ArcanaPerformance } from './arcana-performance';
 import { ArcanaQuantLoop } from './arcana-quant-loop';
+import { ArcanaReturnsCard } from './arcana-returns-card';
 import { PortfolioPage } from './portfolio-pages';
 import { useTabList } from './use-tab-list';
 import './arcana-spiral';
 import './house-of-arcana-page.css';
 
 type SectionId = 'quant' | 'engineering' | 'backstory';
+type EngineeringTabId = 'software-factory' | 'performance';
+
+const ENGINEERING_TABS: readonly { id: EngineeringTabId; label: string; body: () => ReactNode }[] = [
+  {
+    id: 'software-factory',
+    label: 'Software Factory',
+    body: () => <ArcanaLayers lead={<EngineeringNotes />} />,
+  },
+  {
+    id: 'performance',
+    label: 'Performance',
+    body: () => <ArcanaPerformance notes={<PerformanceNotes />} />,
+  },
+];
+
+const ENGINEERING_TAB_IDS = ENGINEERING_TABS.map((t) => t.id);
+
+function ArcanaEngineering() {
+  const { selected, onKeyDown, tabProps } = useTabList<EngineeringTabId>({
+    ids: ENGINEERING_TAB_IDS,
+    initial: 'software-factory',
+    hashOf: (id) => `engineering-${id}`,
+    fromHash: (hash) => {
+      if (hash === 'engineering-performance') return 'performance';
+      if (hash === 'engineering-software-factory' || hash.startsWith('engineering-')) return 'software-factory';
+      return undefined;
+    },
+  });
+
+  return (
+    <div className="arcana-engineering">
+      <div className="arcana-engineering__tabs" role="tablist" aria-label="Engineering" onKeyDown={onKeyDown}>
+        {ENGINEERING_TABS.map((t) => (
+          <button key={t.id} type="button" id={`arcana-engineering-tab-${t.id}`}
+            aria-controls={`arcana-engineering-panel-${t.id}`} {...tabProps(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {ENGINEERING_TABS.map((t) => (
+        <div key={t.id} id={`arcana-engineering-panel-${t.id}`} className="arcana-engineering__panel"
+          role="tabpanel" aria-labelledby={`arcana-engineering-tab-${t.id}`} hidden={selected !== t.id} tabIndex={0}>
+          {t.body()}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 const SECTIONS: readonly { id: SectionId; label: string; body: () => ReactNode }[] = [
   {
@@ -24,13 +75,17 @@ const SECTIONS: readonly { id: SectionId; label: string; body: () => ReactNode }
       </>
     ),
   },
-  { id: 'engineering', label: 'Engineering', body: () => <ArcanaLayers /> },
+  {
+    id: 'engineering',
+    label: 'Engineering',
+    body: () => <ArcanaEngineering />,
+  },
   {
     id: 'backstory',
     label: 'Backstory',
     body: () => (
-      <div className="arcana-backstory">
-        <span className="arcana-kicker arcana-backstory__status">In preparation</span>
+      <div className="arcana-note-panel">
+        <span className="arcana-kicker arcana-note-panel__status">In preparation</span>
         <div className="arcana-prose"><Backstory /></div>
       </div>
     ),
@@ -64,10 +119,7 @@ export function HouseOfArcanaPage() {
           </p>
           <p className="arcana-page__introduction">{arcanaDemo.introduction}</p>
         </header>
-        <figure className="arcana-page__demo">
-          <ArcanaDemoVideo className="arcana-page__video" />
-          <figcaption className="arcana-page__caption">{arcanaDemo.caption}</figcaption>
-        </figure>
+        <ArcanaReturnsCard />
 
 
 <div>

@@ -8,8 +8,10 @@
     "dev": "rspress dev",
     "preview": "rspress preview",
     "og:house-of-arcana": "bun scripts/og-house-of-arcana.ts",
+    "arcana:sync-returns": "bun scripts/sync-arcana-returns.ts",
     "lint:posts": "bun scripts/lint-posts.ts",
-    "resume:pdf": "bun scripts/resume-pdf.ts"
+    "resume:pdf": "bun scripts/resume-pdf.ts",
+    "arcana:sync-performance": "bun scripts/sync-arcana-performance.ts"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.0",

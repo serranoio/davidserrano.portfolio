@@ -1,0 +1,297 @@
+/*
+ * Nightly net return card on /house-of-arcana: sits immediately under the introduction,
+ * wearing Arcana's card paper and tokens (--arcana-* in theme/index.css).
+ */
+
+.arcana-returns-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: 1.625rem;
+  margin: 0 0 clamp(2.5rem, 6vw, 3.5rem);
+  padding: clamp(1.3125rem, 4vw, 2.125rem);
+  border: 1px solid var(--arcana-border-strong);
+  border-radius: 0.75rem;
+  background:
+    var(--arcana-paper),
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--arcana-green) 11%, transparent), transparent 60%),
+    var(--arcana-canvas-raised);
+  color: var(--arcana-text);
+  box-shadow:
+    0 1px 0 var(--arcana-border) inset,
+    0 24px 60px -36px color-mix(in srgb, var(--arcana-green) 35%, transparent);
+}
+
+.arcana-returns-card::before {
+  content: '';
+  position: absolute;
+  inset: 0.3125rem;
+  z-index: 0;
+  border: 1px solid var(--arcana-border);
+  border-radius: 0.5rem;
+  background: var(--arcana-corners);
+  pointer-events: none;
+}
+
+.arcana-returns-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.arcana-returns-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.8125rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--arcana-border);
+}
+
+.portfolio-page .arcana-returns-card__title {
+  margin: 0.25rem 0 0;
+  font-family: var(--arcana-font-brand);
+  font-size: clamp(1.25rem, 3vw, 1.6875rem);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--arcana-text);
+}
+
+.portfolio-page .arcana-returns-card__stamp {
+  margin: 0;
+  font-family: var(--arcana-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--arcana-text-subtle);
+}
+
+.arcana-returns-graph {
+  display: grid;
+  gap: 0.8125rem;
+}
+
+.arcana-returns-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8125rem 2.125rem;
+  margin: 0;
+}
+
+.arcana-returns-stat {
+  display: grid;
+  gap: 0.1875rem;
+}
+
+.arcana-returns-stat dt {
+  font-family: var(--arcana-font-brand);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--arcana-text-subtle);
+}
+
+.arcana-returns-stat dd {
+  margin: 0;
+  font-family: var(--arcana-font-mono);
+  font-size: clamp(1.0625rem, 2.2vw, 1.375rem);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--arcana-text);
+}
+
+.arcana-returns-stat dd[data-tone='positive'] {
+  color: var(--arcana-green);
+}
+
+.arcana-returns-stat dd[data-tone='negative'] {
+  color: var(--arcana-red);
+}
+
+.arcana-returns-stat--time {
+  margin-inline-start: auto;
+}
+
+.arcana-returns-stat--time dd {
+  font-size: 0.8125rem;
+  color: var(--arcana-text-muted);
+}
+
+.arcana-returns-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+.arcana-returns-svg__zero {
+  stroke: var(--arcana-border-strong);
+  stroke-width: 1;
+}
+
+.arcana-returns-svg__tick {
+  fill: var(--arcana-text-subtle);
+  font-family: var(--arcana-font-mono);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.arcana-returns-svg__flow {
+  stroke-width: 1.25;
+}
+
+.arcana-returns-svg__flow--deposit {
+  stroke: var(--arcana-accent);
+  stroke-dasharray: 2 3;
+}
+
+.arcana-returns-svg__flow--withdrawal {
+  stroke: var(--arcana-text-subtle);
+  stroke-dasharray: 4 4;
+}
+
+.arcana-returns-svg__cursor line {
+  stroke: var(--arcana-border-strong);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.arcana-returns-svg__cursor circle {
+  fill: var(--arcana-canvas);
+  stroke: var(--arcana-accent);
+  stroke-width: 2;
+}
+
+.portfolio-page .arcana-returns-flows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.3125rem;
+  margin: 0;
+  font-family: var(--arcana-font-mono);
+  font-size: 0.72rem;
+  color: var(--arcana-text-subtle);
+}
+
+.arcana-returns-flow-swatch {
+  display: inline-block;
+  width: 1.125rem;
+  margin-right: 0.45rem;
+  vertical-align: middle;
+  border-top: 1.5px dotted var(--arcana-accent);
+}
+
+.arcana-returns-flow-swatch--withdrawal {
+  border-top-style: dashed;
+  border-top-color: var(--arcana-text-subtle);
+}
+
+.arcana-returns-empty {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1.3125rem;
+  border: 1px dashed var(--arcana-border-strong);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--arcana-canvas) 45%, transparent);
+}
+
+.portfolio-page .arcana-returns-empty__lead {
+  margin: 0;
+  font-family: var(--arcana-font-brand);
+  font-size: 0.9375rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--arcana-text);
+}
+
+.portfolio-page .arcana-returns-empty__detail,
+.portfolio-page .arcana-returns-flat {
+  max-width: 42rem;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--arcana-text-muted);
+}
+
+.arcana-returns-groups {
+  display: grid;
+  gap: 1.3125rem;
+  padding-top: 1.3125rem;
+  border-top: 1px solid var(--arcana-border);
+}
+
+.arcana-returns-groups__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.arcana-returns-groups__note {
+  font-family: var(--arcana-font-mono);
+  font-size: 0.72rem;
+  color: var(--arcana-text-subtle);
+}
+
+.arcana-returns-group {
+  display: grid;
+  gap: 0.8125rem;
+}
+
+.portfolio-page .arcana-returns-group__label {
+  margin: 0;
+  font-family: var(--arcana-font-arcanum);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--arcana-accent);
+}
+
+.arcana-returns-group__grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+.arcana-returns-hypothesis {
+  display: grid;
+  gap: 0.625rem;
+  padding: 1rem;
+  border: 1px solid var(--arcana-border);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--arcana-canvas) 60%, transparent);
+}
+
+.arcana-returns-hypothesis__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.arcana-returns-hypothesis__id {
+  font-family: var(--arcana-font-arcanum);
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  color: var(--arcana-text-subtle);
+}
+
+.arcana-returns-hypothesis__status {
+  font-family: var(--arcana-font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--arcana-text-subtle);
+}
+
+.arcana-returns-hypothesis__status[data-live='true'] {
+  color: var(--arcana-green);
+}
+
+.arcana-returns-hypothesis .arcana-returns-stat dd {
+  font-size: 0.9375rem;
+}

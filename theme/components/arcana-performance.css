@@ -1,0 +1,251 @@
+/* Engineering › Performance: tarot-paper telemetry cards fed by nightly arcana-performance.json.
+   Tokens: theme/index.css (--arcana-*). */
+
+.arcana-perf { display: grid; gap: clamp(1.75rem, 4vw, 2.625rem); }
+
+.arcana-perf__card {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1.3125rem, 3vw, 2.625rem);
+  border: 1px solid var(--arcana-border);
+  border-radius: 0.5rem;
+  background: var(--arcana-paper), var(--arcana-canvas-raised);
+}
+.arcana-perf__card::before {
+  content: '';
+  position: absolute;
+  inset: 0.3125rem;
+  z-index: 0;
+  border: 1px solid var(--arcana-border);
+  border-radius: 0.3125rem;
+  box-shadow: inset 0 1px 0 var(--arcana-border-strong);
+  background: var(--arcana-corners);
+  pointer-events: none;
+}
+.arcana-perf__card > * { position: relative; z-index: 1; }
+
+.arcana-perf__numeral {
+  position: absolute;
+  z-index: 0;
+  top: 0.5rem;
+  right: clamp(1rem, 3vw, 2.25rem);
+  font-family: var(--arcana-font-arcanum);
+  font-size: clamp(4.5rem, 11vw, 7.5rem);
+  font-weight: 400;
+  line-height: 1;
+  color: color-mix(in srgb, var(--arcana-green) 9%, transparent);
+  pointer-events: none;
+}
+
+.arcana-perf__head { margin-bottom: clamp(1.25rem, 3vw, 1.875rem); }
+.portfolio-page .arcana-perf .arcana-perf__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0 0 0.75rem;
+}
+.arcana-perf__sigil {
+  flex: none;
+  box-sizing: content-box;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.3125rem;
+  border: 1px solid var(--arcana-border-strong);
+  border-radius: 0.25rem;
+  color: var(--arcana-accent);
+  fill: currentColor;
+}
+.arcana-perf__sigil circle { opacity: 0.22; }
+.arcana-perf__sigil circle.is-lit { opacity: 0.85; }
+
+.portfolio-page .arcana-perf__title {
+  margin: 0;
+  font-family: var(--arcana-font-brand);
+  font-size: clamp(1.625rem, 4vw, 2.5rem);
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--arcana-text);
+}
+.portfolio-page .arcana-perf__subtitle {
+  margin: 0.625rem 0 0;
+  max-width: 48rem;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--arcana-text-muted);
+}
+
+.arcana-perf__body { display: grid; gap: 1.5rem; }
+
+/* Hardware machines */
+.arcana-perf__machines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+.arcana-perf__machine {
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--arcana-border);
+  border-top-color: var(--arcana-border-strong);
+  border-radius: 0.25rem;
+  background: var(--arcana-canvas);
+}
+.arcana-perf__machine-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.375rem;
+}
+.arcana-perf__machine-name {
+  font-family: var(--arcana-font-brand);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--arcana-text);
+}
+.portfolio-page .arcana-perf__machine-specs {
+  margin: 0;
+  font-family: var(--arcana-font-mono);
+  font-size: 0.8125rem;
+  color: var(--arcana-text);
+}
+.portfolio-page .arcana-perf__machine-role {
+  margin: 0.375rem 0 0;
+  font-size: 0.875rem;
+  color: var(--arcana-text-subtle);
+}
+
+/* Metric strips */
+.arcana-perf__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+.arcana-perf__stats--ruled {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--arcana-border);
+}
+.arcana-perf__stat {
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--arcana-border);
+  border-top-color: var(--arcana-border-strong);
+  border-radius: 0.25rem;
+  background: var(--arcana-canvas);
+}
+.arcana-perf__stat dd {
+  margin: 0.375rem 0 0;
+  font-family: var(--arcana-font-mono);
+  font-size: clamp(1.375rem, 3vw, 1.875rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: var(--arcana-text);
+}
+.arcana-perf__stat dd small {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--arcana-text-subtle);
+}
+
+/* Eval harness tracks */
+.arcana-perf__evals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1.25rem;
+}
+.arcana-perf__eval {
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--arcana-border);
+  border-top-color: var(--arcana-border-strong);
+  border-radius: 0.25rem;
+  background: var(--arcana-canvas);
+}
+.arcana-perf__eval-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--arcana-border);
+  margin-bottom: 0.75rem;
+}
+.arcana-perf__eval-name {
+  font-family: var(--arcana-font-brand);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--arcana-text);
+}
+.arcana-perf__eval-total {
+  text-align: right;
+  font-family: var(--arcana-font-mono);
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--arcana-green);
+}
+.arcana-perf__eval-total small {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  color: var(--arcana-text-subtle);
+}
+
+.arcana-perf__phases { display: grid; gap: 0.5rem; margin: 0; }
+.arcana-perf__phase {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--arcana-font-mono);
+  font-size: 0.75rem;
+}
+.arcana-perf__phase dt { color: var(--arcana-text-muted); }
+.arcana-perf__phase dd {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+.arcana-perf__phase-bar {
+  display: block;
+  height: 0.3125rem;
+  border-radius: 999px;
+  background: var(--arcana-surface);
+  overflow: hidden;
+}
+.arcana-perf__phase-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--arcana-green);
+}
+.arcana-perf__phase-val {
+  min-width: 4.5ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--arcana-text);
+}
+
+.arcana-perf__foot {
+  margin-top: 1.25rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--arcana-border);
+  font-family: var(--arcana-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--arcana-text-subtle);
+}
+
+.arcana-perf__notes { max-width: 42rem; }
+.arcana-perf__notes:empty { display: none; }

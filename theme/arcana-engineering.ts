@@ -1,8 +1,14 @@
+import rawPerformance from './data/arcana-performance.json';
+import { formatHardwareLine, type NightlyPerformanceSnapshot } from './data/arcana-performance';
+
+const performanceSnapshot = rawPerformance as NightlyPerformanceSnapshot;
+
 /**
  * The House of Arcana's engineering: the Software Factory, three layers in a loop (agents write changes, proof
  * decides which get in, the tech stack runs and produces the evidence the next change starts from), with the human
  * at its centre, prompting the agents and reviewing the proof. Facts come from the Arcana repository
- * (docsite/docs/architecture/tech-stack.md, guardrails.md, .agents/skills); update them together.
+ * (docsite/docs/architecture/tech-stack.md, guardrails.md, .agents/skills); hardware is synced nightly in
+ * theme/data/arcana-performance.json.
  */
 export type ArcanaLayerId = 'human' | 'tech-stack' | 'proof' | 'agents';
 /** The layers on the loop; the human sits inside it. */
@@ -31,41 +37,119 @@ export const arcanaLayers: readonly ArcanaLayer[] = [
   {
     id: 'human',
     name: 'Human',
-    purpose: 'Prompts the agents and reviews the proof.',
+    purpose: 'Sets the direction, owns standing preferences, and judges the proof.',
     groups: [
-      { label: 'Prompting', items: ['T3 Code', 'cmux'] },
-      { label: 'Reviewing', items: ['Scenario journeys against the scenarios I specified', 'Glossary and architecture guardrails on the Rspress docs site'] },
+      {
+        label: 'Directing',
+        items: [
+          'T3 Code',
+          'cmux',
+          '19 Brain entries (.agents/brain/) encoding standing preferences for plan and build',
+        ],
+      },
+      {
+        label: 'Reviewing',
+        items: [
+          'Every implementation thread ends with Verification and Proposed changes — the reply is the verdict',
+          'Scenario journeys watched in a real browser against specified acceptance criteria',
+          'Glossary and architecture guardrails on the Rspress 2 docsite',
+        ],
+      },
     ],
   },
   {
     id: 'agents',
     name: 'Agents',
-    purpose: 'Who builds it, and what keeps them honest.',
+    purpose: 'Who builds and operates it, and what keeps them honest.',
     groups: [
-      { label: 'Contract', items: ['AGENTS.md operating contract for AI coding agents'] },
-      { label: 'Skills', items: ['8 hypothesis-loop skills: claim → evidence', 'Review, doc work, Kalshi spec update, ingest operator'] },
-      { label: 'Passes', items: ['Preflight', 'Subagent passes', 'Wrap-up gate'] },
-      { label: 'Workflow', items: ['One worktree and database per task', 'One squash commit per task', 'Maintained commands, never throwaway scripts'] },
+      {
+        label: 'Contract',
+        items: [
+          'AGENTS.md operating contract and .agents/brain/ preferences read before plan and build',
+          'Thread-ending Verification table and Proposed changes for rules, skills, or docs',
+        ],
+      },
+      {
+        label: 'Skills',
+        items: [
+          '9 hypothesis-research and grading skills: discover, optimize, calibrate, grade',
+          '3 unattended operator skills: ingestion, demo-live trading, 24 h demo-soak',
+          '5 engineering skills: strategy-kernel implementation, review, wrap-up gate, walkthrough, Kalshi spec update',
+        ],
+      },
+      {
+        label: 'Workflow',
+        items: [
+          'One worktree and isolated database stack per task (bun run worktree:new + stores)',
+          'One squash commit per task, then full worktree and namespace cleanup',
+          'Maintained CLI commands only — never throwaway scripts (ARCH-GR-039)',
+        ],
+      },
     ],
   },
   {
     id: 'proof',
     name: 'Proof',
-    purpose: '',
+    purpose: 'What decides whether a change earns main.',
     groups: [
-      { label: 'Rules', items: ['~40 architecture guardrails, each with a review-fails list and required proof', 'Documentation first - agents define a new term in the glossary so I am aligned', 'Specification by example: every feature starts as if-this-then-that scenarios with acceptance criteria'] },
-      { label: 'Enforcement', items: ['Local verification harness: runs only the tests a change reaches', 'Normal · UI · E2E · journey · scale · performance layers', 'Oxlint guardrail rules', 'knip', 'jscpd', 'lit-analyzer'] },
-      { label: 'Evidence', items: ['Synthetic markets that act out each scenario', 'Scenario journeys through the real CLI and UI', 'Showcase demo run', 'Published performance reports'] },
+      {
+        label: 'Rules',
+        items: [
+          '158 guardrails across 9 families (36 ARCH-GR roots), each with review-fails and required proof',
+          'Documentation-first, code-final: every durable term lives in the glossary before code ships',
+          'Specification by example: features start as scenarios with executable acceptance criteria',
+        ],
+      },
+      {
+        label: 'Enforcement',
+        items: [
+          'bun run verify merge: import-graph test selection, carry-forward LEDGER, and load-aware capture protection',
+          '11 named layers: normal · UI · E2E · eval · scale · performance · demo · prod-smoke · demo-live · demo-load · demo-soak',
+          'Static checks: bun check · Oxlint arcana/* guardrails · knip · jscpd · lit-analyzer · check:glossary',
+        ],
+      },
+      {
+        label: 'Evidence',
+        items: [
+          'Synthetic markets and a Fake Exchange acting out every scenario, including live order reconciliation',
+          'Headless, watched, and recorded UI journeys through the real CLI and browser',
+          'Showcase demo run, real-model skill evals, and published performance reports',
+        ],
+      },
     ],
   },
   {
     id: 'tech-stack',
     name: 'Tech Stack',
-    purpose: 'What runs.',
+    purpose: 'What runs, all locally.',
     groups: [
-      { label: 'Runtime', items: ['Bun 1.4', 'TypeScript 6', 'Turborepo monorepo', 'arcana CLI'] },
-      { label: 'Data', items: ['Kalshi REST + WebSocket clients generated from OpenAPI / AsyncAPI', 'ClickHouse market capture', 'PostgreSQL control plane', 'SQLite research stores', 'Drizzle', 'zod'] },
-      { label: 'Interface', items: ['Lit', 'Web Awesome', 'uPlot', 'Vite'] },
+      {
+        label: 'Runtime',
+        items: [
+          'Bun 1.4.4 (runtime, bundler, test runner, and bun check typechecker)',
+          'TypeScript 6 · Turborepo monorepo · arcana CLI',
+        ],
+      },
+      {
+        label: 'Data',
+        items: [
+          'Kalshi REST + WebSocket clients generated from OpenAPI / AsyncAPI specs',
+          'ClickHouse 26 market capture (RowBinary over HTTP)',
+          'PostgreSQL 18 control plane · SQLite research stores · Drizzle · Zod',
+        ],
+      },
+      {
+        label: 'Interface',
+        items: [
+          'Lit 3 · Web Awesome · uPlot',
+          'Single Bun.serve UI host',
+          'Rspress 2 docsite with Mermaid diagrams and optional Tailscale preview',
+        ],
+      },
+      {
+        label: 'Hardware',
+        items: performanceSnapshot.hardware.map(formatHardwareLine),
+      },
     ],
   },
 ];

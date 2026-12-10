@@ -9,13 +9,7 @@
   align-items: center;
   margin-bottom: clamp(2.125rem, 5vw, 3.5rem);
 }
-.portfolio-page .arcana-layers__lead {
-  max-width: 28rem;
-  margin: 0;
-  font-size: 1.0625rem;
-  line-height: 1.75;
-  color: var(--arcana-text-muted);
-}
+.arcana-layers__lead { max-width: 28rem; }
 
 /* The ring. */
 .arcana-layers__diagram { position: relative; width: 100%; aspect-ratio: 548 / 480; }
@@ -83,17 +77,70 @@
 .arcana-layers__index { font-family: var(--arcana-font-mono); font-size: 0.6875rem; letter-spacing: 0.04em; color: var(--arcana-green); }
 .arcana-layers__out { display: none; }
 
-/* The selected layer: an index, its name set large, then its groups as ruled columns. */
-.arcana-layers__panel { animation: arcana-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+/* The selected layer: Arcana's tarot-paper card frame holding the sigil, index, name and ruled groups. */
+.arcana-layers__panel {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1.3125rem, 3vw, 2.625rem);
+  border: 1px solid var(--arcana-border);
+  border-radius: 0.5rem;
+  background: var(--arcana-paper), var(--arcana-canvas-raised);
+}
+.arcana-layers__panel::before {
+  content: '';
+  position: absolute;
+  inset: 0.3125rem;
+  z-index: 0;
+  border: 1px solid var(--arcana-border);
+  border-radius: 0.3125rem;
+  box-shadow: inset 0 1px 0 var(--arcana-border-strong);
+  background: var(--arcana-corners);
+  pointer-events: none;
+}
+.arcana-layers__panel > * { position: relative; z-index: 1; }
 .arcana-layers__panel:focus-visible { outline: 2px solid var(--arcana-accent); outline-offset: 6px; }
+.arcana-layers__body { position: relative; animation: arcana-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.arcana-layers__numeral {
+  position: absolute;
+  z-index: 0;
+  top: -0.5rem;
+  right: 0;
+  font-family: var(--arcana-font-arcanum);
+  font-size: clamp(4.5rem, 11vw, 8rem);
+  font-weight: 400;
+  line-height: 1;
+  color: color-mix(in srgb, var(--arcana-green) 9%, transparent);
+  pointer-events: none;
+}
 .arcana-layers__head {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: baseline;
   column-gap: 1.3125rem;
   margin-bottom: clamp(1.3125rem, 3vw, 2.125rem);
 }
-.arcana-layers__head .arcana-kicker { grid-column: 1 / -1; margin-bottom: 0.5rem; }
+.portfolio-page .arcana-layers .arcana-layers__meta {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0 0 0.8125rem;
+}
+.arcana-layers__sigil {
+  flex: none;
+  box-sizing: content-box;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.3125rem;
+  border: 1px solid var(--arcana-border-strong);
+  border-radius: 0.25rem;
+  color: var(--arcana-accent);
+  fill: currentColor;
+}
+.arcana-layers__sigil circle { opacity: 0.22; }
+.arcana-layers__sigil circle.is-lit { opacity: 0.85; }
 .portfolio-page .arcana-layers__name {
   margin: 0;
   font-family: var(--arcana-font-brand);
@@ -108,6 +155,8 @@
 .portfolio-page .arcana-layers__purpose { margin: 0; color: var(--arcana-text-muted); }
 
 .arcana-layers__groups {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
   gap: clamp(1.3125rem, 3vw, 2.125rem);
@@ -193,5 +242,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .arcana-layers__arc, .arcana-layers__edge text, .arcana-layers__node { transition: none; }
-  .arcana-layers__flow, .arcana-layers__panel { animation: none; }
+  .arcana-layers__flow, .arcana-layers__body { animation: none; }
 }

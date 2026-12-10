@@ -1,0 +1,88 @@
+/**
+ * Public, zero-internals nightly net return snapshot exported from The House of Arcana
+ * (`bun run returns:nightly`). No hypothesis names, claims, group names, tickers, or balances
+ * ever cross into this contract.
+ */
+
+export interface NightlyReturnPoint {
+  at: string;
+  realizedNetProfitMicros: number;
+  netReturnPercent: number;
+}
+
+export interface NightlyCapitalFlow {
+  at: string;
+  kind: 'deposit' | 'withdrawal';
+}
+
+export interface NightlyReturnCurve {
+  realizedNetProfitMicros: number;
+  netReturnPercent: number;
+  maxDrawdownPercent: number;
+  points: readonly NightlyReturnPoint[];
+  capitalFlows: readonly NightlyCapitalFlow[];
+}
+
+export type NightlyAccountSnapshot =
+  | ({ status: 'available' } & NightlyReturnCurve)
+  | { status: 'unavailable'; reason: 'noFunding' | 'credentialsMissing' | 'readFailed' };
+
+export interface NightlyRedactedHypothesis {
+  index: number;
+  live: boolean;
+  realizedNetProfitMicros: number;
+  netReturnPercent: number;
+  maxDrawdownPercent: number;
+  points: readonly NightlyReturnPoint[];
+}
+
+export interface NightlyRedactedGroup {
+  index: number;
+  hypotheses: readonly NightlyRedactedHypothesis[];
+}
+
+export interface NightlyReturnsSnapshot {
+  schemaVersion: 1;
+  generatedAt: string;
+  account: NightlyAccountSnapshot;
+  activeLiveHypotheses: number;
+  groups: readonly NightlyRedactedGroup[];
+}
+
+export function formatSignedPercent(value: number): string {
+  const formatted = `${Math.abs(value).toFixed(2)}%`;
+  if (!/[1-9]/.test(formatted)) return '0.00%';
+  return `${value > 0 ? '+' : '−'}${formatted}`;
+}
+
+export function formatSignedUsd(micros: number): string {
+  const abs = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Math.abs(micros) / 1_000_000);
+  if (abs === '$0.00') return '$0.00';
+  return `${micros > 0 ? '+' : '−'}${abs}`;
+}
+
+export function formatMaxDrawdown(value: number): string {
+  return value > 0 ? `−${value.toFixed(2)}%` : '0.00%';
+}
+
+export function returnTone(value: number): 'positive' | 'negative' | 'neutral' {
+  return value > 0 ? 'positive' : value < 0 ? 'negative' : 'neutral';
+}
+
+export function formatResumeMetricsLine(snapshot: NightlyReturnsSnapshot): string {
+  const date = snapshot.generatedAt.slice(0, 10);
+  const liveLabel =
+    snapshot.activeLiveHypotheses === 1
+      ? '1 live hypothesis'
+      : `${snapshot.activeLiveHypotheses} live hypotheses`;
+  if (snapshot.account.status === 'available') {
+    const a = snapshot.account;
+    return `- **Live account (nightly):** Net return **${formatSignedPercent(a.netReturnPercent)}** (TWR) · Realized PnL **${formatSignedUsd(a.realizedNetProfitMicros)}** · Max drawdown **${formatMaxDrawdown(a.maxDrawdownPercent)}** · **${liveLabel}** (${date}).`;
+  }
+  return `- **Live account (nightly):** Automated nightly net return, realized PnL, and max drawdown tracking ready (${liveLabel}); hot forecast **5.24 s**, hot backtest **107.4 s** over 5.4M order-book updates.`;
+}

@@ -22,12 +22,22 @@ const _card = (id: ArcanaQuantStageId) => stageIndex(id) + 1;
 type Via = { index: number; arrived: boolean };
 
 function LoopMedia({ media, resting }: { media: ArcanaQuantMedia; resting: boolean }) {
-  return media.kind === 'video' ? (
-    <ArcanaDemoVideo className="arcana-loop__media" src={media.src} poster={media.poster} label={media.label}
-      playLabel={`Play: ${media.label}`} resting={resting} />
-  ) : (
-    <img className="arcana-loop__media" src={media.src} alt={media.alt} width={1280} height={720} loading="lazy"
-      decoding="async" />
+  if (media.kind === 'video') {
+    return (
+      <ArcanaDemoVideo className="arcana-loop__media" src={media.src} poster={media.poster} label={media.label}
+        playLabel={`Play: ${media.label}`} resting={resting} />
+    );
+  }
+  const img = (
+    <img className="arcana-loop__media" src={media.src} alt={media.alt} width={media.width ?? 1280}
+      height={media.height ?? 720} loading="lazy" decoding="async" />
+  );
+  if (!media.label) return img;
+  return (
+    <div className="arcana-loop__media-item">
+      <span className="arcana-kicker arcana-loop__media-label">{media.label}</span>
+      {img}
+    </div>
   );
 }
 
@@ -92,8 +102,8 @@ function StageCard({ stage, index, via, resting, onReturn }: {
           <StageSigil id={stage.id} />
           <span className="arcana-kicker">{arcanaNumeral(index)} / {arcanaNumeral(arcanaQuantStages.length - 1)}</span>
         </p>
+        <p className="arcana-loop__why">{stage.why}</p>
         <p>{stage.text}</p>
-        {stage.command && <code className="arcana-loop__command">{stage.command}</code>}
         <ReturnChips stage={stage} via={via} onReturn={onReturn} />
       </div>
       <LoopFigure media={stage.media} caption={stage.caption} resting={resting} />

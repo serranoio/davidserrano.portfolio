@@ -25,11 +25,9 @@ Software Engineer · San Francisco Bay Area · [hello@example.com](mailto:hello@
 
 *March 2026 – Present*
 
-- Performance speed: 
+- **Live account (nightly):** Automated nightly net return, realized PnL, and max drawdown tracking ready (0 live hypotheses); hot forecast **5.24 s**, hot backtest **107.4 s** over 5.4M order-book updates.
 - The product is 100% ran by agents using the `agent-ingest-operator` skill to monitor ingestion and the `agent-live-operator` skill to monitor strategies that are deployed live. `hypothesis-research` skill is invoked so that agents can formulate hypothesis and backtest them. I don't do anything!
 - A research platform where every trading idea enters as a falsifiable claim and leaves as evidence: a scored forecast and a backtested trade with real fees and fills, tuned on a training period and judged on a validation period it never saw.
-- I have a hypothesis deployed and tuned against 8 different markets. PnL= 
-
 - [davidserrano.dev/house-of-arcana](https://davidserrano.dev/house-of-arcana)
 - Bun Turbo monorepo, Lit Element frontend, knip, oxlint linting rules, agent guardrails, Clickhouse, Postgres, SQLite
 

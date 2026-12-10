@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import {
   arcanaHumanEdges,
   arcanaLayerEdges,
@@ -8,7 +8,8 @@ import {
   type ArcanaRingLayerId,
 } from '../arcana-engineering';
 import { arcanaNumeral } from './arcana-ordinal';
-import { ArcanaSpeed } from './arcana-speed';
+import { arcanaPaper } from './arcana-paper';
+import { arcanaSigil } from './arcana-sigil';
 import { useTabList } from './use-tab-list';
 import './arcana-layers.css';
 
@@ -91,10 +92,6 @@ function _edgeGeometry(from: ArcanaRingLayerId, to: ArcanaRingLayerId) {
   };
 }
 
-const text = `The "Software Factory" is defined by 3 parts. This is ran completely locally! I doubt I will ever get freedom due to the scale that I can achieve just by running this locally.
- I dont have this in remote source control like github or gitlab. Shit all runs locally. I have a test harness 'bun run verify' that is my CI gate.
-`;
-
 const EDGES = arcanaLayerEdges.map((edge) => ({ ...edge, ..._edgeGeometry(edge.from, edge.to) }));
 const SPOKES = arcanaHumanEdges.map((edge) => ({ ...edge, ..._spokeGeometry(edge.from, edge.to) }));
 /** On narrow screens each layer reads its outgoing edge beneath its name. */
@@ -109,7 +106,19 @@ const _labelLines = (label: string) => {
 const IDS = arcanaLayers.map((layer) => layer.id);
 const HASH_PREFIX = 'engineering-';
 
-export function ArcanaLayers() {
+/** The layer's still rose mark, the same one Arcana draws for an identity. */
+function LayerSigil({ id }: { id: ArcanaLayerId }) {
+  const sigil = arcanaSigil(id);
+  return (
+    <svg className="arcana-layers__sigil" viewBox={sigil.viewBox} aria-hidden="true" focusable="false">
+      {sigil.seeds.map((seed, n) => (
+        <circle key={n} className={seed.lit ? 'is-lit' : undefined} cx={seed.x} cy={seed.y} r={seed.r} />
+      ))}
+    </svg>
+  );
+}
+
+export function ArcanaLayers({ lead }: { lead: ReactNode }) {
   const { selected, onKeyDown, tabProps } = useTabList<ArcanaLayerId>({
     ids: IDS,
     initial: DEFAULT_ARCANA_LAYER,
@@ -122,7 +131,7 @@ export function ArcanaLayers() {
   return (
     <div className="arcana-layers">
       <div className="arcana-layers__intro">
-        <p className="arcana-layers__lead">{text}</p>
+        <div className="arcana-layers__lead arcana-prose">{lead}</div>
         <figure className="arcana-layers__figure">
         <figcaption className="arcana-kicker arcana-layers__caption">Software Factory</figcaption>
         <div className="arcana-layers__diagram">
@@ -180,26 +189,31 @@ export function ArcanaLayers() {
         </figure>
       </div>
 
-      <section id="arcana-layer-panel" className="arcana-layers__panel" role="tabpanel"
-        aria-labelledby={`arcana-layer-${layer.id}`} tabIndex={0} key={layer.id}>
-        <header className="arcana-layers__head">
-          <span className="arcana-kicker">{arcanaNumeral(index)} / {arcanaNumeral(arcanaLayers.length - 1)}</span>
-          <h3 className="arcana-layers__name">{layer.name}</h3>
-          {layer.purpose && <p className="arcana-layers__purpose">{layer.purpose}</p>}
-        </header>
-        <dl className="arcana-layers__groups">
-          {layer.groups.map((group) => (
-            <div key={group.label} className="arcana-layers__group">
-              <dt className="arcana-kicker">
-                {group.label}<span className="arcana-layers__count" aria-hidden="true">{group.items.length}</span>
-              </dt>
-              <dd>
-                <ul>{group.items.map((item) => <li key={item}>{item}</li>)}</ul>
-              </dd>
-            </div>
-          ))}
-        </dl>
-        {layer.id === 'proof' && <ArcanaSpeed />}
+      <section id="arcana-layer-panel" className="arcana-layers__panel arcana-paper" role="tabpanel"
+        aria-labelledby={`arcana-layer-${layer.id}`} tabIndex={0} {...arcanaPaper}>
+        <div className="arcana-layers__body" key={layer.id}>
+          <span className="arcana-layers__numeral" aria-hidden="true">{arcanaNumeral(index)}</span>
+          <header className="arcana-layers__head">
+            <p className="arcana-layers__meta">
+              <LayerSigil id={layer.id} />
+              <span className="arcana-kicker">{arcanaNumeral(index)} / {arcanaNumeral(arcanaLayers.length - 1)}</span>
+            </p>
+            <h3 className="arcana-layers__name">{layer.name}</h3>
+            {layer.purpose && <p className="arcana-layers__purpose">{layer.purpose}</p>}
+          </header>
+          <dl className="arcana-layers__groups">
+            {layer.groups.map((group) => (
+              <div key={group.label} className="arcana-layers__group">
+                <dt className="arcana-kicker">
+                  {group.label}<span className="arcana-layers__count" aria-hidden="true">{group.items.length}</span>
+                </dt>
+                <dd>
+                  <ul>{group.items.map((item) => <li key={item}>{item}</li>)}</ul>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
     </div>
   );

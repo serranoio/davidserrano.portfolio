@@ -13,7 +13,7 @@
 }
 .arcana-loop__probe { position: absolute; width: 0; height: var(--arcana-stack-top); visibility: hidden; pointer-events: none; }
 
-/* Shared: a stage's words, command, return chips and screens. */
+/* Shared: a stage's words, return chips and screens. */
 /* The title plate: a stage's name, ruled off at the foot of its card in the deck's engraved face. */
 .portfolio-page .arcana-loop__name {
   grid-column: 1 / -1;
@@ -30,22 +30,13 @@
   color: var(--arcana-text);
 }
 .portfolio-page .arcana-loop__text p { font-size: 0.9375rem; line-height: 1.65; }
-.arcana-loop__command {
-  display: block;
-  width: fit-content;
-  max-width: 100%;
-  margin-top: 0.8125rem;
-  padding: 0.3125rem 0.625rem;
-  border: 1px solid var(--arcana-border);
-  border-radius: 0.25rem;
-  background: var(--arcana-canvas-raised);
-  font-family: var(--arcana-font-mono);
-  font-size: 0.8125rem;
-  line-height: 1.5;
+/* Why the stage exists: the card's lead sentence, above what the stage does. */
+.portfolio-page .arcana-loop__text .arcana-loop__why {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+  line-height: 1.4;
   color: var(--arcana-text);
-  overflow-wrap: anywhere;
 }
-.arcana-loop__command::before { content: '$ '; color: var(--arcana-green); }
 
 .arcana-loop__chips { display: grid; gap: 0.5rem; margin: 1.0625rem 0 0; padding: 0; list-style: none; }
 .arcana-loop__chip {
@@ -72,15 +63,17 @@
 }
 
 .arcana-loop__figure { display: grid; gap: 0.8125rem; min-width: 0; margin: 0; }
+.arcana-loop__media-item { display: grid; gap: 0.3125rem; min-width: 0; }
+.arcana-loop__media-label { margin: 0; }
 .arcana-loop__media {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 9;
   border: 1px solid var(--arcana-border);
   border-radius: 0.25rem;
   background: var(--arcana-canvas-raised);
 }
+.arcana-loop__media:not(img) { aspect-ratio: 16 / 9; }
 .portfolio-page .arcana-loop__caption {
   font-family: var(--arcana-font-mono);
   font-size: 0.8125rem;
