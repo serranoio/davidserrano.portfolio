@@ -142,6 +142,8 @@ case-studies-section {
   --arcana-border-strong: rgba(17, 21, 23, 0.26);
   --arcana-accent: #2c5a43;
   --arcana-green: #12823a;
+  --arcana-blue: #1d63b8;
+  --arcana-amber: #a86b14;
   /* The title's passing light. */
   --arcana-shine: rgba(255, 255, 255, 0.75);
 
@@ -192,6 +194,8 @@ html.dark {
   --arcana-border-strong: rgba(221, 231, 226, 0.24);
   --arcana-accent: #c1d7c8;
   --arcana-green: #30d158;
+  --arcana-blue: #5ea4ff;
+  --arcana-amber: #e7b14f;
   --arcana-shine: rgba(255, 255, 255, 0.9);
   --arcana-card-light: rgba(238, 239, 235, 0.05);
   --arcana-card-shade: rgba(5, 6, 7, 0.45);

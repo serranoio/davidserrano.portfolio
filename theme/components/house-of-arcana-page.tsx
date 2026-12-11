@@ -115,7 +115,7 @@ export function HouseOfArcanaPage() {
             <span className="arcana-page__title-mark">Arcana</span>
           </h1>
           <p className="arcana-page__tagline">
-            Automated trading platform on <span className="arcana-page__venue">Kalshi</span>
+            Quant research station on <span className="arcana-page__venue">Kalshi</span>
           </p>
           <p className="arcana-page__introduction">{arcanaDemo.introduction}</p>
         </header>
@@ -124,7 +124,7 @@ export function HouseOfArcanaPage() {
 
 <div>
   <p>
-This is NOT a product I am selling. I don't have to! I can scale this to millions of revenue without any funding as I can run this allllll locally on my hardare. If VC acquires me, then we will turn this into a real product.
+    I believe I can scale this to financial freedom while running it all on my local hardware. Not deploying it.
   </p>
 
 </div>

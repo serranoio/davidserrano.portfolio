@@ -1,11 +1,13 @@
 import { useId, useMemo, useState, type PointerEvent } from 'react';
 import rawSnapshot from '../data/arcana-returns.json';
 import {
+  formatDeploymentLabel,
   formatMaxDrawdown,
   formatSignedPercent,
   formatSignedUsd,
   returnTone,
   type NightlyCapitalFlow,
+  type NightlyDeploymentSpan,
   type NightlyReturnPoint,
   type NightlyReturnsSnapshot,
 } from '../data/arcana-returns';
@@ -45,6 +47,7 @@ function formatHoverTime(iso: string): string {
 interface SteppedNetReturnGraphProps {
   points: readonly NightlyReturnPoint[];
   capitalFlows?: readonly NightlyCapitalFlow[];
+  deployments?: readonly NightlyDeploymentSpan[];
   netReturnPercent: number;
   realizedNetProfitMicros: number;
   maxDrawdownPercent: number;
@@ -55,6 +58,7 @@ interface SteppedNetReturnGraphProps {
 function SteppedNetReturnGraph({
   points,
   capitalFlows = [],
+  deployments = [],
   netReturnPercent,
   realizedNetProfitMicros,
   maxDrawdownPercent,
@@ -107,6 +111,51 @@ function SteppedNetReturnGraph({
       x: xOf(Math.min(maxT, Math.max(minT, Date.parse(flow.at)))),
     }));
 
+    const laneEnds: number[] = [];
+    const deploymentBands = deployments
+      .map((span) => {
+        const startMs = Date.parse(span.startedAt);
+        const stopMs = span.stoppedAt === null ? null : Date.parse(span.stoppedAt);
+        return { span, startMs, stopMs };
+      })
+      .filter(
+        ({ startMs, stopMs }) =>
+          Number.isFinite(startMs) &&
+          startMs <= maxT &&
+          (stopMs === null || (Number.isFinite(stopMs) && stopMs >= minT)),
+      )
+      .sort(
+        (a, b) =>
+          a.startMs - b.startMs ||
+          (a.stopMs ?? Number.POSITIVE_INFINITY) - (b.stopMs ?? Number.POSITIVE_INFINITY),
+      )
+      .map(({ span, startMs, stopMs }) => {
+        const clippedStart = Math.max(minT, startMs);
+        const clippedEnd = Math.min(maxT, Math.max(clippedStart, stopMs ?? maxT));
+        let lane = laneEnds.findIndex((end) => end <= clippedStart);
+        if (lane < 0) {
+          lane = laneEnds.length;
+          laneEnds.push(clippedEnd);
+        } else {
+          laneEnds[lane] = clippedEnd;
+        }
+        const x0 = xOf(clippedStart);
+        const x1 = xOf(clippedEnd);
+        return {
+          span,
+          label: formatDeploymentLabel(span),
+          lane,
+          tone: (span.index - 1) % 4,
+          x0,
+          x1,
+          width: Math.max(3, x1 - x0),
+          startMs,
+          stopMs,
+          startsInside: startMs >= minT && startMs <= maxT,
+          stopsInside: stopMs !== null && stopMs >= minT && stopMs <= maxT,
+        };
+      });
+
     const yTicks =
       maxAbs === 0
         ? [0]
@@ -125,11 +174,12 @@ function SteppedNetReturnGraph({
       innerW,
       innerH,
       flowMarkers,
+      deploymentBands,
       yTicks,
       yOf,
       isFlat: maxAbs === 0,
     };
-  }, [points, capitalFlows, height]);
+  }, [points, capitalFlows, deployments, height]);
 
   const onPointerMove = (event: PointerEvent<SVGSVGElement>) => {
     if (!geometry) return;
@@ -154,6 +204,14 @@ function SteppedNetReturnGraph({
     hoveredIdx !== null && geometry ? geometry.coords[hoveredIdx]! : null;
   const displayReturn = activePoint ? activePoint.netReturnPercent : netReturnPercent;
   const displayPnl = activePoint ? activePoint.realizedNetProfitMicros : realizedNetProfitMicros;
+  const activeDeployments =
+    activeCoord && geometry
+      ? geometry.deploymentBands.filter(
+          (band) =>
+            band.startMs <= activeCoord.t &&
+            (band.stopMs === null || activeCoord.t <= band.stopMs),
+        )
+      : [];
   const hasDeposits = capitalFlows.some((f) => f.kind === 'deposit');
   const hasWithdrawals = capitalFlows.some((f) => f.kind === 'withdrawal');
 
@@ -177,7 +235,15 @@ function SteppedNetReturnGraph({
         {activePoint && (
           <div className="arcana-returns-stat arcana-returns-stat--time">
             <dt>At</dt>
-            <dd>{formatHoverTime(activePoint.at)}</dd>
+            <dd>
+              {formatHoverTime(activePoint.at)}
+              {activeDeployments.length > 0 && (
+                <span className="arcana-returns-stat__deployed">
+                  {' · '}
+                  {activeDeployments.map((d) => d.label).join(', ')}
+                </span>
+              )}
+            </dd>
           </div>
         )}
       </dl>
@@ -295,6 +361,73 @@ function SteppedNetReturnGraph({
             />
           )}
 
+          {/* Deployment time ranges (redacted start/stop spans aligned to the curve) */}
+          {geometry.deploymentBands.map((band, idx) => {
+            const laneH = 12;
+            const laneGap = 3;
+            const y = PAD.top + 2 + band.lane * (laneH + laneGap);
+            const midY = y + laneH / 2;
+            return (
+              <g
+                key={`${band.span.index}-${band.span.startedAt}-${idx}`}
+                className={`arcana-returns-svg__deployment arcana-returns-svg__deployment--${band.tone}`}
+              >
+                <rect x={band.x0} y={y} width={band.width} height={laneH} rx={2} />
+                <line
+                  className="arcana-returns-svg__deployment-top"
+                  x1={band.x0}
+                  x2={band.x0 + band.width}
+                  y1={y}
+                  y2={y}
+                />
+                {band.startsInside && (
+                  <>
+                    <line
+                      className="arcana-returns-svg__deployment-start"
+                      x1={band.x0}
+                      x2={band.x0}
+                      y1={y}
+                      y2={height - PAD.bottom}
+                    />
+                    <circle
+                      className="arcana-returns-svg__deployment-cap"
+                      cx={band.x0}
+                      cy={midY}
+                      r={2.75}
+                    />
+                  </>
+                )}
+                {band.stopsInside && (
+                  <>
+                    <line
+                      className="arcana-returns-svg__deployment-stop"
+                      x1={band.x1}
+                      x2={band.x1}
+                      y1={y}
+                      y2={height - PAD.bottom}
+                    />
+                    <rect
+                      className="arcana-returns-svg__deployment-cap"
+                      x={band.x1 - 2.75}
+                      y={midY - 2.75}
+                      width={5.5}
+                      height={5.5}
+                    />
+                  </>
+                )}
+                {band.width >= 56 && (
+                  <text
+                    className="arcana-returns-svg__deployment-label"
+                    x={band.x0 + 5}
+                    y={midY + 3}
+                  >
+                    {band.label}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+
           {/* Capital-flow markers (deposit / withdrawal timestamps; no dollar amounts) */}
           {geometry.flowMarkers.map((flow, idx) => (
             <line
@@ -340,6 +473,34 @@ function SteppedNetReturnGraph({
           )}
         </p>
       )}
+
+      {geometry && geometry.deploymentBands.length > 0 && (
+        <ul className="arcana-returns-deployments" aria-label="Deployed hypotheses in period">
+          {geometry.deploymentBands.map((band, idx) => (
+            <li
+              key={`${band.span.index}-${band.span.startedAt}-${idx}`}
+              className="arcana-returns-deployments__item"
+            >
+              <i
+                className={`arcana-returns-deployment-swatch arcana-returns-deployment-swatch--${band.tone}`}
+                aria-hidden="true"
+              />
+              <strong>{band.label}</strong>
+              {' · Deployed '}
+              <time dateTime={band.span.startedAt}>{formatHoverTime(band.span.startedAt)}</time>
+              {' · '}
+              {band.span.stoppedAt ? (
+                <>
+                  {'Stopped '}
+                  <time dateTime={band.span.stoppedAt}>{formatHoverTime(band.span.stoppedAt)}</time>
+                </>
+              ) : (
+                <span className="arcana-returns-deployments__active">Active</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -375,6 +536,7 @@ export function ArcanaReturnsCard({ snapshot = SNAPSHOT }: { snapshot?: NightlyR
           <SteppedNetReturnGraph
             points={snapshot.account.points}
             capitalFlows={snapshot.account.capitalFlows}
+            deployments={snapshot.account.deployments}
             netReturnPercent={snapshot.account.netReturnPercent}
             realizedNetProfitMicros={snapshot.account.realizedNetProfitMicros}
             maxDrawdownPercent={snapshot.account.maxDrawdownPercent}

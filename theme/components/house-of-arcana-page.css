@@ -207,6 +207,31 @@
 }
 @keyframes arcana-caret { 50% { opacity: 0; } }
 
+/* The shared nav bar and floating music button, in Arcana's green. */
+body:has(.arcana-page) .rp-nav,
+body:has(.arcana-page) .rp-nav-screen {
+  --rp-c-bg: color-mix(in srgb, var(--arcana-green) 8%, var(--arcana-canvas));
+  --rp-c-bg-soft: var(--arcana-canvas-raised);
+  --rp-c-bg-muted: var(--arcana-surface);
+  --rp-c-brand: var(--arcana-green);
+  --rp-c-brand-dark: var(--arcana-green);
+  --rp-c-brand-light: var(--arcana-accent);
+  --rp-c-brand-tint: color-mix(in srgb, var(--arcana-green) 14%, transparent);
+  --rp-c-text-1: var(--arcana-accent);
+  --rp-c-text-2: color-mix(in srgb, var(--arcana-accent) 75%, transparent);
+  --rp-c-divider: color-mix(in srgb, var(--arcana-green) 30%, transparent);
+  --rp-c-divider-light: color-mix(in srgb, var(--arcana-green) 35%, transparent);
+}
+body:has(.arcana-page) music-player {
+  --color-primary: var(--arcana-green);
+  --color-primary-light: var(--arcana-accent);
+  --color-primary-dark: var(--arcana-green);
+  --color-primary-muted: color-mix(in srgb, var(--arcana-green) 60%, transparent);
+  --color-primary-tint: color-mix(in srgb, var(--arcana-green) 14%, transparent);
+  --color-bg: var(--arcana-canvas);
+  --color-text: var(--arcana-text);
+}
+
 /* The shared footer, in this page's voice. */
 .portfolio-page:has(.arcana-page) .portfolio-page__footer {
   border-top-color: var(--arcana-border);

@@ -35,6 +35,13 @@ const ALLOWED_HYPOTHESIS_KEYS = new Set([
 ]);
 const ALLOWED_POINT_KEYS = new Set(['at', 'realizedNetProfitMicros', 'netReturnPercent']);
 const ALLOWED_FLOW_KEYS = new Set(['at', 'kind']);
+const ALLOWED_DEPLOYMENT_KEYS = new Set([
+  'index',
+  'groupIndex',
+  'hypothesisIndex',
+  'startedAt',
+  'stoppedAt',
+]);
 
 function assertKeys(obj: Record<string, unknown>, allowed: Set<string>, label: string) {
   for (const key of Object.keys(obj)) {
@@ -67,15 +74,33 @@ export function validateSnapshot(value: unknown): NightlyReturnsSnapshot {
         'maxDrawdownPercent',
         'points',
         'capitalFlows',
+        'deployments',
       ]),
       'account',
     );
-    if (!Array.isArray(account.points) || !Array.isArray(account.capitalFlows)) {
-      throw new Error('Available account must include points and capitalFlows arrays.');
+    if (
+      !Array.isArray(account.points) ||
+      !Array.isArray(account.capitalFlows) ||
+      !Array.isArray(account.deployments)
+    ) {
+      throw new Error('Available account must include points, capitalFlows, and deployments arrays.');
     }
     for (const p of account.points) assertKeys(p as Record<string, unknown>, ALLOWED_POINT_KEYS, 'account.points[]');
     for (const f of account.capitalFlows) {
       assertKeys(f as Record<string, unknown>, ALLOWED_FLOW_KEYS, 'account.capitalFlows[]');
+    }
+    for (const d of account.deployments) {
+      const dep = d as Record<string, unknown>;
+      assertKeys(dep, ALLOWED_DEPLOYMENT_KEYS, 'account.deployments[]');
+      if (
+        typeof dep.index !== 'number' ||
+        (dep.groupIndex !== null && typeof dep.groupIndex !== 'number') ||
+        (dep.hypothesisIndex !== null && typeof dep.hypothesisIndex !== 'number') ||
+        typeof dep.startedAt !== 'string' ||
+        (dep.stoppedAt !== null && typeof dep.stoppedAt !== 'string')
+      ) {
+        throw new Error('Invalid deployment span in account.deployments[].');
+      }
     }
   } else if (account.status === 'unavailable') {
     assertKeys(account, new Set(['status', 'reason']), 'account');
