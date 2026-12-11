@@ -15,12 +15,21 @@ export interface NightlyCapitalFlow {
   kind: 'deposit' | 'withdrawal';
 }
 
+export interface NightlyDeploymentSpan {
+  index: number;
+  groupIndex: number | null;
+  hypothesisIndex: number | null;
+  startedAt: string;
+  stoppedAt: string | null;
+}
+
 export interface NightlyReturnCurve {
   realizedNetProfitMicros: number;
   netReturnPercent: number;
   maxDrawdownPercent: number;
   points: readonly NightlyReturnPoint[];
   capitalFlows: readonly NightlyCapitalFlow[];
+  deployments: readonly NightlyDeploymentSpan[];
 }
 
 export type NightlyAccountSnapshot =
@@ -74,6 +83,13 @@ export function returnTone(value: number): 'positive' | 'negative' | 'neutral' {
   return value > 0 ? 'positive' : value < 0 ? 'negative' : 'neutral';
 }
 
+export function formatDeploymentLabel(span: NightlyDeploymentSpan): string {
+  if (span.groupIndex !== null && span.hypothesisIndex !== null) {
+    return `Group ${String(span.groupIndex).padStart(2, '0')} · ${String(span.hypothesisIndex).padStart(2, '0')}`;
+  }
+  return `Hypothesis ${String(span.index).padStart(2, '0')}`;
+}
+
 export function formatResumeMetricsLine(snapshot: NightlyReturnsSnapshot): string {
   const date = snapshot.generatedAt.slice(0, 10);
   const liveLabel =
@@ -82,7 +98,15 @@ export function formatResumeMetricsLine(snapshot: NightlyReturnsSnapshot): strin
       : `${snapshot.activeLiveHypotheses} live hypotheses`;
   if (snapshot.account.status === 'available') {
     const a = snapshot.account;
-    return `- **Live account (nightly):** Net return **${formatSignedPercent(a.netReturnPercent)}** (TWR) · Realized PnL **${formatSignedUsd(a.realizedNetProfitMicros)}** · Max drawdown **${formatMaxDrawdown(a.maxDrawdownPercent)}** · **${liveLabel}** (${date}).`;
+    const distinctDeployed = new Set(a.deployments.map((d) => d.index)).size;
+    const activeDeployed = new Set(
+      a.deployments.filter((d) => d.stoppedAt === null).map((d) => d.index),
+    ).size;
+    const deployedSummary =
+      distinctDeployed > 0
+        ? `${distinctDeployed} ${distinctDeployed === 1 ? 'hypothesis' : 'hypotheses'} deployed in period (${activeDeployed} active)`
+        : liveLabel;
+    return `- **Live account (nightly):** Net return **${formatSignedPercent(a.netReturnPercent)}** (TWR) · Realized PnL **${formatSignedUsd(a.realizedNetProfitMicros)}** · Max drawdown **${formatMaxDrawdown(a.maxDrawdownPercent)}** · **${deployedSummary}** (${date}).`;
   }
   return `- **Live account (nightly):** Automated nightly net return, realized PnL, and max drawdown tracking ready (${liveLabel}); hot forecast **5.24 s**, hot backtest **107.4 s** over 5.4M order-book updates.`;
 }
