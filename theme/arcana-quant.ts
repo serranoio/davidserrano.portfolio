@@ -66,24 +66,24 @@ export const arcanaQuantStages: readonly ArcanaQuantStage[] = [
     media: [
       image(
         'observe-market.jpg',
-        "Arcana's market-analysis chart of lastTradedYes on KXNBAFINAL-26-TRAIN, showing the YES contract price rising from $0.40 to $0.46 and $0.52 with no forecast drawn.",
+        "Arcana's market-analysis chart of lastTradedYes on DEMO-MARKET-TRAIN, showing the YES contract price rising from $0.08 to $0.09 and $0.15 with no forecast drawn.",
         {
           width: 1280,
-          height: 352,
+          height: 720,
           label: 'lastTradedYes = price in dollars of the last executed YES trade in the window',
         },
       ),
       image(
         'observe.jpg',
-        "Arcana's market-analysis chart of orderFlowValue derived from KXNBAFINAL-26-TRAIN, rising from 0 to 0.6 alongside the market's moves.",
+        "Arcana's market-analysis chart of orderFlowValue derived from DEMO-MARKET-TRAIN, rising from 0 to 1 alongside the market's moves.",
         {
           width: 1280,
-          height: 352,
+          height: 720,
           label: 'orderFlowValue = (YES taker contracts − NO taker contracts) / (YES taker contracts + NO taker contracts)',
         },
       ),
     ],
-    caption: 'Top: lastTradedYes on KXNBAFINAL-26-TRAIN ($0.40 to $0.52), with no forecast drawn. Bottom: orderFlowValue derived from the same market’s trades, ranging from −1 (all NO takers) to +1 (all YES takers); here it rises from 0 to 0.6.',
+    caption: 'Top: lastTradedYes on DEMO-MARKET-TRAIN ($0.08 to $0.15), with no forecast drawn. Bottom: orderFlowValue derived from the same market’s trades, ranging from −1 (all NO takers) to +1 (all YES takers); here it rises from 0 to +1.',
   },
   {
     id: 'claim',
@@ -139,15 +139,15 @@ export const arcanaQuantStages: readonly ArcanaQuantStage[] = [
     id: 'paper',
     name: 'Paper',
     text: 'Trade the live market forward with simulated fills.',
-    media: [video('paper', "Arcana's deployment page for the validated Order-flow persistence candidate's paper session on KXNBAFINAL-26-PAPER: its result, its session evidence and its trades")],
-    caption: 'Paper session on KXNBAFINAL-26-PAPER: −$1.50 (−0.15%) after fees across 29 decisions — 5 entry orders, 1 filled and lost, 4 never filled. With zero admission lag, the same 29 decisions would have made +$1.74.',
+    media: [video('paper', "Arcana's deployment page for the validated Order-flow persistence candidate's paper session on DEMO-MARKET-PAPER: its result, its session evidence and its trades")],
+    caption: 'Paper session on DEMO-MARKET-PAPER (same candidate, responseDollars 0.05): −$2.74 (−0.27%) after fees across 25 decisions — 6 entry orders, all 6 filled (2 won, 4 lost), 0 missed origins.',
   },
   {
     id: 'live',
     name: 'Live',
     text: "Send real orders to Kalshi's demo exchange for testing, and Kalshi's real exchange for the real deal.",
-    media: [video('live', "Arcana's deployment page for the same candidate's live session on KXNBAFINAL-26-LIVE: its result, its session evidence and its trades")],
-    caption: 'Live session on KXNBAFINAL-26-LIVE: −$2.32 (−0.23%) after fees across 11 decisions — 3 entry orders, 1 filled and lost, 2 never filled.',
+    media: [video('live', "Arcana's deployment page for the same candidate's live session on DEMO-MARKET-LIVE: its result, its session evidence and its trades")],
+    caption: 'Live session on DEMO-MARKET-LIVE (same candidate, responseDollars 0.05): −$0.07 (−0.01%) after fees across 25 decisions — 6 entry orders, 4 filled (2 won, 2 lost), 2 unfilled; replay verified and reconciled with the exchange Account.',
   },
 ];
 
