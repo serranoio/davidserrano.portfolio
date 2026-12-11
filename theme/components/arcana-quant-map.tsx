@@ -15,7 +15,7 @@ import { arcanaNumeral } from './arcana-ordinal';
  */
 const VIEW = { width: 1000, height: 620 };
 const CENTRE = { x: 500, y: 300 };
-const RING = { x: 340, y: 250 };
+const RING = { x: 360, y: 250 };
 const SLOT_DEGREES = 360 / 8;
 /**
  * A node's estimated half-size in view units, for where edges leave it: its name, wrapped at about ten characters,
@@ -23,8 +23,8 @@ const SLOT_DEGREES = 360 / 8;
  */
 const NODE = { charWidth: 13, wrapAt: 10, chrome: 68, halfHeight: 30, margin: 10 };
 /** A return's curve: how far toward the centre it bends, and where its label sits (scale from the centre). */
-const RETURN_BEND = 0.6;
-const RETURN_LABEL = 0.5;
+const RETURN_BEND = 0.62;
+const RETURN_LABEL = 0.58;
 /** The self-loop: how far out it starts, how far it reaches, how wide it is, and where its label sits. */
 const SELF_LOOP = { start: 34, reach: 60, spread: 22, label: 96 };
 

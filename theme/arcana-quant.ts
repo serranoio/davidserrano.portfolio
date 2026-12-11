@@ -30,8 +30,6 @@ export type ArcanaQuantStageId =
 export interface ArcanaQuantStage {
   id: ArcanaQuantStageId;
   name: string;
-  /** Why the stage exists: what the stage before it left unproven. Leads the card. */
-  why: string;
   text: string;
   /** One to three screens, in reading order. */
   media: readonly ArcanaQuantMedia[];
@@ -64,53 +62,53 @@ export const arcanaQuantStages: readonly ArcanaQuantStage[] = [
   {
     id: 'observe',
     name: 'Observe',
-    why: 'A pattern has to be found before it can be claimed.',
     text: 'An agent measures market behavior on Training markets only, before any claim is made.',
     media: [
       image(
         'observe-market.jpg',
         "Arcana's market-analysis chart of lastTradedYes on KXNBAFINAL-26-TRAIN, showing the YES contract price rising from $0.40 to $0.46 and $0.52 with no forecast drawn.",
-        { width: 1280, height: 352, label: 'Market price · lastTradedYes' },
+        {
+          width: 1280,
+          height: 352,
+          label: 'lastTradedYes = price in dollars of the last executed YES trade in the window',
+        },
       ),
       image(
         'observe.jpg',
         "Arcana's market-analysis chart of orderFlowValue derived from KXNBAFINAL-26-TRAIN, rising from 0 to 0.6 alongside the market's moves.",
-        { width: 1280, height: 352, label: 'Order-flow value · orderFlowValue' },
+        {
+          width: 1280,
+          height: 352,
+          label: 'orderFlowValue = (YES taker contracts − NO taker contracts) / (YES taker contracts + NO taker contracts)',
+        },
       ),
     ],
-    caption: 'Top: the observed market, KXNBAFINAL-26-TRAIN, showing its traded YES price ($0.40 to $0.52) with no forecast. Bottom: orderFlowValue derived from that market (0 to 0.6).',
+    caption: 'Top: lastTradedYes on KXNBAFINAL-26-TRAIN ($0.40 to $0.52), with no forecast drawn. Bottom: orderFlowValue derived from the same market’s trades, ranging from −1 (all NO takers) to +1 (all YES takers); here it rises from 0 to 0.6.',
   },
   {
     id: 'claim',
     name: 'Claim',
-    why: 'A pattern can only be tested once it is written as a claim that can fail.',
     text: 'Make a hypothesis, state the falsifiable claim, and record the parameters discovered for it.',
     media: [
       image(
         'claim.jpg',
-        "Arcana's Research dashboard card for Order-flow persistence with More expanded: the claim and predicted behavior above its Forecast settings for candidate order-flow-persistence-forecast-baseline (responseDollars 0.05, liquidityWeight 0).",
+        "Arcana's Research dashboard card for Order-flow persistence showing its predicted behavior above its Forecast settings for candidate order-flow-persistence-forecast-baseline (responseDollars 0.05, liquidityWeight 0).",
       ),
     ],
-    caption: 'Order-flow persistence with More expanded: the claim, its predicted behavior, and its forecast parameters (responseDollars 0.05, liquidityWeight 0).',
+    caption: 'Order-flow persistence: its predicted behavior and forecast parameters (responseDollars 0.05, liquidityWeight 0).',
   },
   {
     id: 'forecast',
     name: 'Forecast & tune',
-    why: 'Forecasting verifies the pattern keeps happening over time.',
-    text: 'Create a forecast equation, replay historical market evidence, draw the forecast against every origin, and score it against what actually occurred on activated mean absolute error and activation rate. Then tune the equation’s parameters — the ones shown in the claim — or change the equation itself into a new lineage, as seen in the second screen.',
+    text: 'Create a forecast equation, replay historical market evidence, draw the forecast against every origin, and score it against what actually occurred on activated mean absolute error and activation rate. Then tune the equation’s parameters — the ones shown in the claim — or change the equation itself into a new lineage.',
     media: [
       video('forecast', 'Arcana stepping the Order-flow persistence forecast through its origins on DEMO-MARKET'),
-      image(
-        'tune.jpg',
-        "Arcana's research-loop graph: the Order-flow persistence forecast lineage marked \"Tuned lineage\", 3 candidates and 7 runs; the two tuned children's activated MAE of 0.03193 to 0.03789 above the winning baseline at $0.02724.",
-      ),
     ],
-    caption: 'The video steps the forecast through DEMO-MARKET one origin at a time. The graph shows its tuning lineage: 3 candidates across 7 runs. The baseline (responseDollars 0.05) scores $0.02724 activated MAE per YES contract; two tuned children (0.08 and 0.12) score worse at 0.03193–0.03789.',
+    caption: 'The video steps the forecast through DEMO-MARKET one origin at a time; the baseline (responseDollars 0.05) scores $0.02724 activated MAE per YES contract.',
   },
   {
     id: 'validate-forecast',
     name: 'Validate forecast',
-    why: 'A tuned forecast may only fit the markets it was tuned on. A held-out period shows whether it does.',
     text: 'Training is done on some markets, and out-of-sample validation is scored on held-out data it never saw, to see whether the forecast equation holds up on the validation set.',
     media: [
       image(
@@ -123,7 +121,6 @@ export const arcanaQuantStages: readonly ArcanaQuantStage[] = [
   {
     id: 'backtest',
     name: 'Backtest',
-    why: 'A correct forecast is not yet a profit. Backtesting adds simulated execution: fees, fills and capital limits.',
     text: 'Trade on the forecasts with fees, fills and capital limits simulated; rank sibling candidates, then validate the winner on the held-out period.',
     media: [
       video('trade', 'Arcana replaying the Order-flow persistence trading backtest on DEMO-MARKET, trade by trade'),
@@ -141,7 +138,6 @@ export const arcanaQuantStages: readonly ArcanaQuantStage[] = [
   {
     id: 'paper',
     name: 'Paper',
-    why: 'A backtest already knows how the market ended. Paper trading adds a live market that has not happened yet.',
     text: 'Trade the live market forward with simulated fills.',
     media: [video('paper', "Arcana's deployment page for the validated Order-flow persistence candidate's paper session on KXNBAFINAL-26-PAPER: its result, its session evidence and its trades")],
     caption: 'Paper session on KXNBAFINAL-26-PAPER: −$1.50 (−0.15%) after fees across 29 decisions — 5 entry orders, 1 filled and lost, 4 never filled. With zero admission lag, the same 29 decisions would have made +$1.74.',
@@ -149,7 +145,6 @@ export const arcanaQuantStages: readonly ArcanaQuantStage[] = [
   {
     id: 'live',
     name: 'Live',
-    why: 'Simulated fills are an estimate. Live trading adds real orders on the exchange.',
     text: "Send real orders to Kalshi's demo exchange for testing, and Kalshi's real exchange for the real deal.",
     media: [video('live', "Arcana's deployment page for the same candidate's live session on KXNBAFINAL-26-LIVE: its result, its session evidence and its trades")],
     caption: 'Live session on KXNBAFINAL-26-LIVE: −$2.32 (−0.23%) after fees across 11 decisions — 3 entry orders, 1 filled and lost, 2 never filled.',

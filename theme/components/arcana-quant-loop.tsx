@@ -102,7 +102,6 @@ function StageCard({ stage, index, via, resting, onReturn }: {
           <StageSigil id={stage.id} />
           <span className="arcana-kicker">{arcanaNumeral(index)} / {arcanaNumeral(arcanaQuantStages.length - 1)}</span>
         </p>
-        <p className="arcana-loop__why">{stage.why}</p>
         <p>{stage.text}</p>
         <ReturnChips stage={stage} via={via} onReturn={onReturn} />
       </div>

@@ -14,29 +14,23 @@
 .arcana-loop__probe { position: absolute; width: 0; height: var(--arcana-stack-top); visibility: hidden; pointer-events: none; }
 
 /* Shared: a stage's words, return chips and screens. */
-/* The title plate: a stage's name, ruled off at the foot of its card in the deck's engraved face. */
+/* The title plate: a stage's name, ruled off at the foot of its card in Arcana's brand face. */
 .portfolio-page .arcana-loop__name {
   grid-column: 1 / -1;
   margin: 0;
   padding-top: 0.8125rem;
   border-top: 1px solid var(--arcana-border-strong);
-  font-family: var(--arcana-font-arcanum);
+  font-family: var(--arcana-font-brand);
   font-size: 1.125rem;
-  font-weight: 400;
+  font-style: italic;
+  font-weight: 700;
   line-height: 1.3;
-  letter-spacing: 0.21em;
+  letter-spacing: 0.14em;
   text-align: center;
   text-transform: uppercase;
   color: var(--arcana-text);
 }
 .portfolio-page .arcana-loop__text p { font-size: 0.9375rem; line-height: 1.65; }
-/* Why the stage exists: the card's lead sentence, above what the stage does. */
-.portfolio-page .arcana-loop__text .arcana-loop__why {
-  margin: 0 0 0.5rem;
-  font-size: 1.125rem;
-  line-height: 1.4;
-  color: var(--arcana-text);
-}
 
 .arcana-loop__chips { display: grid; gap: 0.5rem; margin: 1.0625rem 0 0; padding: 0; list-style: none; }
 .arcana-loop__chip {
@@ -64,7 +58,7 @@
 
 .arcana-loop__figure { display: grid; gap: 0.8125rem; min-width: 0; margin: 0; }
 .arcana-loop__media-item { display: grid; gap: 0.3125rem; min-width: 0; }
-.arcana-loop__media-label { margin: 0; }
+.arcana-loop__media-label { margin: 0; text-transform: none; letter-spacing: 0.02em; }
 .arcana-loop__media {
   display: block;
   width: 100%;
@@ -84,7 +78,7 @@
 .arcana-loop button:focus-visible { outline: 2px solid var(--arcana-accent); outline-offset: 3px; }
 
 /* The map: the SVG draws the edges; buttons for stages and returns sit on it by percentage. */
-.arcana-loop__map { position: relative; width: 100%; aspect-ratio: 1000 / 620; }
+.arcana-loop__map { position: relative; width: 100%; max-width: 68rem; margin-inline: auto; aspect-ratio: 1000 / 620; }
 .arcana-loop__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .arcana-loop__forward { fill: none; stroke: color-mix(in srgb, var(--arcana-green) 55%, transparent); stroke-width: 2; transition: stroke 0.25s ease; }
 .arcana-loop__forward[data-lit] { stroke: var(--arcana-green); }
@@ -132,7 +126,7 @@
 
 /* A return's label sits inside its curve, centred on its point; the self-loop's runs outward from its point. */
 .arcana-loop__return-label {
-  max-width: 10rem;
+  max-width: 9.25rem;
   min-height: 32px;
   padding: 0.25rem 0.5rem;
   border: 1px solid transparent;
@@ -275,7 +269,7 @@
 }
 .arcana-loop__face[data-returned] { box-shadow: inset 0 0.125rem 0 var(--arcana-red), 0 -1.3125rem 2.625rem -1.3125rem rgba(0, 0, 0, 0.55); }
 /* The stage's sigil leads its count, in the accent; its lit arms bright, the rest dim. */
-.portfolio-page .arcana-loop .arcana-loop__head { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.3125rem; }
+.portfolio-page .arcana-loop .arcana-loop__head { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.8125rem; }
 .arcana-loop__card .arcana-loop__text .arcana-loop__head .arcana-kicker { margin: 0; }
 /* The sigil sits in a ruled window, as a tarot card frames its figure. */
 .arcana-loop__sigil {
@@ -355,8 +349,9 @@
 }
 .arcana-loop__index-link:hover { color: var(--arcana-text); }
 
-/* Wide screens: the page column is wide enough to set Arcana's screen beside the map, keeping card 0 within the screen. */
-@media (min-width: 1900px) {
+/* Ultrawide screens: only set Arcana's screen beside the map once the 55vw column is wide enough (~1410px inner)
+   that the map still keeps ~900px beside the 30rem figure instead of scrunching. */
+@media (min-width: 2720px) {
   .arcana-loop__whole { grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); align-items: center; }
   .arcana-loop__whole > .arcana-loop__figure { max-width: none; }
 }
