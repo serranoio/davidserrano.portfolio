@@ -2,17 +2,9 @@
  * The Quant loop on /house-of-arcana: the research loop's stages, each shown with Arcana's own screen, and the
  * returns that send an idea back to an earlier stage. One source for the loop map and its stack of stage cards.
  * Every screen comes from Arcana's `bun run verify demo` showcase runs (`showcase`, `showcase-paper`, `showcase-live`).
- * To re-shoot, in an Arcana checkout:
- *   bun run verify demo
- *   bun run product-runs open <showcase run>
- *   bun run arcana ui video --shots showcase<|-claim|-loop|-forecast|-tune|-trade|-sim-config> --url <ui>
- *   bun run arcana ui video --shots showcase<|-forecast-validate|-validate> --id splitRunId=<splitRunId> --url <ui>
- *   bun run arcana ui video --shots showcase-observe-market --id marketReport=<marketReport> --id marketTicker=<ticker> --url <ui>
- *   bun run arcana ui video --shots showcase-observe --id observeReport=<observeReport> --id marketTicker=<ticker> --url <ui>
- *   bun run arcana ui video --shots showcase-paper --id deploymentId=<paperDeploymentId> --url <ui>
- *   bun run arcana ui video --shots showcase-live --id deploymentId=<liveDeploymentId> --url <ui>
- * Copy .arcana/ui-videos/<name>.mp4 and <name>-poster.jpg here (stills: the poster as <name>.jpg), then update the
- * captions below from the new screens.
+ * To re-shoot all videos and stills in one command, in an Arcana checkout:
+ *   bun run demo:videos [--reuse] [--videos-only] [--publish]
+ * Update the captions below from the new screens.
  */
 export type ArcanaQuantMedia =
   | { kind: 'image'; src: string; alt: string; width?: number; height?: number; label?: string }
@@ -104,7 +96,7 @@ export const arcanaQuantStages: readonly ArcanaQuantStage[] = [
     media: [
       video('forecast', 'Arcana stepping the Order-flow persistence forecast through its origins on DEMO-MARKET'),
     ],
-    caption: 'The video steps the forecast through DEMO-MARKET one origin at a time; the baseline (responseDollars 0.05) scores $0.02724 activated MAE per YES contract.',
+    caption: 'The video steps the forecast through DEMO-MARKET one origin at a time, revealing the captured market price and volume causally up to each origin; the baseline (responseDollars 0.05) scores $0.02760 activated MAE per YES contract.',
   },
   {
     id: 'validate-forecast',
