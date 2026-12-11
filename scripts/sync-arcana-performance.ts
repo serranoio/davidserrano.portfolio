@@ -1,8 +1,8 @@
 /**
  * Syncs a redacted nightly performance snapshot from The House of Arcana into this portfolio:
- *   1. Validates the zero-internals allowlist schema (schemaVersion: 1).
- *   2. Rejects any forbidden tokens (market counts, ClickHouse storage metrics, flamegraphs,
- *      .cpuprofile, local filesystem paths, or internal strategy/market identifiers).
+ *   1. Validates the zero-internals allowlist schema (schemaVersion: 2).
+ *   2. Rejects any forbidden tokens (LOC/test counts, market counts, ClickHouse storage metrics,
+ *      flamegraphs, .cpuprofile, local filesystem paths, or internal strategy/market identifiers).
  *   3. Overwrites theme/data/arcana-performance.json.
  *   4. Rebuilds the site unless `--skip-build` is passed.
  *
@@ -22,62 +22,48 @@ const ALLOWED_TOP_KEYS = new Set([
   'schemaVersion',
   'generatedAt',
   'hardware',
-  'codebase',
   'engine',
-  'ingestion',
+  'pipeline',
   'evals',
 ]);
 const ALLOWED_MACHINE_KEYS = new Set(['id', 'label', 'role', 'cpu', 'cores', 'memoryGb', 'storage']);
-const ALLOWED_CODEBASE_KEYS = new Set([
-  'recordedAt',
-  'commit',
-  'machine',
-  'productionLines',
-  'testLines',
-  'totalLines',
-]);
 const ALLOWED_ENGINE_KEYS = new Set([
   'recordedAt',
   'commit',
   'machine',
   'captureDurationHours',
-  'totalRows',
   'orderBookDeltas',
   'trades',
   'forecastPinnedMs',
-  'forecastFirstComputeMs',
-  'forecastResolveAndPinMs',
-  'backtestTotalMs',
-  'backtestReplayMs',
   'backtestPinnedMs',
-  'backtestOrderBookReadMs',
 ]);
-const ALLOWED_INGESTION_KEYS = new Set([
+const ALLOWED_PIPELINE_KEYS = new Set([
   'recordedAt',
   'commit',
   'machine',
+  'source',
+  'durationMinutes',
+  'watermarks',
+  'steadyStateDbReads',
+  'captureContext',
+  'stages',
+]);
+const ALLOWED_CAPTURE_CONTEXT_KEYS = new Set([
   'durationHours',
   'messagesCommitted',
   'rejected',
   'payloadBytes',
   'sustainedMsgsPerSec',
-  'storedWindows',
-  'windowsPerPoint',
-  'stages',
+  'durableWriteP50Ms',
+  'durableWriteP99Ms',
 ]);
-const ALLOWED_STAGE_KEYS = new Set(['key', 'label', 'unit', 'totals', 'points']);
+const ALLOWED_STAGE_KEYS = new Set(['key', 'label', 'description', 'unit', 'totals', 'orderAckMs', 'points']);
 const ALLOWED_PERCENTILE_KEYS = new Set(['p50', 'p95', 'p99', 'p999', 'max']);
 const ALLOWED_POINT_KEYS = new Set(['t', 'p50', 'p99', 'max']);
 const ALLOWED_EVALS_KEYS = new Set(['round', 'recordedAt', 'tracks']);
 const ALLOWED_TRACK_KEYS = new Set(['key', 'label', 'runs', 'avgSessionMinutes', 'phases']);
 const ALLOWED_PHASE_KEYS = new Set(['key', 'label', 'seconds']);
-const VALID_STAGE_KEYS = new Set([
-  'admission',
-  'headCommitLatency',
-  'insertLatency',
-  'delivery',
-  'exchangeAgeAtConsumer',
-]);
+const VALID_STAGE_KEYS = new Set(['ingestionToForecast', 'ingestionToExecution']);
 
 function assertObject(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -118,10 +104,17 @@ function assertProvenance(obj: Record<string, unknown>, label: string) {
   assertString(obj.machine, `${label}.machine`);
 }
 
+function assertPercentiles(value: unknown, label: string) {
+  const pct = assertObject(value, label);
+  assertKeys(pct, ALLOWED_PERCENTILE_KEYS, label);
+  for (const p of ['p50', 'p95', 'p99', 'max']) assertFinite(pct[p], `${label}.${p}`);
+  if (pct.p999 !== undefined) assertFinite(pct.p999, `${label}.p999`);
+}
+
 export function validatePerformanceSnapshot(value: unknown): NightlyPerformanceSnapshot {
   const obj = assertObject(value, 'snapshot');
   assertKeys(obj, ALLOWED_TOP_KEYS, 'snapshot');
-  if (obj.schemaVersion !== 1) throw new Error(`Unsupported schemaVersion: ${String(obj.schemaVersion)}`);
+  if (obj.schemaVersion !== 2) throw new Error(`Unsupported schemaVersion: ${String(obj.schemaVersion)}`);
   assertString(obj.generatedAt, 'snapshot.generatedAt');
 
   if (!Array.isArray(obj.hardware) || obj.hardware.length === 0) {
@@ -139,62 +132,59 @@ export function validatePerformanceSnapshot(value: unknown): NightlyPerformanceS
     if (m.storage !== undefined) assertString(m.storage, 'hardware[].storage');
   }
 
-  const codebase = assertObject(obj.codebase, 'codebase');
-  assertKeys(codebase, ALLOWED_CODEBASE_KEYS, 'codebase');
-  assertProvenance(codebase, 'codebase');
-  assertFinite(codebase.productionLines, 'codebase.productionLines');
-  assertFinite(codebase.testLines, 'codebase.testLines');
-  assertFinite(codebase.totalLines, 'codebase.totalLines');
-
   const engine = assertObject(obj.engine, 'engine');
   assertKeys(engine, ALLOWED_ENGINE_KEYS, 'engine');
   assertProvenance(engine, 'engine');
   for (const field of [
     'captureDurationHours',
-    'totalRows',
     'orderBookDeltas',
     'trades',
     'forecastPinnedMs',
-    'forecastFirstComputeMs',
-    'forecastResolveAndPinMs',
-    'backtestTotalMs',
-    'backtestReplayMs',
     'backtestPinnedMs',
-    'backtestOrderBookReadMs',
   ]) {
     assertFinite(engine[field], `engine.${field}`);
   }
 
-  const ingestion = assertObject(obj.ingestion, 'ingestion');
-  assertKeys(ingestion, ALLOWED_INGESTION_KEYS, 'ingestion');
-  assertProvenance(ingestion, 'ingestion');
-  for (const field of [
-    'durationHours',
-    'messagesCommitted',
-    'rejected',
-    'payloadBytes',
-    'sustainedMsgsPerSec',
-    'storedWindows',
-    'windowsPerPoint',
-  ]) {
-    assertFinite(ingestion[field], `ingestion.${field}`);
+  const pipeline = assertObject(obj.pipeline, 'pipeline');
+  assertKeys(pipeline, ALLOWED_PIPELINE_KEYS, 'pipeline');
+  assertProvenance(pipeline, 'pipeline');
+  if (pipeline.source !== 'live-session' && pipeline.source !== 'forward-benchmark') {
+    throw new Error(`Invalid pipeline.source: ${String(pipeline.source)}`);
   }
-  if (!Array.isArray(ingestion.stages) || ingestion.stages.length === 0) {
-    throw new Error('ingestion.stages must be a non-empty array.');
+  for (const field of ['durationMinutes', 'watermarks', 'steadyStateDbReads']) {
+    assertFinite(pipeline[field], `pipeline.${field}`);
   }
-  for (const rawStage of ingestion.stages) {
-    const stage = assertObject(rawStage, 'ingestion.stages[]');
-    assertKeys(stage, ALLOWED_STAGE_KEYS, 'ingestion.stages[]');
+  if (pipeline.captureContext !== undefined) {
+    const ctx = assertObject(pipeline.captureContext, 'pipeline.captureContext');
+    assertKeys(ctx, ALLOWED_CAPTURE_CONTEXT_KEYS, 'pipeline.captureContext');
+    for (const field of [
+      'durationHours',
+      'messagesCommitted',
+      'rejected',
+      'payloadBytes',
+      'sustainedMsgsPerSec',
+      'durableWriteP50Ms',
+      'durableWriteP99Ms',
+    ]) {
+      assertFinite(ctx[field], `pipeline.captureContext.${field}`);
+    }
+  }
+  if (!Array.isArray(pipeline.stages) || pipeline.stages.length !== 2) {
+    throw new Error('pipeline.stages must contain exactly 2 stages (ingestionToForecast, ingestionToExecution).');
+  }
+  for (const rawStage of pipeline.stages) {
+    const stage = assertObject(rawStage, 'pipeline.stages[]');
+    assertKeys(stage, ALLOWED_STAGE_KEYS, 'pipeline.stages[]');
     if (typeof stage.key !== 'string' || !VALID_STAGE_KEYS.has(stage.key)) {
-      throw new Error(`Invalid latency stage key: ${String(stage.key)}`);
+      throw new Error(`Invalid pipeline stage key: ${String(stage.key)}`);
     }
     assertString(stage.label, 'stage.label');
-    if (stage.unit !== 'ms') throw new Error(`Invalid latency stage unit: ${String(stage.unit)}`);
-    const totals = assertObject(stage.totals, 'stage.totals');
-    assertKeys(totals, ALLOWED_PERCENTILE_KEYS, 'stage.totals');
-    for (const p of ['p50', 'p95', 'p99', 'p999', 'max']) assertFinite(totals[p], `stage.totals.${p}`);
-    if (!Array.isArray(stage.points) || stage.points.length === 0) {
-      throw new Error(`stage "${stage.key}" must include plotted points.`);
+    assertString(stage.description, 'stage.description');
+    if (stage.unit !== 'ms') throw new Error(`Invalid pipeline stage unit: ${String(stage.unit)}`);
+    assertPercentiles(stage.totals, 'stage.totals');
+    if (stage.orderAckMs !== undefined) assertPercentiles(stage.orderAckMs, 'stage.orderAckMs');
+    if (!Array.isArray(stage.points)) {
+      throw new Error(`stage "${stage.key}" points must be an array.`);
     }
     for (const rawPt of stage.points) {
       const pt = assertObject(rawPt, 'stage.points[]');

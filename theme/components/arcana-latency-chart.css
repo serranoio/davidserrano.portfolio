@@ -33,6 +33,15 @@
 .arcana-latency__toggle:focus-visible { outline: 2px solid var(--arcana-accent); outline-offset: 2px; }
 .arcana-latency__stage-p50 { color: var(--arcana-green); font-variant-numeric: tabular-nums; }
 
+.arcana-latency__desc {
+  margin: 0;
+  font-family: var(--arcana-font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--arcana-text-subtle);
+}
+.arcana-latency__ack { color: var(--arcana-text-muted); }
+
 .arcana-latency__percentiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr));

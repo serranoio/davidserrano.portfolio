@@ -1,10 +1,10 @@
 import { useId, useMemo, useState, type MouseEvent } from 'react';
 import {
-  formatElapsedHours,
+  formatElapsedDuration,
   formatLatencyMs,
-  type LatencyStageKey,
-  type LatencyStageSeries,
   type LatencyWindowPoint,
+  type PipelineStageKey,
+  type PipelineStageSeries,
 } from '../data/arcana-performance';
 import './arcana-latency-chart.css';
 
@@ -42,19 +42,20 @@ function _niceMax(raw: number): number {
 }
 
 /**
- * Interactive SVG time-series chart of Arcana's production capture latency windows.
+ * Interactive SVG time-series chart of Arcana's two end-to-end pipeline paths:
+ * Ingestion -> Forecast and Ingestion -> Trade Decision & Execution.
  * Uses Arcana design tokens exclusively (--arcana-*); no external charting runtime.
  */
 export function ArcanaLatencyChart({
   stages,
-  durationHours,
+  durationMinutes,
 }: {
-  stages: readonly LatencyStageSeries[];
-  durationHours: number;
+  stages: readonly PipelineStageSeries[];
+  durationMinutes: number;
 }) {
   const titleId = useId();
-  const [selectedKey, setSelectedKey] = useState<LatencyStageKey>(
-    stages.find((s) => s.key === 'insertLatency')?.key ?? stages[0]!.key,
+  const [selectedKey, setSelectedKey] = useState<PipelineStageKey>(
+    stages.find((s) => s.key === 'ingestionToExecution')?.key ?? stages[0]!.key,
   );
   const [showMax, setShowMax] = useState(false);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
@@ -63,7 +64,7 @@ export function ArcanaLatencyChart({
   const points = stage.points;
 
   const { maxT, yMax, yTicks, xTicks, p50Path, p99Path, maxPath, xOf, yOf } = useMemo(() => {
-    const lastT = Math.max(1, points[points.length - 1]?.t ?? durationHours * 3600);
+    const lastT = Math.max(1, points[points.length - 1]?.t ?? durationMinutes * 60);
     let peak = 0;
     for (const pt of points) {
       if (pt.p50 !== null) peak = Math.max(peak, pt.p50);
@@ -84,11 +85,12 @@ export function ArcanaLatencyChart({
       xOf: xFn,
       yOf: yFn,
     };
-  }, [points, showMax, durationHours]);
+  }, [points, showMax, durationMinutes]);
 
   const hovered = hoverIdx !== null ? points[hoverIdx] : null;
 
   const onMove = (event: MouseEvent<SVGSVGElement>) => {
+    if (!points.length) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const relX = ((event.clientX - rect.left) / rect.width) * CHART.width;
     const frac = Math.max(0, Math.min(1, (relX - CHART.padLeft) / PLOT_W));
@@ -105,9 +107,17 @@ export function ArcanaLatencyChart({
     setHoverIdx(nearest);
   };
 
+  const percentileRows: readonly [string, number][] = [
+    ['p50', stage.totals.p50],
+    ['p95', stage.totals.p95],
+    ['p99', stage.totals.p99],
+    ...(stage.totals.p999 !== undefined ? ([['p99.9', stage.totals.p999]] as const) : []),
+    ['Max', stage.totals.max],
+  ];
+
   return (
     <div className="arcana-latency">
-      <div className="arcana-latency__stages" role="tablist" aria-label="Ingestion latency stages">
+      <div className="arcana-latency__stages" role="tablist" aria-label="End-to-end pipeline latency paths">
         {stages.map((s) => (
           <button
             key={s.key}
@@ -126,14 +136,17 @@ export function ArcanaLatencyChart({
         ))}
       </div>
 
+      <p className="arcana-latency__desc">
+        {stage.description}
+        {stage.orderAckMs && (
+          <span className="arcana-latency__ack">
+            {' '}· + Kalshi order ack p50 {formatLatencyMs(stage.orderAckMs.p50)} / p99 {formatLatencyMs(stage.orderAckMs.p99)}
+          </span>
+        )}
+      </p>
+
       <dl className="arcana-latency__percentiles" aria-label={`${stage.label} run totals`}>
-        {([
-          ['p50', stage.totals.p50],
-          ['p95', stage.totals.p95],
-          ['p99', stage.totals.p99],
-          ['p99.9', stage.totals.p999],
-          ['Max', stage.totals.max],
-        ] as const).map(([label, value]) => (
+        {percentileRows.map(([label, value]) => (
           <div key={label} className="arcana-latency__pct">
             <dt className="arcana-kicker">{label}</dt>
             <dd>{formatLatencyMs(value)}</dd>
@@ -141,85 +154,89 @@ export function ArcanaLatencyChart({
         ))}
       </dl>
 
-      <div className="arcana-latency__bar">
-        <div className="arcana-latency__legend" aria-hidden="true">
-          <span className="arcana-latency__key arcana-latency__key--p50">p50</span>
-          <span className="arcana-latency__key arcana-latency__key--p99">p99</span>
-          {showMax && <span className="arcana-latency__key arcana-latency__key--max">max</span>}
-        </div>
-        <div className="arcana-latency__readout" aria-live="polite">
-          {hovered ? (
-            <>
-              <span>{formatElapsedHours(hovered.t)}</span>
-              <span>p50 {hovered.p50 !== null ? formatLatencyMs(hovered.p50) : '—'}</span>
-              <span>p99 {hovered.p99 !== null ? formatLatencyMs(hovered.p99) : '—'}</span>
-              <span>max {hovered.max !== null ? formatLatencyMs(hovered.max) : '—'}</span>
-            </>
-          ) : (
-            <span>Hover chart to inspect worst-window buckets ({points.length} points)</span>
-          )}
-        </div>
-        <button
-          type="button"
-          className="arcana-latency__toggle"
-          aria-pressed={showMax}
-          onClick={() => setShowMax((prev) => !prev)}
-        >
-          {showMax ? 'Hide max spikes' : 'Show max spikes'}
-        </button>
-      </div>
+      {points.length > 0 && (
+        <>
+          <div className="arcana-latency__bar">
+            <div className="arcana-latency__legend" aria-hidden="true">
+              <span className="arcana-latency__key arcana-latency__key--p50">p50</span>
+              <span className="arcana-latency__key arcana-latency__key--p99">p99</span>
+              {showMax && <span className="arcana-latency__key arcana-latency__key--max">max</span>}
+            </div>
+            <div className="arcana-latency__readout" aria-live="polite">
+              {hovered ? (
+                <>
+                  <span>{formatElapsedDuration(hovered.t)}</span>
+                  <span>p50 {hovered.p50 !== null ? formatLatencyMs(hovered.p50) : '—'}</span>
+                  <span>p99 {hovered.p99 !== null ? formatLatencyMs(hovered.p99) : '—'}</span>
+                  <span>max {hovered.max !== null ? formatLatencyMs(hovered.max) : '—'}</span>
+                </>
+              ) : (
+                <span>Hover chart to inspect window buckets ({points.length} points)</span>
+              )}
+            </div>
+            <button
+              type="button"
+              className="arcana-latency__toggle"
+              aria-pressed={showMax}
+              onClick={() => setShowMax((prev) => !prev)}
+            >
+              {showMax ? 'Hide max spikes' : 'Show max spikes'}
+            </button>
+          </div>
 
-      <svg
-        className="arcana-latency__svg"
-        viewBox={`0 0 ${CHART.width} ${CHART.height}`}
-        role="img"
-        aria-labelledby={titleId}
-        onMouseMove={onMove}
-        onMouseLeave={() => setHoverIdx(null)}
-      >
-        <title id={titleId}>
-          {stage.label} latency over {durationHours.toFixed(1)} hours: median {formatLatencyMs(stage.totals.p50)},
-          p99 {formatLatencyMs(stage.totals.p99)}, scale up to {formatLatencyMs(yMax)}.
-        </title>
+          <svg
+            className="arcana-latency__svg"
+            viewBox={`0 0 ${CHART.width} ${CHART.height}`}
+            role="img"
+            aria-labelledby={titleId}
+            onMouseMove={onMove}
+            onMouseLeave={() => setHoverIdx(null)}
+          >
+            <title id={titleId}>
+              {stage.label} latency over {durationMinutes.toFixed(0)} minutes: median {formatLatencyMs(stage.totals.p50)},
+              p99 {formatLatencyMs(stage.totals.p99)}, scale up to {formatLatencyMs(yMax)}.
+            </title>
 
-        {yTicks.map((val, i) => {
-          const y = yOf(val);
-          return (
-            <g key={i} className="arcana-latency__grid">
-              <line x1={CHART.padLeft} x2={CHART.width - CHART.padRight} y1={y} y2={y} />
-              <text x={CHART.padLeft - 8} y={y + 3.5} textAnchor="end">{formatLatencyMs(val)}</text>
-            </g>
-          );
-        })}
+            {yTicks.map((val, i) => {
+              const y = yOf(val);
+              return (
+                <g key={i} className="arcana-latency__grid">
+                  <line x1={CHART.padLeft} x2={CHART.width - CHART.padRight} y1={y} y2={y} />
+                  <text x={CHART.padLeft - 8} y={y + 3.5} textAnchor="end">{formatLatencyMs(val)}</text>
+                </g>
+              );
+            })}
 
-        {xTicks.map((t, i) => {
-          const x = xOf(t);
-          return (
-            <text key={i} className="arcana-latency__axis" x={x} y={CHART.height - 8} textAnchor="middle">
-              {formatElapsedHours(t)}
-            </text>
-          );
-        })}
+            {xTicks.map((t, i) => {
+              const x = xOf(t);
+              return (
+                <text key={i} className="arcana-latency__axis" x={x} y={CHART.height - 8} textAnchor="middle">
+                  {formatElapsedDuration(t)}
+                </text>
+              );
+            })}
 
-        {showMax && maxPath && <path className="arcana-latency__line arcana-latency__line--max" d={maxPath} />}
-        {p99Path && <path className="arcana-latency__line arcana-latency__line--p99" d={p99Path} />}
-        {p50Path && <path className="arcana-latency__line arcana-latency__line--p50" d={p50Path} />}
+            {showMax && maxPath && <path className="arcana-latency__line arcana-latency__line--max" d={maxPath} />}
+            {p99Path && <path className="arcana-latency__line arcana-latency__line--p99" d={p99Path} />}
+            {p50Path && <path className="arcana-latency__line arcana-latency__line--p50" d={p50Path} />}
 
-        {hovered && (
-          <g className="arcana-latency__cursor" aria-hidden="true">
-            <line x1={xOf(hovered.t)} x2={xOf(hovered.t)} y1={CHART.padTop} y2={CHART.padTop + PLOT_H} />
-            {hovered.p50 !== null && (
-              <circle className="arcana-latency__dot--p50" cx={xOf(hovered.t)} cy={yOf(hovered.p50)} r={3.5} />
+            {hovered && (
+              <g className="arcana-latency__cursor" aria-hidden="true">
+                <line x1={xOf(hovered.t)} x2={xOf(hovered.t)} y1={CHART.padTop} y2={CHART.padTop + PLOT_H} />
+                {hovered.p50 !== null && (
+                  <circle className="arcana-latency__dot--p50" cx={xOf(hovered.t)} cy={yOf(hovered.p50)} r={3.5} />
+                )}
+                {hovered.p99 !== null && (
+                  <circle className="arcana-latency__dot--p99" cx={xOf(hovered.t)} cy={yOf(hovered.p99)} r={3.5} />
+                )}
+                {showMax && hovered.max !== null && (
+                  <circle className="arcana-latency__dot--max" cx={xOf(hovered.t)} cy={yOf(hovered.max)} r={3} />
+                )}
+              </g>
             )}
-            {hovered.p99 !== null && (
-              <circle className="arcana-latency__dot--p99" cx={xOf(hovered.t)} cy={yOf(hovered.p99)} r={3.5} />
-            )}
-            {showMax && hovered.max !== null && (
-              <circle className="arcana-latency__dot--max" cx={xOf(hovered.t)} cy={yOf(hovered.max)} r={3} />
-            )}
-          </g>
-        )}
-      </svg>
+          </svg>
+        </>
+      )}
     </div>
   );
 }

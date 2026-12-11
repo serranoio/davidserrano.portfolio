@@ -4,8 +4,9 @@
  * Software Factory › Tech Stack and Performance) and all Performance tab telemetry.
  *
  * Exclusions enforced at both export and sync boundaries:
- * - No market counts, no ClickHouse storage/compression numbers, no flamegraphs or .cpuprofile,
- *   no local filesystem paths, and no internal strategy/market identifiers.
+ * - No LOC/test counts, no market counts, no ClickHouse storage/compression numbers,
+ *   no flamegraphs or .cpuprofile, no local filesystem paths, and no internal
+ *   strategy/market identifiers.
  */
 
 export interface PerformanceMachine {
@@ -24,66 +25,60 @@ export interface PerformanceProvenance {
   machine: string;
 }
 
-export interface CodebaseMetrics extends PerformanceProvenance {
-  productionLines: number;
-  testLines: number;
-  totalLines: number;
-}
-
 export interface EngineBenchmarkMetrics extends PerformanceProvenance {
   captureDurationHours: number;
-  totalRows: number;
   orderBookDeltas: number;
   trades: number;
   forecastPinnedMs: number;
-  forecastFirstComputeMs: number;
-  forecastResolveAndPinMs: number;
-  backtestTotalMs: number;
-  backtestReplayMs: number;
   backtestPinnedMs: number;
-  backtestOrderBookReadMs: number;
 }
 
-export type LatencyStageKey =
-  | 'admission'
-  | 'headCommitLatency'
-  | 'insertLatency'
-  | 'delivery'
-  | 'exchangeAgeAtConsumer';
+export type PipelineStageKey = 'ingestionToForecast' | 'ingestionToExecution';
 
 export interface LatencyPercentiles {
   p50: number;
   p95: number;
   p99: number;
-  p999: number;
   max: number;
+  p999?: number;
 }
 
 export interface LatencyWindowPoint {
-  /** Elapsed seconds from capture start. */
+  /** Elapsed seconds from run start. */
   t: number;
   p50: number | null;
   p99: number | null;
   max: number | null;
 }
 
-export interface LatencyStageSeries {
-  key: LatencyStageKey;
+export interface PipelineStageSeries {
+  key: PipelineStageKey;
   label: string;
+  description: string;
   unit: 'ms';
   totals: LatencyPercentiles;
+  /** Optional live-only external venue RTT (order submit -> Kalshi REST ack). */
+  orderAckMs?: LatencyPercentiles;
   points: readonly LatencyWindowPoint[];
 }
 
-export interface IngestionLatencyMetrics extends PerformanceProvenance {
+export interface ProductionCaptureContext {
   durationHours: number;
   messagesCommitted: number;
   rejected: number;
   payloadBytes: number;
   sustainedMsgsPerSec: number;
-  storedWindows: number;
-  windowsPerPoint: number;
-  stages: readonly LatencyStageSeries[];
+  durableWriteP50Ms: number;
+  durableWriteP99Ms: number;
+}
+
+export interface PipelineLatencyMetrics extends PerformanceProvenance {
+  source: 'live-session' | 'forward-benchmark';
+  durationMinutes: number;
+  watermarks: number;
+  steadyStateDbReads: number;
+  captureContext?: ProductionCaptureContext;
+  stages: readonly PipelineStageSeries[];
 }
 
 export interface EvalPhaseTiming {
@@ -107,12 +102,11 @@ export interface EvalHarnessMetrics {
 }
 
 export interface NightlyPerformanceSnapshot {
-  schemaVersion: 1;
+  schemaVersion: 2;
   generatedAt: string;
   hardware: readonly PerformanceMachine[];
-  codebase: CodebaseMetrics;
   engine: EngineBenchmarkMetrics;
-  ingestion: IngestionLatencyMetrics;
+  pipeline: PipelineLatencyMetrics;
   evals: EvalHarnessMetrics;
 }
 
@@ -150,9 +144,13 @@ export function formatGigabytes(bytes: number): string {
   return `${(bytes / 1e9).toFixed(2)} GB`;
 }
 
-export function formatElapsedHours(seconds: number): string {
-  const hours = Math.floor(seconds / 3600);
-  const mins = Math.floor((seconds % 3600) / 60);
-  if (hours === 0) return `${mins}m`;
-  return `${hours}h ${String(mins).padStart(2, '0')}m`;
+export function formatElapsedDuration(seconds: number): string {
+  const whole = Math.max(0, Math.round(seconds));
+  const hours = Math.floor(whole / 3600);
+  const mins = Math.floor((whole % 3600) / 60);
+  const secs = whole % 60;
+  if (hours > 0) return `${hours}h ${String(mins).padStart(2, '0')}m`;
+  if (mins === 0) return `${secs}s`;
+  if (secs === 0) return `${mins}m`;
+  return `${mins}m ${String(secs).padStart(2, '0')}s`;
 }

@@ -4,6 +4,7 @@ import {
   formatCompactNumber,
   formatDurationMs,
   formatGigabytes,
+  formatLatencyMs,
   type NightlyPerformanceSnapshot,
 } from '../data/arcana-performance';
 import { ArcanaLatencyChart } from './arcana-latency-chart';
@@ -69,20 +70,21 @@ function formatPhaseSeconds(seconds: number): string {
 }
 
 export function ArcanaPerformance({ notes }: { notes?: ReactNode }) {
-  const { hardware, codebase, engine, ingestion, evals } = snapshot;
-  const testRatio = codebase.productionLines > 0
-    ? (codebase.testLines / codebase.productionLines).toFixed(2)
-    : '0';
+  const { hardware, engine, pipeline, evals } = snapshot;
+  const ctx = pipeline.captureContext;
+  const pipelineSubtitle = ctx
+    ? `${formatCompactNumber(ctx.messagesCommitted)} production messages committed (${formatGigabytes(ctx.payloadBytes)}) at ${ctx.sustainedMsgsPerSec.toLocaleString('en-US')} msg/s · ${ctx.rejected} rejected · ${formatLatencyMs(ctx.durableWriteP50Ms)} median durable write. Forward pipeline measured across ${pipeline.watermarks.toLocaleString('en-US')} watermarks (${pipeline.durationMinutes.toFixed(0)} min, ${pipeline.steadyStateDbReads} steady-state DB reads).`
+    : `End-to-end forward pipeline measured across ${pipeline.watermarks.toLocaleString('en-US')} watermarks (${pipeline.durationMinutes.toFixed(0)} min, ${pipeline.steadyStateDbReads} steady-state DB reads).`;
 
   return (
     <div className="arcana-perf">
       <PerfCard
         index={0}
         id="hardware"
-        kicker="Local Iron & Scale"
-        title="Hardware & Codebase"
+        kicker="Local Iron"
+        title="Hardware"
         subtitle="Two Macs, zero cloud compute. Everything runs locally and syncs nightly."
-        provenance={`Codebase measured on ${codebase.machine} · commit ${codebase.commit} · ${formatDate(codebase.recordedAt)}`}
+        provenance={`Hardware synced · ${formatDate(snapshot.generatedAt)}`}
       >
         <div className="arcana-perf__machines">
           {hardware.map((m) => (
@@ -99,24 +101,6 @@ export function ArcanaPerformance({ notes }: { notes?: ReactNode }) {
             </div>
           ))}
         </div>
-
-        <dl className="arcana-perf__stats arcana-perf__stats--ruled">
-          <div className="arcana-perf__stat">
-            <dt className="arcana-kicker">Lines of code</dt>
-            <dd>{codebase.totalLines.toLocaleString('en-US')}</dd>
-          </div>
-          <div className="arcana-perf__stat">
-            <dt className="arcana-kicker">Production</dt>
-            <dd>{codebase.productionLines.toLocaleString('en-US')}</dd>
-          </div>
-          <div className="arcana-perf__stat">
-            <dt className="arcana-kicker">Tests</dt>
-            <dd>
-              {codebase.testLines.toLocaleString('en-US')}
-              <small>{testRatio}× prod</small>
-            </dd>
-          </div>
-        </dl>
       </PerfCard>
 
       <PerfCard
@@ -124,29 +108,22 @@ export function ArcanaPerformance({ notes }: { notes?: ReactNode }) {
         id="engine"
         kicker="Research & Replay"
         title="Forecast & Backtest"
-        subtitle={`${engine.captureDurationHours.toFixed(2)} hours of captured order-book & trade flow · ${formatCompactNumber(engine.totalRows)} rows · ${formatCompactNumber(engine.orderBookDeltas)} deltas · ${formatCompactNumber(engine.trades)} trades.`}
-        provenance={`${engine.machine} · commit ${engine.commit} · ${formatDate(engine.recordedAt)}`}
+        subtitle={`On ${engine.captureDurationHours.toFixed(2)} hours of market data (order-book & trade flow): ${formatCompactNumber(engine.orderBookDeltas)} order-book deltas and ${formatCompactNumber(engine.trades)} trades. Here is how fast they ran.`}
+        provenance={`Replayed from pinned hot cache after one-time ClickHouse load · ${engine.machine} · commit ${engine.commit} · ${formatDate(engine.recordedAt)}`}
       >
         <dl className="arcana-perf__stats">
           <div className="arcana-perf__stat">
-            <dt className="arcana-kicker">Pinned forecast</dt>
+            <dt className="arcana-kicker">Forecast (hot cache)</dt>
             <dd>
               {formatDurationMs(engine.forecastPinnedMs)}
-              <small>first compute {formatDurationMs(engine.forecastFirstComputeMs)}</small>
+              <small>pinned snapshot · 0 DB reads</small>
             </dd>
           </div>
           <div className="arcana-perf__stat">
-            <dt className="arcana-kicker">Full backtest</dt>
-            <dd>
-              {formatDurationMs(engine.backtestTotalMs)}
-              <small>replay {formatDurationMs(engine.backtestReplayMs)} · book read {formatDurationMs(engine.backtestOrderBookReadMs)}</small>
-            </dd>
-          </div>
-          <div className="arcana-perf__stat">
-            <dt className="arcana-kicker">Pinned backtest</dt>
+            <dt className="arcana-kicker">Backtest (hot cache)</dt>
             <dd>
               {formatDurationMs(engine.backtestPinnedMs)}
-              <small>re-run on pinned source</small>
+              <small>decisions + book execution · pinned snapshot</small>
             </dd>
           </div>
         </dl>
@@ -154,13 +131,13 @@ export function ArcanaPerformance({ notes }: { notes?: ReactNode }) {
 
       <PerfCard
         index={2}
-        id="ingestion"
-        kicker="Live Market Capture"
-        title="Ingestion Latency"
-        subtitle={`${ingestion.durationHours.toFixed(2)} hours continuous production capture · ${formatCompactNumber(ingestion.messagesCommitted)} messages committed (${formatGigabytes(ingestion.payloadBytes)}) · ${ingestion.sustainedMsgsPerSec.toLocaleString('en-US')} msg/s · ${ingestion.rejected} rejected.`}
-        provenance={`${ingestion.machine} · commit ${ingestion.commit} · ${formatDate(ingestion.recordedAt)} · ${ingestion.storedWindows.toLocaleString('en-US')} windows plotted by worst-window envelope`}
+        id="pipeline"
+        kicker="End-to-End Pipeline"
+        title="Pipeline Latency"
+        subtitle={pipelineSubtitle}
+        provenance={`${pipeline.machine} · commit ${pipeline.commit} · ${formatDate(pipeline.recordedAt)} · ${pipeline.source === 'live-session' ? 'live production session' : 'forward pipeline benchmark'}`}
       >
-        <ArcanaLatencyChart stages={ingestion.stages} durationHours={ingestion.durationHours} />
+        <ArcanaLatencyChart stages={pipeline.stages} durationMinutes={pipeline.durationMinutes} />
       </PerfCard>
 
       <PerfCard
