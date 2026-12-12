@@ -24,8 +24,8 @@ export const arcanaDemo = {
     poster: '/arcana-demo/poster.jpg',
   },
   hypotheses: [
-    { thesis: 'Order-flow persistence', netReturn: 0.0182 },
-    { thesis: 'Liquidity absorption', netReturn: 0.0125 },
+    { thesis: 'Order-flow persistence', netReturn: 0.02 },
+    { thesis: 'Liquidity absorption', netReturn: 0.0126 },
     { thesis: 'Correlated momentum', netReturn: 0.005 },
     { thesis: 'Demand saturation', netReturn: 0.0004 },
     { thesis: 'Momentum exhaustion', netReturn: -0.3793 },
