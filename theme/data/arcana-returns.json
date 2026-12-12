@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-12T04:08:03.202Z",
+  "generatedAt": "2026-12-12T16:17:40.909Z",
   "account": {
     "status": "available",
     "realizedNetProfitMicros": 2029900,
@@ -67,6 +67,12 @@
       "marketsAppeared": 14,
       "traded": 4,
       "won": 4,
+      "attempts": 8,
+      "pending": 0,
+      "lost": 0,
+      "even": 0,
+      "unknown": 0,
+      "fillRatePercent": 50,
       "winRatePercent": 100,
       "unfilled": 4,
       "openTrades": 0,
