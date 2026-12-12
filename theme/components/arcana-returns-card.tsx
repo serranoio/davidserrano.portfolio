@@ -1,6 +1,5 @@
 import { useId, useMemo, useState, type PointerEvent } from 'react';
 import canary from '../data/arcana-canary.json';
-import training from '../data/silver-training.json';
 import rawSnapshot from '../data/arcana-returns.json';
 import {
   formatDeploymentLabel,
@@ -630,35 +629,6 @@ export function ArcanaReturnsCard({ snapshot = SNAPSHOT }: { snapshot?: NightlyR
   );
 }
 
-function SilverTraining() {
-  const utc = (date: string) => date.slice(0, 19).replace('T', ' ') + ' UTC';
-  const rows = [
-    ['Start date', utc(training.start)],
-    ['End date', utc(training.end)],
-    ['Trade plans', training.tradePlans],
-    ['Entry orders', training.entryOrders],
-    ['Fills', training.fills],
-    ['Filled contracts', formatNumber(training.filledContractsInHundredths / 100, 2)],
-    ['Starting capital', formatUsd(training.startingCapitalMicros / 1_000_000)],
-    ['Net profit after fees', formatSignedUsd(training.realizedNetProfitMicros)],
-    ['Net return', formatSignedPercent(training.netReturnPercent)],
-  ] as const;
-  return (
-    <section className="arcana-returns-summary">
-      <h3 className="arcana-kicker">Silver — Training Backtest</h3>
-      <table className="arcana-returns-summary__table" aria-label="Silver training backtest">
-        <tbody>
-          {rows.map(([label, value]) => (
-            <tr key={label}>
-              <th scope="row">{label}</th>
-              <td>{value}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
-  );
-}
 
 function AccountReport({ snapshot, pinned = false }: {
   snapshot: NightlyReturnsSnapshot;
@@ -756,7 +726,6 @@ function AccountReport({ snapshot, pinned = false }: {
           ))}
         </div>
       )}
-      {pinned && <SilverTraining />}
     </section>
   );
 }
