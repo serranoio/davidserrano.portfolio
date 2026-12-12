@@ -11,7 +11,7 @@ tags: [spiritual, tech]
 
 ## Background
 
-Background, I am not a quant, I did almost get a Finance minor in college but my ass did not file for the degree. I had enough credits. Off the top of my head, I don't even know what a sharpe ratio is. However, I built an entire automated trading platform on Kalshi called The Station of Arcana.
+Background, I am not a quant, I did almost get a Finance minor in college but my ass did not file for the degree. I had enough credits. Off the top of my head, I don't even know what a sharpe ratio is. However, I built an entire quant research station on Kalshi called The Station of Arcana.
 
 I had to teach myself how forecasting is done as an industry standard. Also, how backtesting works. Let that sync in, it takes high level math, people with SATs of 1600 and who go to Ive Leagues and have no life (typically) to do quant. I have 0 experience in quant itself. I do have a computer science background. I went to UIC and got a 1280 SAT LOL.
 

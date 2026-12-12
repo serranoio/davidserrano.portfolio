@@ -52,7 +52,7 @@ export const engineeringProfile: EngineeringProfile = {
       id: 'hands',
       name: 'The hands',
       verse: 'are there for you to build what you love.',
-      links: [{ title: 'The Station of Arcana: automated trading on Kalshi', href: '#station-of-arcana' }],
+      links: [{ title: 'The Station of Arcana: Quant Research Station on Kalshi', href: '#station-of-arcana' }],
       notes: [],
     },
   ],

@@ -139,7 +139,7 @@ export function ArcanaCard() {
           <span className="arcana-card__title-lead">The Station of</span>
           <span className="arcana-card__title-mark">Arcana</span>
         </h2>
-        <p className="arcana-card__tagline">Quant research on Kalshi</p>
+        <p className="arcana-card__tagline">Quant Research Station on Kalshi</p>
         <p className="arcana-card__description">{arcanaDemo.introduction}</p>
         <ArcanaDemoVideo className="arcana-card__video" />
         <footer className="arcana-card__footer">

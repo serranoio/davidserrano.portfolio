@@ -21,7 +21,7 @@ Software Engineer · San Francisco Bay Area · [hello@example.com](mailto:hello@
 
 ## Projects
 
-### The Station of Arcana · Automated Trading Platform on Kalshi
+### The Station of Arcana · Quant Research Station on Kalshi
 
 *March 2026 – Present*
 

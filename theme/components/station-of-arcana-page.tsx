@@ -115,7 +115,7 @@ export function StationOfArcanaPage() {
             <span className="arcana-page__title-mark">Arcana</span>
           </h1>
           <p className="arcana-page__tagline">
-            Quant research on <span className="arcana-page__venue">Kalshi</span>
+            Quant Research Station on <span className="arcana-page__venue">Kalshi</span>
           </p>
           <p className="arcana-page__introduction">{arcanaDemo.introduction}</p>
         </header>
