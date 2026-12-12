@@ -1,6 +1,6 @@
 import { useId, useMemo, useState, type PointerEvent } from 'react';
 import canary from '../data/arcana-canary.json';
-import training from '../data/silver-training.json';
+import silverRows from '../data/silver-backtest.json';
 import rawSnapshot from '../data/arcana-returns.json';
 import {
   formatDeploymentLabel,
@@ -650,16 +650,24 @@ export function ArcanaReturnsCard({ snapshot = SNAPSHOT }: { snapshot?: NightlyR
   );
 }
 
-function SilverTraining() {
+function SilverBacktest() {
   return (
     <section className="arcana-returns-summary">
-      <h3 className="arcana-kicker">Silver — Training Backtest</h3>
-      <table className="arcana-returns-summary__table" aria-label="Silver training backtest">
+      <h3 className="arcana-kicker">Silver — Backtest</h3>
+      <table className="arcana-returns-summary__table arcana-silver" aria-label="Silver backtest">
+        <thead>
+          <tr>
+            <th scope="col">Metric</th>
+            <th scope="col">Training</th>
+            <th scope="col">Validation</th>
+          </tr>
+        </thead>
         <tbody>
-          {training.map(([label, value]) => (
+          {silverRows.map(([label, training, validation]) => (
             <tr key={label}>
               <th scope="row">{label}</th>
-              <td>{value}</td>
+              <td>{training}</td>
+              <td>{validation}</td>
             </tr>
           ))}
         </tbody>
@@ -765,7 +773,7 @@ function AccountReport({ snapshot, pinned = false }: {
           ))}
         </div>
       )}
-      {pinned && <SilverTraining />}
+      {pinned && <SilverBacktest />}
     </section>
   );
 }

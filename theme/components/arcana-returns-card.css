@@ -440,3 +440,14 @@
 .arcana-returns-hypothesis .arcana-returns-stat dd {
   font-size: 0.9375rem;
 }
+
+.arcana-returns-summary__table.arcana-silver {
+  max-width: 38rem;
+  font-size: clamp(0.65rem, 2.75vw, 0.76rem);
+}
+
+.arcana-silver tr > :not(:first-child) {
+  padding-left: 0.5rem;
+  text-align: right;
+  white-space: nowrap;
+}
