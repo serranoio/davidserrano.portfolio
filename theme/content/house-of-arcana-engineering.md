@@ -5,6 +5,6 @@
   and ![images](/path-in-docs-public.png) all work. This comment is not shown on the page.
 -->
 
-The **Software Factory** is three layers in a loop — *Agents*, *Proof*, and *Tech Stack* — with the *Human* at its centre prompting the agents and judging the proof.
+Everything runs locally on my hardware. No cloud CI, no external staging environment. I make worktrees for new work, and run `bun run verify` as my CI gate to merge it back into main.
 
-Everything runs locally on my hardware. No cloud CI, no hosted build farm, no external staging environment — `bun run verify` is my CI gate, running isolated worktrees, databases, synthetic markets, and a fake exchange before a single squash commit lands on `main`.
+The following is my workflow. 

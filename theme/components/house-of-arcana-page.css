@@ -79,16 +79,16 @@
 }
 
 /* Tabs: Arcana's page tabs — muted until selected, then accent with an accent rule. */
-.arcana-page__tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--arcana-border); }
+.arcana-page__tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; border-bottom: 1px solid var(--arcana-border); }
 .arcana-page__tabs button {
-  min-height: 44px;
-  padding: 0.3125rem 0.8125rem;
+  min-height: 52px;
+  padding: 0.8125rem 1.3125rem;
   border: 0;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   background: transparent;
   color: var(--arcana-text-muted);
-  font-size: 0.8125rem;
+  font-size: clamp(1rem, 2.2vw, 1.3125rem);
   cursor: pointer;
   transition: color 0.15s ease, background-color 0.15s ease;
 }
@@ -115,7 +115,7 @@
 }
 
 /* Markdown the author writes, set as prose: the Backstory (theme/content/house-of-arcana-backstory.md) and the Quant
-   notes under the loop map (theme/content/house-of-arcana-quant.md). */
+   notes above the loop map (theme/content/house-of-arcana-quant.md). */
 .portfolio-page .arcana-prose p { font-size: 1.0625rem; line-height: 1.8; }
 .portfolio-page .arcana-page .arcana-prose > * + * { margin-top: 1.3125rem; }
 .portfolio-page .arcana-page .arcana-prose > :is(h1, h2, h3, h4) + * { margin-top: 0.5rem; }
@@ -183,8 +183,8 @@
 .arcana-note-panel { max-width: 42rem; padding-block: clamp(1.3125rem, 5vw, 3.5rem); }
 .arcana-note-panel__status { display: block; margin-bottom: 1.3125rem; }
 .arcana-note-panel:not(:has(.arcana-prose > p:only-child)) .arcana-note-panel__status { display: none; }
-/* Quant notes: prose under the loop map, set apart from it by a rule. */
-.arcana-quant-notes { max-width: 42rem; margin-top: clamp(2.625rem, 6vw, 3.5rem); padding-top: clamp(2.625rem, 6vw, 3.5rem); border-top: 1px solid var(--arcana-border); }
+/* Quant notes: prose above the loop map, set apart from it by a rule. */
+.arcana-quant-notes { max-width: 42rem; margin-bottom: clamp(2.625rem, 6vw, 3.5rem); padding-bottom: clamp(2.625rem, 6vw, 3.5rem); border-bottom: 1px solid var(--arcana-border); }
 .portfolio-page .arcana-note-panel .arcana-prose > p:only-child {
   font-family: var(--arcana-font-brand);
   font-size: clamp(1.75rem, 6vw, 3rem);
@@ -245,7 +245,8 @@ body:has(.arcana-page) music-player {
 
 @media (max-width: 640px) {
   .arcana-page__spiral { --arcana-spiral-size: 80vw; opacity: 0.7; }
-  .arcana-page__tabs button { padding-inline: 0.5rem; }
+  .arcana-page__tabs { gap: 0.25rem; }
+  .arcana-page__tabs button { padding: 0.625rem 0.8125rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .arcana-page__title-mark, .portfolio-page .arcana-page__tagline, .arcana-page__venue { animation: none; background-position: 0 0, 0 0; }

@@ -70,8 +70,8 @@ const SECTIONS: readonly { id: SectionId; label: string; body: () => ReactNode }
     label: 'Quant',
     body: () => (
       <>
-        <ArcanaQuantLoop />
         <div className="arcana-quant-notes arcana-prose"><QuantNotes /></div>
+        <ArcanaQuantLoop />
       </>
     ),
   },
@@ -123,10 +123,6 @@ export function HouseOfArcanaPage() {
 
 
 <div>
-  <p>
-    I believe I can scale this to financial freedom while running it all on my local hardware. Not deploying it.
-  </p>
-
 </div>
         <div className="arcana-page__tabs" role="tablist" aria-label="The House of Arcana" onKeyDown={onKeyDown}>
           {SECTIONS.map((s) => (

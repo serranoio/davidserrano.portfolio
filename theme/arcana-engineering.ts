@@ -127,14 +127,14 @@ export const arcanaLayers: readonly ArcanaLayer[] = [
         label: 'Runtime',
         items: [
           'Bun 1.4.4 (runtime, bundler, test runner, and bun check typechecker)',
-          'TypeScript 6 · Turborepo monorepo · arcana CLI',
+          'TypeScript 6 · Turborepo monorepo',
         ],
       },
       {
         label: 'Data',
         items: [
           'Kalshi REST + WebSocket clients generated from OpenAPI / AsyncAPI specs',
-          'ClickHouse 26 market capture (RowBinary over HTTP)',
+          'ClickHouse',
           'PostgreSQL 18 control plane · SQLite research stores · Drizzle · Zod',
         ],
       },
