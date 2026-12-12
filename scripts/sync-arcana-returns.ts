@@ -34,7 +34,9 @@ const ALLOWED_HYPOTHESIS_KEYS = new Set([
   'points',
   'summary',
 ]);
+const OUTCOMES = ['attempts', 'pending', 'lost', 'even', 'unknown', 'fillRatePercent'];
 const ALLOWED_SUMMARY_KEYS = new Set([
+  ...OUTCOMES,
   'marketsAppeared',
   'traded',
   'won',
@@ -71,7 +73,25 @@ function assertSummary(value: unknown, label: string) {
   if (typeof value !== 'object' || Array.isArray(value)) {
     throw new Error(`Invalid summary in ${label}.`);
   }
-  assertKeys(value as Record<string, unknown>, ALLOWED_SUMMARY_KEYS, label);
+  const fields = value as Record<string, unknown>;
+  assertKeys(fields, ALLOWED_SUMMARY_KEYS, label);
+  if (!OUTCOMES.some(key => key in fields)) return;
+  const count = (key: string) => {
+    const n = fields[key];
+    if (typeof n !== 'number' || !Number.isSafeInteger(n) || n < 0) throw new Error(`Invalid ${label}.${key}`);
+    return n;
+  };
+  const attempts = count('attempts');
+  const filled = count('traded');
+  const closed = count('won') + count('lost') + count('even');
+  const matches = (rate: unknown, n: number, d: number) =>
+    d === 0 ? rate === null : typeof rate === 'number' && Math.abs(rate - n / d * 100) < 1e-9;
+  if (attempts !== count('pending') + count('unfilled') + filled ||
+      filled !== closed + count('openTrades') + count('unknown') ||
+      !matches(fields.fillRatePercent, filled, attempts) ||
+      !matches(fields.winRatePercent, count('won'), closed)) {
+    throw new Error(`Inconsistent ${label} outcomes`);
+  }
 }
 
 export function validateSnapshot(value: unknown): NightlyReturnsSnapshot {

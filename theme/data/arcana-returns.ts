@@ -24,6 +24,12 @@ export interface NightlyDeploymentSpan {
 }
 
 export interface NightlySummaryTable {
+  attempts?: number;
+  pending?: number;
+  lost?: number;
+  even?: number;
+  unknown?: number;
+  fillRatePercent?: number | null;
   marketsAppeared: number;
   traded: number;
   won: number;

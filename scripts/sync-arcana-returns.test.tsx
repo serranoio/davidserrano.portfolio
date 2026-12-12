@@ -41,3 +41,29 @@ test('successive nightly syncs preserve the canary and show the cumulative accou
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+import { validateSnapshot } from './sync-arcana-returns';
+
+test('Latest and its group show exact outcomes without changing the pinned report', () => {
+  const input = structuredClone(canary);
+  input.generatedAt = '2026-12-14T00:00:00.000Z';
+  const summary = Object.assign(input.account.summary, {
+    attempts: 8, pending: 0, lost: 0, even: 0, unknown: 0, fillRatePercent: 50,
+  });
+  const pinned = renderToStaticMarkup(<ArcanaReturnsCard snapshot={validateSnapshot(input)} />);
+  expect(pinned).toContain('data-arcana-latest="' + input.generatedAt + '"');
+  expect(pinned).not.toContain('Latest Deployment');
+  input.account.deployments.push({ ...input.account.deployments[0], index: 2, startedAt: input.generatedAt });
+  const { points, netReturnPercent, realizedNetProfitMicros, maxDrawdownPercent } = input.account;
+  const snapshot = validateSnapshot({ ...input, groups: [{ index: 1, hypotheses: [{
+    index: 1, live: false, summary, points, netReturnPercent, realizedNetProfitMicros, maxDrawdownPercent,
+  }] }] });
+  const html = renderToStaticMarkup(<ArcanaReturnsCard snapshot={snapshot} />);
+  expect(html.split('Latest Deployment')[1]).toContain('4 (50%)');
+  expect(html.match(/>Break-even</g)).toHaveLength(2);
+  expect(html.match(/>Pending</g)).toHaveLength(2);
+  expect(html.match(/>Unknown</g)).toHaveLength(2);
+  for (const bad of [{ pending: 1 }, { fillRatePercent: 42 }, { lost: 1 }, { unknown: undefined }, { secret: true }]) {
+    expect(() => validateSnapshot({ ...input, account: { ...input.account, summary: { ...summary, ...bad } } })).toThrow();
+  }
+});

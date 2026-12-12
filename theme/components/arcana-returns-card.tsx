@@ -71,9 +71,9 @@ function formatUsd(usd: number): string {
 }
 
 function NightlySummaryRows({ summary }: { summary: NightlySummaryTable }) {
-  const attempts = summary.traded + summary.unfilled;
-  const fillRate = attempts ? (summary.traded / attempts) * 100 : null;
-  // The snapshot does not distinguish losses from break-even or unknown outcomes.
+  const attempts = summary.attempts ?? (summary.traded + summary.unfilled);
+  const fillRate = summary.fillRatePercent ?? (attempts ? (summary.traded / attempts) * 100 : null);
+  // Older snapshots combine closed non-wins.
   const other = summary.traded - summary.won - summary.openTrades;
   const countWithRate = (count: number, rate: number | null) =>
     rate === null ? formatNumber(count, 0) : `${formatNumber(count, 0)} (${Number(rate.toFixed(2))}%)`;
@@ -89,6 +89,12 @@ function NightlySummaryRows({ summary }: { summary: NightlySummaryTable }) {
             <th scope="row">Trade attempts</th>
             <td>{formatNumber(attempts, 0)}</td>
           </tr>
+          {summary.pending !== undefined && (
+            <tr className="arcana-returns-summary__subrow">
+              <th scope="row">Pending</th>
+              <td>{formatNumber(summary.pending, 0)}</td>
+            </tr>
+          )}
           <tr className="arcana-returns-summary__subrow">
             <th scope="row">Unfilled</th>
             <td>{formatNumber(summary.unfilled, 0)}</td>
@@ -102,10 +108,22 @@ function NightlySummaryRows({ summary }: { summary: NightlySummaryTable }) {
             <td>{countWithRate(summary.won, summary.winRatePercent)}</td>
           </tr>
           <tr className="arcana-returns-summary__outcome">
-            <th scope="row">{other === 0 ? 'Lost' : 'Other outcomes'}</th>
-            <td>{formatNumber(other, 0)}</td>
+            <th scope="row">{summary.lost !== undefined || other === 0 ? 'Lost' : 'Other outcomes'}</th>
+            <td>{formatNumber(summary.lost ?? other, 0)}</td>
           </tr>
-          {summary.openTrades > 0 && (
+          {summary.even !== undefined && (
+            <tr className="arcana-returns-summary__outcome">
+              <th scope="row">Break-even</th>
+              <td>{formatNumber(summary.even, 0)}</td>
+            </tr>
+          )}
+          {summary.unknown !== undefined && (
+            <tr className="arcana-returns-summary__outcome">
+              <th scope="row">Unknown</th>
+              <td>{formatNumber(summary.unknown, 0)}</td>
+            </tr>
+          )}
+          {(summary.attempts !== undefined || summary.openTrades > 0) && (
             <tr className="arcana-returns-summary__outcome">
               <th scope="row">Open</th>
               <td>{formatNumber(summary.openTrades, 0)}</td>
@@ -625,7 +643,9 @@ export function ArcanaReturnsCard({ snapshot = SNAPSHOT }: { snapshot?: NightlyR
   return (
     <>
       <AccountReport snapshot={canary as NightlyReturnsSnapshot} pinned />
-      {hasLaterDeployment && <AccountReport snapshot={snapshot} />}
+      {hasLaterDeployment
+        ? <AccountReport snapshot={snapshot} />
+        : <span hidden data-arcana-latest={snapshot.generatedAt} />}
     </>
   );
 }
@@ -659,6 +679,7 @@ function AccountReport({ snapshot, pinned = false }: {
     <section
       className="arcana-returns-card arcana-paper"
       aria-labelledby={heading}
+      data-arcana-latest={pinned ? undefined : snapshot.generatedAt}
       {...arcanaPaper}
     >
       <header className="arcana-returns-card__head">
