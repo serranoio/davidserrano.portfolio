@@ -15,7 +15,7 @@ export const arcanaDemo = {
   market: 'DEMO-MARKET',
   /** The introduction under the tagline, on /house-of-arcana and its homepage card. */
   introduction:
-    'SpaceX built a space station with the scale to build rockets that will fly to Mars. This is a quant research station that has the scale to deliver trading strategies that can take me to financial freedom. I built the station; an agent handles the rest: it formulates the rocket specs; the hypothesis, builds them into rockets; trading strategies, and deploys the rockets to take me to Mars.',
+    'SpaceX built a space station with the scale to launch rockets that will take humanity to Mars. This is a quant research station that has the scale to launch trading strategies that can take me to financial freedom. I built the station; an agent handles the rest: it formulates the rocket specs; the hypothesis, builds them into rockets; trading strategies, and deploys the rockets to take me to Mars.',
   /** Says what the recording shows, under the video on /house-of-arcana. */
   caption:
     "A demo backtest on synthetic market data. It walks from the dashboard to the winning candidate on the research loop, then replays its backtest on DEMO-MARKET, so you can watch every trade as it happens.",

@@ -92,7 +92,7 @@ export const arcanaQuantStages: readonly ArcanaQuantStage[] = [
   {
     id: 'forecast',
     name: 'Forecast & tune',
-    text: 'Create a forecast equation, replay historical market evidence, draw the forecast against every origin, and score it against what actually occurred on activated mean absolute error and activation rate. Then tune the equation’s parameters — the ones shown in the claim — or change the equation itself into a new lineage.',
+    text: 'Forecast that your set of metrics will produce value v at horizon h. Replay historical market evidence, drawing the forecast at every origin. Score the forecast against a forecast score (mostNetProfit or mostNetReturn or greatestParetoKnee(MAE / activation rate)). If the forecast score is bad, try again by tuning the parameter to another value!',
     media: [
       video('forecast', 'Arcana stepping the Order-flow persistence forecast through its origins on DEMO-MARKET'),
     ],
