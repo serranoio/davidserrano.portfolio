@@ -8,7 +8,7 @@ import canary from '../theme/data/arcana-canary.json';
 
 test('successive nightly syncs preserve the canary and show the cumulative account only after a later deployment', () => {
   const root = mkdtempSync(join(tmpdir(), 'canary-sync-'));
-  const pinned = ['theme/data/arcana-canary.json'];
+  const pinned = ['theme/data/arcana-canary.json', 'theme/data/silver-training.json'];
   try {
     for (const dir of ['scripts', 'theme/data', 'theme/content']) mkdirSync(join(root, dir), { recursive: true });
     for (const file of [...pinned, 'scripts/sync-arcana-returns.ts', 'theme/data/arcana-returns.ts', 'theme/content/resume.md']) {
@@ -31,7 +31,10 @@ test('successive nightly syncs preserve the canary and show the cumulative accou
       const snapshot = JSON.parse(readFileSync(join(root, 'theme/data/arcana-returns.json'), 'utf8'));
       const html = renderToStaticMarkup(<ArcanaReturnsCard snapshot={snapshot} />);
       expect(html.match(/Canary Deployment/g)).toHaveLength(1);
-      expect(html).not.toContain('Silver — Training Backtest');
+      expect(html).toContain('Silver — Training Backtest');
+      expect(html).toContain('2026-11-23');
+      expect(html).toContain('2026-12-08');
+      expect(html).toContain('+130.24%');
       expect(html.includes('Latest Deployment')).toBe(later);
     }
   } finally {
