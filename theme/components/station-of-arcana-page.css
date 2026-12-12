@@ -1,4 +1,4 @@
-/* The House of Arcana page wears the platform's own design system. Every rule is scoped to
+/* The Station of Arcana page wears the platform's own design system. Every rule is scoped to
    this page (.arcana-page, or the shared page chrome that holds it); tokens: theme/index.css. */
 
 .portfolio-page:has(.arcana-page) { position: relative; overflow-x: clip; background: var(--arcana-canvas); color: var(--arcana-text); }
@@ -114,8 +114,8 @@
   color: var(--arcana-green);
 }
 
-/* Markdown the author writes, set as prose: the Backstory (theme/content/house-of-arcana-backstory.md) and the Quant
-   notes above the loop map (theme/content/house-of-arcana-quant.md). */
+/* Markdown the author writes, set as prose: the Backstory (theme/content/station-of-arcana-backstory.md) and the Quant
+   notes above the loop map (theme/content/station-of-arcana-quant.md). */
 .portfolio-page .arcana-prose p { font-size: 1.0625rem; line-height: 1.8; }
 .portfolio-page .arcana-page .arcana-prose > * + * { margin-top: 1.3125rem; }
 .portfolio-page .arcana-page .arcana-prose > :is(h1, h2, h3, h4) + * { margin-top: 0.5rem; }

@@ -1,5 +1,5 @@
 /**
- * Public, zero-internals nightly net return snapshot exported from The House of Arcana
+ * Public, zero-internals nightly net return snapshot exported from The Station of Arcana
  * (`bun run returns:nightly`). No hypothesis names, claims, group names, tickers, or balances
  * ever cross into this contract.
  */

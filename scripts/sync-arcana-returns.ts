@@ -1,8 +1,8 @@
 /**
- * Syncs a redacted nightly net return snapshot from The House of Arcana into this portfolio:
+ * Syncs a redacted nightly net return snapshot from The Station of Arcana into this portfolio:
  *   1. Validates the zero-internals schema (schemaVersion: 1).
  *   2. Overwrites theme/data/arcana-returns.json.
- *   3. Updates the first bullet under "### The House of Arcana" in theme/content/resume.md.
+ *   3. Updates the first bullet under "### The Station of Arcana" in theme/content/resume.md.
  *   4. Rebuilds the site and reprints docs/public/resume.pdf + theme/content/resume.pdf.fingerprint
  *      unless `--skip-pdf` is passed.
  *
@@ -172,9 +172,9 @@ export function validateSnapshot(value: unknown): NightlyReturnsSnapshot {
 
 export function updateResumeFirstArcanaBullet(resumeMarkdown: string, bulletLine: string): string {
   const lines = resumeMarkdown.split('\n');
-  const headingIdx = lines.findIndex((line) => /^###\s+The House of Arcana\b/.test(line));
+  const headingIdx = lines.findIndex((line) => /^###\s+The Station of Arcana\b/.test(line));
   if (headingIdx < 0) {
-    throw new Error('Could not find "### The House of Arcana" heading in theme/content/resume.md.');
+    throw new Error('Could not find "### The Station of Arcana" heading in theme/content/resume.md.');
   }
   let nextSectionIdx = lines.findIndex(
     (line, idx) => idx > headingIdx && /^##\s|^###\s/.test(line),
@@ -184,7 +184,7 @@ export function updateResumeFirstArcanaBullet(resumeMarkdown: string, bulletLine
     (line, idx) => idx > headingIdx && idx < nextSectionIdx && /^[-*]\s+/.test(line),
   );
   if (firstBulletIdx < 0) {
-    throw new Error('Could not find first bullet under "### The House of Arcana" in theme/content/resume.md.');
+    throw new Error('Could not find first bullet under "### The Station of Arcana" in theme/content/resume.md.');
   }
   lines[firstBulletIdx] = bulletLine;
   return lines.join('\n');

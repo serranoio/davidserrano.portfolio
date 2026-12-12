@@ -3,7 +3,7 @@ import { siteOrigin, socialImageSize } from './social-preview';
 
 /**
  * Head tags for a rich link preview (iMessage, Slack, Discord, X, LinkedIn…) on any page whose frontmatter names a
- * `socialImage` (a public path such as /og/house-of-arcana.png); title and description come from the same
+ * `socialImage` (a public path such as /og/station-of-arcana.png); title and description come from the same
  * frontmatter. Server-rendered into each page's static HTML, since crawlers do not run JavaScript.
  *
  * Rspress's Layout emits its own og:type, og:title and og:description through the same head manager, and for

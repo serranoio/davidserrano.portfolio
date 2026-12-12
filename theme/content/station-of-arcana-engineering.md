@@ -1,5 +1,5 @@
 <!--
-  The Engineering tab on /house-of-arcana renders this file beside the Software Factory ring.
+  The Engineering tab on /station-of-arcana renders this file beside the Software Factory ring.
 
   Write in plain Markdown: paragraphs, ## headings, *emphasis*, lists, [links](https://example.com)
   and ![images](/path-in-docs-public.png) all work. This comment is not shown on the page.

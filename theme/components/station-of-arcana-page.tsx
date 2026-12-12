@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { arcanaDemo } from '../arcana-demo';
 // The author writes the backstory, Quant notes, Engineering lead and Performance notes in Markdown; MDX compiles each.
-import Backstory from '../content/house-of-arcana-backstory.md';
-import EngineeringNotes from '../content/house-of-arcana-engineering.md';
-import PerformanceNotes from '../content/house-of-arcana-performance.md';
-import QuantNotes from '../content/house-of-arcana-quant.md';
+import Backstory from '../content/station-of-arcana-backstory.md';
+import EngineeringNotes from '../content/station-of-arcana-engineering.md';
+import PerformanceNotes from '../content/station-of-arcana-performance.md';
+import QuantNotes from '../content/station-of-arcana-quant.md';
 import { ArcanaLayers } from './arcana-layers';
 import { ArcanaPerformance } from './arcana-performance';
 import { ArcanaQuantLoop } from './arcana-quant-loop';
@@ -12,7 +12,7 @@ import { ArcanaReturnsCard } from './arcana-returns-card';
 import { PortfolioPage } from './portfolio-pages';
 import { useTabList } from './use-tab-list';
 import './arcana-spiral';
-import './house-of-arcana-page.css';
+import './station-of-arcana-page.css';
 
 type SectionId = 'quant' | 'engineering' | 'backstory';
 type EngineeringTabId = 'software-factory' | 'performance';
@@ -95,7 +95,7 @@ const SECTIONS: readonly { id: SectionId; label: string; body: () => ReactNode }
 const DEFAULT_SECTION: SectionId = 'quant';
 const SECTION_IDS = SECTIONS.map((s) => s.id);
 
-export function HouseOfArcanaPage() {
+export function StationOfArcanaPage() {
   // A link may arrive on a section (#backstory) or on a part of one (#engineering-proof).
   const { selected, onKeyDown, tabProps } = useTabList<SectionId>({
     ids: SECTION_IDS,
@@ -111,11 +111,11 @@ export function HouseOfArcanaPage() {
         <header className="arcana-page__hero">
           <p className="arcana-page__eyebrow">Project</p>
           <h1 className="arcana-page__title">
-            <span className="arcana-page__title-lead">The House of</span>{' '}
+            <span className="arcana-page__title-lead">The Station of</span>{' '}
             <span className="arcana-page__title-mark">Arcana</span>
           </h1>
           <p className="arcana-page__tagline">
-            Quant research station on <span className="arcana-page__venue">Kalshi</span>
+            Quant research on <span className="arcana-page__venue">Kalshi</span>
           </p>
           <p className="arcana-page__introduction">{arcanaDemo.introduction}</p>
         </header>
@@ -124,7 +124,7 @@ export function HouseOfArcanaPage() {
 
 <div>
 </div>
-        <div className="arcana-page__tabs" role="tablist" aria-label="The House of Arcana" onKeyDown={onKeyDown}>
+        <div className="arcana-page__tabs" role="tablist" aria-label="The Station of Arcana" onKeyDown={onKeyDown}>
           {SECTIONS.map((s) => (
             <button key={s.id} type="button" id={`arcana-tab-${s.id}`} aria-controls={`arcana-panel-${s.id}`}
               {...tabProps(s.id)}>

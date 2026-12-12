@@ -38,7 +38,7 @@
   --color-gold-light: #c9a86c;
   --color-gold-dark: #7a6040;
 
-  /* Market — the House of Arcana card speaks the exchange's language:
+  /* Market — the Station of Arcana card speaks the exchange's language:
      YES rises in green, NO falls in the rose's crimson. */
   --color-market-yes: #00875f;
 
@@ -120,9 +120,9 @@ case-studies-section {
 }
 
 /* ========================================
-   The House of Arcana
+   The Station of Arcana
 
-   The /house-of-arcana page speaks the platform's own design system
+   The /station-of-arcana page speaks the platform's own design system
    instead of the portfolio's: near-black surfaces, hairline borders, a
    pale-green accent and a green for what is selected or positive. Only
    that page and its Engineering-page card use these tokens. The night values are Arcana's own; Arcana

@@ -1,4 +1,4 @@
-// The House of Arcana's homepage rose, ported: one camera looks into a tilted cup of comets, each a decorative
+// The Station of Arcana's homepage rose, ported: one camera looks into a tilted cup of comets, each a decorative
 // market travelling from its opening at the centre to its resolution at the rim, drawn as a live chart dot over a
 // gradient filling the area under its recent path. Deterministic in time; it claims no real market.
 // Source: the-house-of-arcana packages/ui/src/pages/home-page/home-page.helpers.ts and home-page.market.ts.

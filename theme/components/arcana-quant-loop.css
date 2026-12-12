@@ -3,7 +3,7 @@
    stack shows the loop in miniature and a dot per card. arcana-quant-stack.ts writes, per card, --arcana-card-top
    (where it pins), --arcana-cover (0 → 1, how far the next card covers it), --arcana-enter (0 → 1, how far it has
    covered the one before) and --arcana-buried (how far the card in front of it is covered).
-   Tokens: theme/index.css; .arcana-kicker: house-of-arcana-page.css. */
+   Tokens: theme/index.css; .arcana-kicker: station-of-arcana-page.css. */
 
 .arcana-loop {
   --arcana-bar: 3.5rem;

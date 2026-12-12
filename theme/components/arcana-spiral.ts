@@ -10,7 +10,7 @@ import {
 } from './arcana-spiral.helpers';
 
 /**
- * The House of Arcana's homepage rose as a decorative mark. It animates only while on screen and motion is allowed;
+ * The Station of Arcana's homepage rose as a decorative mark. It animates only while on screen and motion is allowed;
  * otherwise it holds the settled still frame, repainted when the box or the site theme changes.
  * Colours come from the `--arcana-spiral-*` tokens in theme/index.css.
  */

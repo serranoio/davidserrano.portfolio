@@ -1,5 +1,5 @@
 /*
- * The House of Arcana as an exchange market card, in Arcana's own dress: night surface, Quantico lockup, the
+ * The Station of Arcana as an exchange market card, in Arcana's own dress: night surface, Quantico lockup, the
  * homepage spiral, then the replay and a solid call to action. Tokens: theme/index.css (--arcana-*); fonts: arcana-fonts.css.
  */
 .arcana-card-section {
@@ -151,7 +151,7 @@ html:has(.arcana-card-section) { scroll-behavior: smooth; }
   .portfolio-page a.arcana-card, .arcana-card__open > span { transition: none; }
 }
 
-/* The demo recording and its play button, shared by this card and /house-of-arcana. The button shows whenever the
+/* The demo recording and its play button, shared by this card and /station-of-arcana. The button shows whenever the
  * recording is not playing (reduced motion, refused autoplay), so a visitor is never left on the poster. */
 .arcana-video { position: relative; }
 .arcana-video .arcana-video__play {

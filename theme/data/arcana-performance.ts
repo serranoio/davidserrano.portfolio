@@ -1,5 +1,5 @@
 /**
- * Public, zero-internals nightly performance snapshot exported from The House of Arcana
+ * Public, zero-internals nightly performance snapshot exported from The Station of Arcana
  * (`bun run performance:nightly`). Single source of truth for Hardware (shared by
  * Software Factory › Tech Stack and Performance) and all Performance tab telemetry.
  *

@@ -29,7 +29,7 @@ A glossary, taxonomy, or just simply put documentation, allows you to develop & 
 
 A good way to put AI development today is that you should feel like youre always onboarding to your **own** repo LOL. Pre AI, remember that feeling where you joined a new company, a new team, or simply read a new repo on github, your team gave you time to _feel_ the codebase. Today, you only have the chance to understand the high level systems. 
 
-Off the top of my head, I cannot remember everything in The House of Arcana. My dad cannot even remember my birthday, how tf do you expect me to remember something I generated yesterday? Another way to put this is that facts that we learned in school stuck with us because we constantly practiced them. But now, we generate new architectures in 10 minutes and are expected to understand the behavior. NOPE. Don't even try teaching yourself. Have the agent teach you.
+Off the top of my head, I cannot remember everything in The Station of Arcana. My dad cannot even remember my birthday, how tf do you expect me to remember something I generated yesterday? Another way to put this is that facts that we learned in school stuck with us because we constantly practiced them. But now, we generate new architectures in 10 minutes and are expected to understand the behavior. NOPE. Don't even try teaching yourself. Have the agent teach you.
 
 Your codebase is going to move so fast with layers upon layers of systems. It took weeks at your work to develop a mental model of systems when you onboarded onto a new repo, how do you expect yourself to remember a constantly moving codebase?
 

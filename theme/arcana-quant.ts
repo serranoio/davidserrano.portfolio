@@ -1,5 +1,5 @@
 /**
- * The Quant loop on /house-of-arcana: the research loop's stages, each shown with Arcana's own screen, and the
+ * The Quant loop on /station-of-arcana: the research loop's stages, each shown with Arcana's own screen, and the
  * returns that send an idea back to an earlier stage. One source for the loop map and its stack of stage cards.
  * Every screen comes from Arcana's `bun run verify demo` showcase runs (`showcase`, `showcase-paper`, `showcase-live`).
  * To re-shoot all videos and stills in one command, in an Arcana checkout:

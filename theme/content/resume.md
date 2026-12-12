@@ -21,14 +21,14 @@ Software Engineer · San Francisco Bay Area · [hello@example.com](mailto:hello@
 
 ## Projects
 
-### The House of Arcana · Automated Trading Platform on Kalshi
+### The Station of Arcana · Automated Trading Platform on Kalshi
 
 *March 2026 – Present*
 
 - **Live account (nightly):** Net return **+2.03%** (TWR) · Realized PnL **+$2.03** · Max drawdown **0.00%** · **1 hypothesis deployed in period (0 active)** (2026-12-12).
 - The product is 100% ran by agents using the `agent-ingest-operator` skill to monitor ingestion and the `agent-live-operator` skill to monitor strategies that are deployed live. `hypothesis-research` skill is invoked so that agents can formulate hypothesis and backtest them. I don't do anything!
 - A research platform where every trading idea enters as a falsifiable claim and leaves as evidence: a scored forecast and a backtested trade with real fees and fills, tuned on a training period and judged on a validation period it never saw.
-- [davidserrano.dev/house-of-arcana](https://davidserrano.dev/house-of-arcana)
+- [davidserrano.dev/station-of-arcana](https://davidserrano.dev/station-of-arcana)
 - Bun Turbo monorepo, Lit Element frontend, knip, oxlint linting rules, agent guardrails, Clickhouse, Postgres, SQLite
 
 ## Experience

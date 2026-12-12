@@ -128,22 +128,22 @@ export function ArcanaDemoVideo({
   );
 }
 
-/** The House of Arcana as an exchange market card in Arcana's own dress: the lockup over the replay. */
+/** The Station of Arcana as an exchange market card in Arcana's own dress: the lockup over the replay. */
 export function ArcanaCard() {
   return (
-    <section id="house-of-arcana" className="arcana-card-section" aria-label="The House of Arcana">
-      <h2 className="arcana-card-section__label">Case Study</h2>
+    <section id="station-of-arcana" className="arcana-card-section" aria-label="The Station of Arcana">
+      <h2 id="house-of-arcana" className="arcana-card-section__label">Case Study</h2>
       <a className="arcana-card arcana-paper" data-arcana-drift href={arcanaDemo.route} {...arcanaPaper}>
         <arcana-spiral className="arcana-card__spiral" aria-hidden="true" />
         <h2 className="arcana-card__title">
-          <span className="arcana-card__title-lead">The House of</span>
+          <span className="arcana-card__title-lead">The Station of</span>
           <span className="arcana-card__title-mark">Arcana</span>
         </h2>
-        <p className="arcana-card__tagline">Quant research station on Kalshi</p>
+        <p className="arcana-card__tagline">Quant research on Kalshi</p>
         <p className="arcana-card__description">{arcanaDemo.introduction}</p>
         <ArcanaDemoVideo className="arcana-card__video" />
         <footer className="arcana-card__footer">
-          <span className="arcana-card__open">Open the house <span aria-hidden="true">→</span></span>
+          <span className="arcana-card__open">Open the station <span aria-hidden="true">→</span></span>
         </footer>
       </a>
     </section>

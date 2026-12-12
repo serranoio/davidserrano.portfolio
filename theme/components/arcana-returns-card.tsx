@@ -631,7 +631,7 @@ function SteppedNetReturnGraph({
 }
 
 /**
- * The nightly net return card hosted on /house-of-arcana, placed directly under the introduction.
+ * The nightly net return card hosted on /station-of-arcana, placed directly under the introduction.
  * Shows the live Kalshi account's time-weighted net return curve and every grouped prod-live
  * hypothesis's curve with all names, claims, and strategy internals stripped at export time.
  */

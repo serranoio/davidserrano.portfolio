@@ -1,11 +1,11 @@
 /**
- * Renders the House of Arcana card from /engineering into the /house-of-arcana link preview image
- * (docs/public/og/house-of-arcana.png, 1200×630 — the Open Graph size).
+ * Renders the Station of Arcana card from /engineering into the /station-of-arcana link preview image
+ * (docs/public/og/station-of-arcana.png, 1200×630 — the Open Graph size).
  *
  * Prerequisite: a running site that serves /engineering — `bun run dev` (default http://localhost:4180) or
  * `bun run build && bun run preview`. Pass another origin with `--url <origin>` or OG_SITE_URL.
  *
- *   bun run og:house-of-arcana [--url http://localhost:4180]
+ *   bun run og:station-of-arcana [--url http://localhost:4180]
  *
  * It uses Bun's built-in headless WebView (WKWebView on macOS; Chrome elsewhere), so it needs no dependency.
  * The real card is captured in place: a capture-only stylesheet hides the rest of the page and lays the card out
@@ -19,7 +19,7 @@ import { siteOrigin, waitFor, waitForFonts } from './site-webview';
 const { width: WIDTH, height: HEIGHT } = socialImageSize;
 /** Long enough for the spiral to bloom (1.6 s, arcana-spiral.helpers.ts) and leave comets in flight. */
 const SPIRAL_SETTLE_MS = 3_200;
-const OUTPUT = join(import.meta.dir, '../docs/public/og/house-of-arcana.png');
+const OUTPUT = join(import.meta.dir, '../docs/public/og/station-of-arcana.png');
 
 const origin = siteOrigin('OG_SITE_URL');
 
@@ -58,7 +58,7 @@ const CAPTURE_CSS = `
 const view = new Bun.WebView({ width: WIDTH, height: HEIGHT });
 try {
   await view.navigate(`${origin}/engineering`);
-  await waitFor(view, `document.querySelector('.arcana-card arcana-spiral')`, 'the House of Arcana card');
+  await waitFor(view, `document.querySelector('.arcana-card arcana-spiral')`, 'the Station of Arcana card');
   await view.evaluate(`(() => {
     const style = document.createElement('style');
     style.textContent = ${JSON.stringify(CAPTURE_CSS)};

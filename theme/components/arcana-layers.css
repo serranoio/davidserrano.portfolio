@@ -1,5 +1,5 @@
 /* The engineering loop: a ring whose nodes are the layer tabs, then the selected layer as a spec sheet.
-   Arcana tokens only; the shared .arcana-kicker label lives in house-of-arcana-page.css. */
+   Arcana tokens only; the shared .arcana-kicker label lives in station-of-arcana-page.css. */
 
 /* Intro: the lead reads beside the ring on wide screens. */
 .arcana-layers__intro {

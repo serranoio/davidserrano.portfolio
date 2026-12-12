@@ -1,5 +1,5 @@
 /**
- * Syncs a redacted nightly performance snapshot from The House of Arcana into this portfolio:
+ * Syncs a redacted nightly performance snapshot from The Station of Arcana into this portfolio:
  *   1. Validates the zero-internals allowlist schema (schemaVersion: 2).
  *   2. Rejects any forbidden tokens (LOC/test counts, market counts, ClickHouse storage metrics,
  *      flamegraphs, .cpuprofile, local filesystem paths, or internal strategy/market identifiers).

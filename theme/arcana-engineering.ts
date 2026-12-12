@@ -4,7 +4,7 @@ import { formatHardwareLine, type NightlyPerformanceSnapshot } from './data/arca
 const performanceSnapshot = rawPerformance as NightlyPerformanceSnapshot;
 
 /**
- * The House of Arcana's engineering: the Software Factory, three layers in a loop (agents write changes, proof
+ * The Station of Arcana's engineering: the Software Factory, three layers in a loop (agents write changes, proof
  * decides which get in, the tech stack runs and produces the evidence the next change starts from), with the human
  * at its centre, prompting the agents and reviewing the proof. Facts come from the Arcana repository
  * (docsite/docs/architecture/tech-stack.md, guardrails.md, .agents/skills); hardware is synced nightly in

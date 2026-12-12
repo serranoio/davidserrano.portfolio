@@ -4,7 +4,7 @@ const ROMAN = [
 ] as const;
 
 /**
- * A zero-based position as the House of Arcana's deck numbers its cards: Roman, from I. Mirrors arcanaNumeral in
+ * A zero-based position as the Station of Arcana's deck numbers its cards: Roman, from I. Mirrors arcanaNumeral in
  * Arcana's packages/ui/src/shared/arcana-ordinal.ts; change both together.
  */
 export function arcanaNumeral(index: number): string {
