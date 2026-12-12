@@ -10,6 +10,7 @@ import {
   type NightlyDeploymentSpan,
   type NightlyReturnPoint,
   type NightlyReturnsSnapshot,
+  type NightlySummaryTable,
 } from '../data/arcana-returns';
 import { arcanaPaper } from './arcana-paper';
 import './arcana-returns-card.css';
@@ -48,6 +49,7 @@ interface SteppedNetReturnGraphProps {
   points: readonly NightlyReturnPoint[];
   capitalFlows?: readonly NightlyCapitalFlow[];
   deployments?: readonly NightlyDeploymentSpan[];
+  summary?: NightlySummaryTable | null;
   netReturnPercent: number;
   realizedNetProfitMicros: number;
   maxDrawdownPercent: number;
@@ -55,10 +57,95 @@ interface SteppedNetReturnGraphProps {
   label: string;
 }
 
+function formatNumber(value: number, digits: number): string {
+  return value.toLocaleString('en-US', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+}
+
+function formatUsd(usd: number): string {
+  return `$${formatNumber(usd, 2)}`;
+}
+
+function NightlySummaryRows({ summary }: { summary: NightlySummaryTable }) {
+  const wonText =
+    summary.winRatePercent === null
+      ? formatNumber(summary.won, 0)
+      : `${formatNumber(summary.won, 0)} (${summary.winRatePercent.toFixed(2)}%)`;
+  return (
+    <div className="arcana-returns-summary" data-arcana-summary>
+      <table className="arcana-returns-summary__table" aria-label="Trading summary">
+        <tbody>
+          <tr>
+            <th scope="row">Markets appeared</th>
+            <td>{formatNumber(summary.marketsAppeared, 0)}</td>
+          </tr>
+          <tr>
+            <th scope="row">Traded</th>
+            <td>{formatNumber(summary.traded, 0)}</td>
+          </tr>
+          <tr className="arcana-returns-summary__subrow">
+            <th scope="row">Won</th>
+            <td>{wonText}</td>
+          </tr>
+          <tr className="arcana-returns-summary__subrow">
+            <th scope="row">Unfilled</th>
+            <td>{formatNumber(summary.unfilled, 0)}</td>
+          </tr>
+          <tr>
+            <th scope="row">Filled contracts</th>
+            <td>{formatNumber(summary.filledContractsInHundredths / 100, 2)}</td>
+          </tr>
+          <tr>
+            <th scope="row">Avg stake used</th>
+            <td>{summary.averageStakeUsedUsd === null ? '—' : formatUsd(summary.averageStakeUsedUsd)}</td>
+          </tr>
+          <tr>
+            <th scope="row">Average fill price</th>
+            <td>
+              {summary.averageFillPriceUsd === null ? '—' : `$${summary.averageFillPriceUsd.toFixed(4)}`}
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Starting capital</th>
+            <td>{formatUsd(summary.startingCapitalMicros / 1_000_000)}</td>
+          </tr>
+          <tr className="arcana-returns-summary__emphasis">
+            <th scope="row">Net profit after fees</th>
+            <td
+              data-tone={
+                summary.realizedNetProfitMicros === null
+                  ? 'neutral'
+                  : returnTone(summary.realizedNetProfitMicros)
+              }
+            >
+              {summary.realizedNetProfitMicros === null
+                ? '—'
+                : formatSignedUsd(summary.realizedNetProfitMicros)}
+            </td>
+          </tr>
+          <tr className="arcana-returns-summary__emphasis">
+            <th scope="row">Net return</th>
+            <td
+              data-tone={
+                summary.netReturnPercent === null ? 'neutral' : returnTone(summary.netReturnPercent)
+              }
+            >
+              {summary.netReturnPercent === null ? '—' : formatSignedPercent(summary.netReturnPercent)}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function SteppedNetReturnGraph({
   points,
   capitalFlows = [],
   deployments = [],
+  summary,
   netReturnPercent,
   realizedNetProfitMicros,
   maxDrawdownPercent,
@@ -501,6 +588,8 @@ function SteppedNetReturnGraph({
           ))}
         </ul>
       )}
+
+      {summary && <NightlySummaryRows summary={summary} />}
     </div>
   );
 }
@@ -537,6 +626,7 @@ export function ArcanaReturnsCard({ snapshot = SNAPSHOT }: { snapshot?: NightlyR
             points={snapshot.account.points}
             capitalFlows={snapshot.account.capitalFlows}
             deployments={snapshot.account.deployments}
+            summary={snapshot.account.summary}
             netReturnPercent={snapshot.account.netReturnPercent}
             realizedNetProfitMicros={snapshot.account.realizedNetProfitMicros}
             maxDrawdownPercent={snapshot.account.maxDrawdownPercent}
@@ -587,6 +677,7 @@ export function ArcanaReturnsCard({ snapshot = SNAPSHOT }: { snapshot?: NightlyR
                     </header>
                     <SteppedNetReturnGraph
                       points={hypothesis.points}
+                      summary={hypothesis.summary}
                       netReturnPercent={hypothesis.netReturnPercent}
                       realizedNetProfitMicros={hypothesis.realizedNetProfitMicros}
                       maxDrawdownPercent={hypothesis.maxDrawdownPercent}

@@ -275,6 +275,60 @@
   background: var(--dep-color);
 }
 
+.arcana-returns-summary {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--arcana-border);
+}
+
+.arcana-returns-summary__table {
+  width: 100%;
+  max-width: 24rem;
+  border-collapse: collapse;
+  font-family: var(--arcana-font-mono);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.arcana-returns-summary__table th,
+.arcana-returns-summary__table td {
+  padding: 0.25rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--arcana-border) 55%, transparent);
+}
+
+.arcana-returns-summary__table th {
+  text-align: left;
+  font-weight: 400;
+  color: var(--arcana-text-muted);
+}
+
+.arcana-returns-summary__table td {
+  text-align: right;
+  color: var(--arcana-text);
+}
+
+.arcana-returns-summary__subrow th {
+  padding-left: 1rem;
+  color: var(--arcana-text-subtle, var(--arcana-text-muted));
+}
+
+.arcana-returns-summary__emphasis th {
+  color: var(--arcana-text);
+  font-weight: 500;
+}
+
+.arcana-returns-summary__table tr:last-child th,
+.arcana-returns-summary__table tr:last-child td {
+  border-bottom: 0;
+}
+
+.arcana-returns-summary__table td[data-tone='positive'] {
+  color: var(--arcana-green);
+}
+
+.arcana-returns-summary__table td[data-tone='negative'] {
+  color: var(--arcana-crimson, #dc2626);
+}
+
 .arcana-returns-empty {
   display: grid;
   gap: 0.45rem;

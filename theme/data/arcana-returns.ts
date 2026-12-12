@@ -23,6 +23,21 @@ export interface NightlyDeploymentSpan {
   stoppedAt: string | null;
 }
 
+export interface NightlySummaryTable {
+  marketsAppeared: number;
+  traded: number;
+  won: number;
+  winRatePercent: number | null;
+  unfilled: number;
+  openTrades: number;
+  filledContractsInHundredths: number;
+  averageStakeUsedUsd: number | null;
+  averageFillPriceUsd: number | null;
+  startingCapitalMicros: number;
+  realizedNetProfitMicros: number | null;
+  netReturnPercent: number | null;
+}
+
 export interface NightlyReturnCurve {
   realizedNetProfitMicros: number;
   netReturnPercent: number;
@@ -30,6 +45,7 @@ export interface NightlyReturnCurve {
   points: readonly NightlyReturnPoint[];
   capitalFlows: readonly NightlyCapitalFlow[];
   deployments: readonly NightlyDeploymentSpan[];
+  summary?: NightlySummaryTable | null;
 }
 
 export type NightlyAccountSnapshot =
@@ -43,6 +59,7 @@ export interface NightlyRedactedHypothesis {
   netReturnPercent: number;
   maxDrawdownPercent: number;
   points: readonly NightlyReturnPoint[];
+  summary?: NightlySummaryTable | null;
 }
 
 export interface NightlyRedactedGroup {

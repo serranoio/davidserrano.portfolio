@@ -32,6 +32,21 @@ const ALLOWED_HYPOTHESIS_KEYS = new Set([
   'netReturnPercent',
   'maxDrawdownPercent',
   'points',
+  'summary',
+]);
+const ALLOWED_SUMMARY_KEYS = new Set([
+  'marketsAppeared',
+  'traded',
+  'won',
+  'winRatePercent',
+  'unfilled',
+  'openTrades',
+  'filledContractsInHundredths',
+  'averageStakeUsedUsd',
+  'averageFillPriceUsd',
+  'startingCapitalMicros',
+  'realizedNetProfitMicros',
+  'netReturnPercent',
 ]);
 const ALLOWED_POINT_KEYS = new Set(['at', 'realizedNetProfitMicros', 'netReturnPercent']);
 const ALLOWED_FLOW_KEYS = new Set(['at', 'kind']);
@@ -49,6 +64,14 @@ function assertKeys(obj: Record<string, unknown>, allowed: Set<string>, label: s
       throw new Error(`Unexpected key "${key}" in ${label}; refusing to import potential internals.`);
     }
   }
+}
+
+function assertSummary(value: unknown, label: string) {
+  if (value === undefined || value === null) return;
+  if (typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error(`Invalid summary in ${label}.`);
+  }
+  assertKeys(value as Record<string, unknown>, ALLOWED_SUMMARY_KEYS, label);
 }
 
 export function validateSnapshot(value: unknown): NightlyReturnsSnapshot {
@@ -75,9 +98,11 @@ export function validateSnapshot(value: unknown): NightlyReturnsSnapshot {
         'points',
         'capitalFlows',
         'deployments',
+        'summary',
       ]),
       'account',
     );
+    assertSummary(account.summary, 'account.summary');
     if (
       !Array.isArray(account.points) ||
       !Array.isArray(account.capitalFlows) ||
@@ -119,6 +144,7 @@ export function validateSnapshot(value: unknown): NightlyReturnsSnapshot {
       for (const p of h.points) {
         assertKeys(p as Record<string, unknown>, ALLOWED_POINT_KEYS, 'hypothesis.points[]');
       }
+      assertSummary(h.summary, 'groups[].hypotheses[].summary');
     }
   }
   return obj as unknown as NightlyReturnsSnapshot;
