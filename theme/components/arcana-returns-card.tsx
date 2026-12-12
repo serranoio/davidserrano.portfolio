@@ -1,4 +1,6 @@
 import { useId, useMemo, useState, type PointerEvent } from 'react';
+import canary from '../data/arcana-canary.json';
+import training from '../data/silver-training.json';
 import rawSnapshot from '../data/arcana-returns.json';
 import {
   formatDeploymentLabel,
@@ -616,19 +618,66 @@ function SteppedNetReturnGraph({
  * hypothesis's curve with all names, claims, and strategy internals stripped at export time.
  */
 export function ArcanaReturnsCard({ snapshot = SNAPSHOT }: { snapshot?: NightlyReturnsSnapshot }) {
+  const canaryStart = Date.parse(canary.account.deployments[0].startedAt);
+  const hasLaterDeployment = snapshot.account.status === 'available' &&
+    snapshot.account.deployments.some(span => Date.parse(span.startedAt) > canaryStart);
+
+  return (
+    <>
+      <AccountReport snapshot={canary as NightlyReturnsSnapshot} pinned />
+      {hasLaterDeployment && <AccountReport snapshot={snapshot} />}
+    </>
+  );
+}
+
+function SilverTraining() {
+  const utc = (date: string) => date.slice(0, 19).replace('T', ' ') + ' UTC';
+  const rows = [
+    ['Start date', utc(training.start)],
+    ['End date', utc(training.end)],
+    ['Trade plans', training.tradePlans],
+    ['Entry orders', training.entryOrders],
+    ['Fills', training.fills],
+    ['Filled contracts', formatNumber(training.filledContractsInHundredths / 100, 2)],
+    ['Starting capital', formatUsd(training.startingCapitalMicros / 1_000_000)],
+    ['Net profit after fees', formatSignedUsd(training.realizedNetProfitMicros)],
+    ['Net return', formatSignedPercent(training.netReturnPercent)],
+  ] as const;
+  return (
+    <section className="arcana-returns-summary">
+      <h3 className="arcana-kicker">Silver — Training Backtest</h3>
+      <table className="arcana-returns-summary__table" aria-label="Silver training backtest">
+        <tbody>
+          {rows.map(([label, value]) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              <td>{value}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+function AccountReport({ snapshot, pinned = false }: {
+  snapshot: NightlyReturnsSnapshot;
+  pinned?: boolean;
+}) {
+  const heading = useId();
   const updated = snapshot.generatedAt.slice(0, 10);
 
   return (
     <section
       className="arcana-returns-card arcana-paper"
-      aria-labelledby="arcana-returns-heading"
+      aria-labelledby={heading}
       {...arcanaPaper}
     >
       <header className="arcana-returns-card__head">
         <div>
-          <p className="arcana-kicker">Nightly Ledger · Kalshi Prod</p>
-          <h2 id="arcana-returns-heading" className="arcana-returns-card__title">
-            Account Net Return
+          <p className="arcana-kicker">{pinned ? 'Kalshi Prod' : 'Nightly Ledger · Kalshi Prod · Cumulative account'}</p>
+          <h2 id={heading} className="arcana-returns-card__title">
+            {pinned ? 'Canary Deployment' : 'Latest Deployment'}
           </h2>
         </div>
         <p className="arcana-returns-card__stamp">
@@ -707,6 +756,7 @@ export function ArcanaReturnsCard({ snapshot = SNAPSHOT }: { snapshot?: NightlyR
           ))}
         </div>
       )}
+      {pinned && <SilverTraining />}
     </section>
   );
 }

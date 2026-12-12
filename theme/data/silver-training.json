@@ -1,0 +1,11 @@
+{
+  "start": "2026-12-08T01:19:59.834Z",
+  "end": "2026-12-08T04:45:19.076Z",
+  "realizedNetProfitMicros": 1597200,
+  "startingCapitalMicros": 100000000,
+  "netReturnPercent": 1.5972,
+  "tradePlans": 3,
+  "entryOrders": 3,
+  "fills": 3,
+  "filledContractsInHundredths": 3167
+}
