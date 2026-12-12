@@ -69,10 +69,12 @@ function formatUsd(usd: number): string {
 }
 
 function NightlySummaryRows({ summary }: { summary: NightlySummaryTable }) {
-  const wonText =
-    summary.winRatePercent === null
-      ? formatNumber(summary.won, 0)
-      : `${formatNumber(summary.won, 0)} (${summary.winRatePercent.toFixed(2)}%)`;
+  const attempts = summary.traded + summary.unfilled;
+  const fillRate = attempts ? (summary.traded / attempts) * 100 : null;
+  // The snapshot does not distinguish losses from break-even or unknown outcomes.
+  const other = summary.traded - summary.won - summary.openTrades;
+  const countWithRate = (count: number, rate: number | null) =>
+    rate === null ? formatNumber(count, 0) : `${formatNumber(count, 0)} (${Number(rate.toFixed(2))}%)`;
   return (
     <div className="arcana-returns-summary" data-arcana-summary>
       <table className="arcana-returns-summary__table" aria-label="Trading summary">
@@ -82,17 +84,31 @@ function NightlySummaryRows({ summary }: { summary: NightlySummaryTable }) {
             <td>{formatNumber(summary.marketsAppeared, 0)}</td>
           </tr>
           <tr>
-            <th scope="row">Traded</th>
-            <td>{formatNumber(summary.traded, 0)}</td>
-          </tr>
-          <tr className="arcana-returns-summary__subrow">
-            <th scope="row">Won</th>
-            <td>{wonText}</td>
+            <th scope="row">Trade attempts</th>
+            <td>{formatNumber(attempts, 0)}</td>
           </tr>
           <tr className="arcana-returns-summary__subrow">
             <th scope="row">Unfilled</th>
             <td>{formatNumber(summary.unfilled, 0)}</td>
           </tr>
+          <tr className="arcana-returns-summary__subrow">
+            <th scope="row">Filled</th>
+            <td>{countWithRate(summary.traded, fillRate)}</td>
+          </tr>
+          <tr className="arcana-returns-summary__outcome">
+            <th scope="row">Won</th>
+            <td>{countWithRate(summary.won, summary.winRatePercent)}</td>
+          </tr>
+          <tr className="arcana-returns-summary__outcome">
+            <th scope="row">{other === 0 ? 'Lost' : 'Other outcomes'}</th>
+            <td>{formatNumber(other, 0)}</td>
+          </tr>
+          {summary.openTrades > 0 && (
+            <tr className="arcana-returns-summary__outcome">
+              <th scope="row">Open</th>
+              <td>{formatNumber(summary.openTrades, 0)}</td>
+            </tr>
+          )}
           <tr>
             <th scope="row">Filled contracts</th>
             <td>{formatNumber(summary.filledContractsInHundredths / 100, 2)}</td>

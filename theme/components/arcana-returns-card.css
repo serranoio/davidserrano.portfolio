@@ -311,6 +311,10 @@
   color: var(--arcana-text-subtle, var(--arcana-text-muted));
 }
 
+.arcana-returns-summary__outcome th {
+  padding-left: 2rem;
+}
+
 .arcana-returns-summary__emphasis th {
   color: var(--arcana-text);
   font-weight: 500;

@@ -1,9 +1,82 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-09T00:00:00.000Z",
+  "generatedAt": "2026-12-12T04:08:03.202Z",
   "account": {
-    "status": "unavailable",
-    "reason": "noFunding"
+    "status": "available",
+    "realizedNetProfitMicros": 2029900,
+    "netReturnPercent": 2.029900000000029,
+    "maxDrawdownPercent": 0,
+    "points": [
+      {
+        "at": "2026-12-11T18:50:40.391Z",
+        "realizedNetProfitMicros": 0,
+        "netReturnPercent": 0
+      },
+      {
+        "at": "2026-12-11T18:50:50.000Z",
+        "realizedNetProfitMicros": 0,
+        "netReturnPercent": 0
+      },
+      {
+        "at": "2026-12-11T19:52:45.000Z",
+        "realizedNetProfitMicros": 0,
+        "netReturnPercent": 0
+      },
+      {
+        "at": "2026-12-11T20:15:20.430Z",
+        "realizedNetProfitMicros": 894600,
+        "netReturnPercent": 0.8945999999999898
+      },
+      {
+        "at": "2026-12-11T20:45:20.434Z",
+        "realizedNetProfitMicros": 1685500,
+        "netReturnPercent": 1.6855000000000064
+      },
+      {
+        "at": "2026-12-11T21:15:20.412Z",
+        "realizedNetProfitMicros": 1867200,
+        "netReturnPercent": 1.8672000000000244
+      },
+      {
+        "at": "2026-12-11T21:45:20.458Z",
+        "realizedNetProfitMicros": 2029900,
+        "netReturnPercent": 2.029900000000029
+      },
+      {
+        "at": "2026-12-11T22:38:30.571Z",
+        "realizedNetProfitMicros": 2029900,
+        "netReturnPercent": 2.029900000000029
+      }
+    ],
+    "capitalFlows": [
+      {
+        "at": "2026-12-11T19:52:45.000Z",
+        "kind": "deposit"
+      }
+    ],
+    "deployments": [
+      {
+        "index": 1,
+        "groupIndex": null,
+        "hypothesisIndex": null,
+        "startedAt": "2026-12-11T18:50:40.391Z",
+        "stoppedAt": "2026-12-11T22:38:30.571Z"
+      }
+    ],
+    "summary": {
+      "marketsAppeared": 14,
+      "traded": 4,
+      "won": 4,
+      "winRatePercent": 100,
+      "unfilled": 4,
+      "openTrades": 0,
+      "filledContractsInHundredths": 4225,
+      "averageStakeUsedUsd": 10.055025,
+      "averageFillPriceUsd": 0.9486132544378698,
+      "startingCapitalMicros": 100000000,
+      "realizedNetProfitMicros": 2029900,
+      "netReturnPercent": 2.029900000000029
+    }
   },
   "activeLiveHypotheses": 0,
   "groups": []
